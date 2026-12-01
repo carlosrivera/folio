@@ -2157,6 +2157,8 @@ class Layout {
 	}
 
 	hyphenateAtBreak(startContainer, breakLetter) {
+		// Source text must survive pagination and PDF copy/paste verbatim.
+		if (startContainer.parentElement?.closest("pre, code, kbd, samp")) return;
 		if (isText(startContainer)) {
 			let startText = startContainer.textContent;
 			let prevLetter = startText[startText.length - 1];
