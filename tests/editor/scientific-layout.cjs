@@ -75,6 +75,7 @@ app.whenReady().then(async () => {
     await ready(win, 'End of supplement.')
     const updated = await inspect(win)
     assert.ok(updated.pages > 1)
+    assert.ok(await js(win, `!!document.querySelector('.pagination-output .folio-native-pages .scientific-document')`))
     assert.equal(updated.titles, 1)
     assert.equal(updated.covers, 0)
     assert.deepEqual(updated.problems, [])

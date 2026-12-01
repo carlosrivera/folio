@@ -3545,3 +3545,28 @@ dialog.folio-new-dialog::backdrop { background: rgba(12, 14, 14, .62); }
   display: inline-block; max-width: 100%; padding: .2em .5em;
   border: 1px solid currentColor; border-radius: 3px; font-size: .85em;
 }
+
+.folio-native-pages > .pagedjs_page,
+.folio-native-pages .pagedjs_sheet,
+.folio-native-pages .pagedjs_pagebox { width: 210mm; height: 297mm; }
+.folio-native-pages .pagedjs_area { position: absolute; inset: 22mm 19mm 20mm; }
+.folio-native-pages .pagedjs_page_content { display: flow-root; }
+
+.folio-native-pages .pagedjs_cover_page .pagedjs_area { inset: 0; }
+.folio-native-pages .pagedjs_landscape_page .pagedjs_area,
+.folio-native-pages .folio-document-wide .pagedjs_area { inset: 20mm 22mm 19mm; }
+.folio-native-pages .folio-document-wide.pagedjs_cover_page .pagedjs_area { inset: 0; }
+.folio-native-pages :is(.folio-toc-link,.folio-inline-toc a)::after { content: none; }
+@media screen {
+  .folio-native-pages :is(.pagedjs_landscape_page,.folio-document-wide),
+  .folio-native-pages :is(.pagedjs_landscape_page,.folio-document-wide) :is(.pagedjs_sheet,.pagedjs_pagebox) {
+    width: 297mm; height: 210mm;
+  }
+}
+@media print {
+  .folio-native-pages .folio-document-wide,
+  .folio-native-pages .folio-document-wide .pagedjs_sheet { width: 297mm; height: 210mm; }
+}
+
+.folio-native-pages .folio-inline-toc .folio-toc-page-num { float: right; }
+.document-body .folio-code-continuation { padding-left: 4.5ch; }

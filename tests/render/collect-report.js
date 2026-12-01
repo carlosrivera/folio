@@ -126,7 +126,7 @@
     return {
       target: link.getAttribute('href'),
       label: text(link.querySelector('.folio-toc-title')),
-      counterResolved: /^counter\(target-counter-/.test(generated),
+      counterResolved: /^counter\(target-counter-/.test(generated) || /^\d+$/.test(text(link.querySelector('.folio-toc-page-num'))),
       rawCounter: generated.slice(0, 80),
     }
   })

@@ -33,12 +33,36 @@ app.whenReady().then(async () => {
         if (!svg) return null;
         const box = svg.getBoundingClientRect();
         const frame = svg.closest('.folio-chart').getBoundingClientRect();
-        return { title: svg.querySelector('title').textContent, fits: box.width > 0 && box.right <= frame.right + 1 };
+        return { native: !!svg.closest('.folio-native-pages'), title: svg.querySelector('title').textContent, fits: box.width > 0 && box.right <= frame.right + 1 };
       })()`)
       if (chart) break
       await new Promise(resolve => setTimeout(resolve, 100))
     }
-    assert.deepEqual(chart, { title: 'Seasonal sales', fits: true })
+    assert.deepEqual(chart, { native: true, title: 'Seasonal sales', fits: true })
+    const palettes = await win.webContents.executeJavaScript(`(() => {
+      const probe = document.createElement('div')
+      const figure = document.querySelector('.pagination-output .folio-chart').cloneNode(true)
+      const sheet = document.createElement('div')
+      sheet.append(figure)
+      probe.append(sheet)
+      document.body.append(probe)
+      const colors = []
+      for (const theme of ['editorial','voltage','graphite','contrast','slate','nocturne','scientific']) {
+        probe.className = 'theme-' + theme
+        for (const dark of [false, true]) {
+          sheet.classList.toggle('folio-dark-sheet', dark)
+          const style = getComputedStyle(figure.querySelector('svg'))
+          colors.push(Array.from({ length: 8 }, (_, i) => style.getPropertyValue('--folio-chart-' + (i + 1)).trim()))
+        }
+      }
+      probe.remove()
+      return colors
+    })()`)
+    assert.equal(new Set(palettes.map(palette => palette.join(','))).size, 14)
+    for (const palette of palettes) {
+      assert.equal(new Set(palette).size, 8)
+      assert.ok(palette.every(color => /^#[a-f0-9]{6}$/i.test(color)))
+    }
     const result = await win.webContents.executeJavaScript(`window.folio.exportPdf(${JSON.stringify(source)}, 'charts', 'scientific')`)
     assert.equal(result.canceled, false)
     assert.equal((await PDFDocument.load(await readFile(pdf))).getTitle(), 'Chart App')

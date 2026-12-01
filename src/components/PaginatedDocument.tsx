@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { prepareDocumentImages, documentOverflowRange } from '../lib/document-images'
 import { usePreviewSelection } from '../lib/use-preview-selection'
-import { Previewer } from '../lib/pages/pagination.js'
+import type { Previewer } from '../lib/pages/pagination.js'
+import { paginateDocument } from '../lib/pages/layout'
 import { renderDiagram } from '../lib/diagram'
 import { AlertTriangle } from 'lucide-react'
 import { parseDocument, formatChromeText, isPageDark, type DocumentTheme } from '../lib/document'
@@ -767,10 +768,6 @@ export function PaginatedDocument({
         let previewer: Previewer | null = null
 
         try {
-          previewer = new Previewer()
-          previewer.chunker?.hooks.onOverflow.register(documentOverflowRange)
-          stagingPreviewerRef.current = previewer
-
           const template = window.document.createElement('div')
           template.innerHTML = sourceRef.current.innerHTML
           // Paged.js can interpret the scientific theme's hidden cover art as
@@ -827,11 +824,15 @@ export function PaginatedDocument({
           const targetContainer = backbufferRef.current
 
           // Layout into target container
-          const layoutPromise = previewer.preview(
-            template.innerHTML,
-            [{ 'folio-paged.css': pagedStylesheet }],
-            targetContainer,
-          )
+          const layoutPromise = (async () => {
+            const measured = await paginateDocument(template, targetContainer)
+            if (measured) return measured
+            const { Previewer } = await import('../lib/pages/pagination.js')
+            previewer = new Previewer()
+            previewer.chunker?.hooks.onOverflow.register(documentOverflowRange)
+            stagingPreviewerRef.current = previewer
+            return previewer.preview(template.innerHTML, [{ 'folio-paged.css': pagedStylesheet }], targetContainer)
+          })()
 
           // Safety timeout against Paged.js infinite break loops (e.g. pathological markup)
           let layoutTimeout: number | undefined
