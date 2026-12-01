@@ -53,7 +53,7 @@ function numericRows(rows: CsvRow[], headers: string[]): Datum[] {
   })
 }
 
-function scaleTicks(min: number, max: number) {
+export function scaleTicks(min: number, max: number) {
   if (min === max) max = min + (Math.abs(min) * .1 || 1)
   const rough = (max - min) / 4
   const magnitude = 10 ** Math.floor(Math.log10(rough))

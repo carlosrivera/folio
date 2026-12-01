@@ -1,3 +1,4 @@
+import { xyChart } from './xy'
 import { relationships } from './relationships'
 import { sequence } from './sequence'
 import { gantt } from './gantt'
@@ -172,6 +173,7 @@ export function renderDiagram(source: string): string | null {
   const text = source.trim()
   if (/^\s*%%\s*\{/m.test(text)) return null
   const [kind, ...lines] = text.split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith('%%'))
+  if (/^xychart(?:-beta)?(?: vertical)?$/.test(kind) && !/[<`]/.test(text)) return xyChart(lines)
   if (lines.every(line => !/[<>`]/.test(line.replace(/--?>>/g, '')))) {
     if (kind === 'sequenceDiagram') return sequence(lines)
     if (kind === 'gantt') return gantt(lines)

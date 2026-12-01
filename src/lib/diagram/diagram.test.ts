@@ -30,6 +30,16 @@ describe('Folio diagrams', () => {
     }
   })
 
+  it('renders mixed Mermaid bars and lines with theme series colors and a shared axis', () => {
+    const source = 'xychart-beta\n title "Trials"\n x-axis "Station" [A, B]\n y-axis "Count" -5 --> 15\n bar [-2, 4]\n line [7, 9]'
+    const svg = renderDiagram(source)!
+    expect(svg).toContain('<title>Trials</title>')
+    expect(svg.match(/<rect /g)).toHaveLength(2)
+    expect(svg).toContain('<polyline')
+    expect(svg).toContain('--folio-chart-2')
+    expect(renderDiagram(source.replace('xychart-beta', 'xychart-beta horizontal'))).toBeNull()
+  })
+
   it('links dashed sequence messages to the declared participants', () => {
     const svg = renderDiagram('sequenceDiagram\nparticipant A as Archive\nparticipant B as Relay\nB->>A: Store\nA-->>B: Stored')!
     expect(svg.match(/<rect /g)).toHaveLength(2)
