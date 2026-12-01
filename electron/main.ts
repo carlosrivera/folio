@@ -5,12 +5,13 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { parseArgs } from 'node:util'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { PDFDocument, PDFName, PDFNumber, PDFHexString, degrees, type PDFDocument as PDFDoc, type PDFRef } from 'pdf-lib'
 import { checkForUpdates, initAutoUpdater } from './updater'
 import { isFolio, openFolio, readFolioText, folioAssetPath, saveFolio, readFolioRevision, exportFolioMarkdown } from './folio-document'
 import type { FolioStyles } from '../src/lib/folio-styles'
 import { pngSiblingNames, stitchedPngName } from '../src/lib/image-export'
 import { packageDocument } from './document-package'
+import { finishPdf, type ExportReport } from './pdf-finish'
+import { captureDocumentPages } from './page-images'
 import type { PdfExportOptions, ExportPdfResult } from '../src/mcp/engine'
 
 // Set application name early so macOS registers the application menu correctly
@@ -157,7 +158,7 @@ function openRecentDocument(filePath: string) {
   createWindow({ filePath })
 }
 
-function rendererUrl(mode?: 'print' | 'raster' | 'settings', params?: Record<string, string>) {
+function rendererUrl(mode?: 'print' | 'settings', params?: Record<string, string>) {
   const searchParams = new URLSearchParams()
   if (mode) searchParams.set('mode', mode)
   if (params) {
@@ -724,99 +725,12 @@ ipcMain.on('document:set-edited', (event, edited: boolean) => {
   BrowserWindow.fromWebContents(event.sender)?.setDocumentEdited(edited)
 })
 
-type ExportOutlineEntry = { title: string; level: number; page: number }
-
-type ExportReport = {
-  pageCount: number
-  /** Computed cover background from the rendered sheet, e.g. "rgb(23, 45, 41)". */
-  coverColor: string | null
-  outline: ExportOutlineEntry[]
-  landscapePages: number[]
-  paperOrientation?: 'portrait' | 'landscape'
-  darkPages?: number[]
-  metadata: { title: string; author: string; subject: string; keywords: string[] }
-}
-
 /** Parse the renderer's computed `rgb(...)` colour into a hex string. */
 function parseCssColor(value: string | null | undefined) {
   const match = value?.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i)
   if (!match) return null
   const channels = match.slice(1, 4).map((part) => Math.max(0, Math.min(255, Math.round(Number(part)))))
   return { hex: `#${channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')}` }
-}
-
-type OutlineNode = { title: string; page: number; children: OutlineNode[] }
-
-/** Nest a flat heading list by level so the PDF outline mirrors the document. */
-function buildOutlineTree(entries: ExportOutlineEntry[]): OutlineNode[] {
-  const roots: OutlineNode[] = []
-  const stack: { level: number; node: OutlineNode }[] = []
-
-  for (const entry of entries) {
-    const node: OutlineNode = { title: entry.title, page: entry.page, children: [] }
-    while (stack.length > 0 && stack[stack.length - 1].level >= entry.level) stack.pop()
-    if (stack.length === 0) roots.push(node)
-    else stack[stack.length - 1].node.children.push(node)
-    stack.push({ level: entry.level, node })
-  }
-
-  return roots
-}
-
-/**
- * Writes a bookmark tree. pdf-lib has no outline API, so the dictionaries are
- * assembled by hand: every item needs its parent, siblings and destination.
- */
-function attachOutline(pdf: PDFDoc, nodes: OutlineNode[]) {
-  if (nodes.length === 0) return
-
-  const context = pdf.context
-  const pageRefs = pdf.getPages().map((page) => page.ref)
-  if (pageRefs.length === 0) return
-
-  const outlinesRef = context.nextRef()
-  let descendants = 0
-
-  const writeLevel = (levelNodes: OutlineNode[], parentRef: PDFRef): { first: PDFRef; last: PDFRef } => {
-    const refs = levelNodes.map(() => context.nextRef())
-
-    levelNodes.forEach((node, index) => {
-      descendants += 1
-      const pageRef = pageRefs[Math.min(Math.max(node.page, 1), pageRefs.length) - 1]
-      const dict = context.obj({
-        Title: PDFHexString.fromText(node.title),
-        Parent: parentRef,
-        Dest: context.obj([pageRef, PDFName.of('Fit')]),
-      })
-      if (index > 0) dict.set(PDFName.of('Prev'), refs[index - 1])
-      if (index < refs.length - 1) dict.set(PDFName.of('Next'), refs[index + 1])
-
-      if (node.children.length > 0) {
-        const { first, last } = writeLevel(node.children, refs[index])
-        dict.set(PDFName.of('First'), first)
-        dict.set(PDFName.of('Last'), last)
-        // Negative count keeps nested sections collapsed when the PDF opens.
-        dict.set(PDFName.of('Count'), PDFNumber.of(-node.children.length))
-      }
-
-      context.assign(refs[index], dict)
-    })
-
-    return { first: refs[0], last: refs[refs.length - 1] }
-  }
-
-  const { first, last } = writeLevel(nodes, outlinesRef)
-  context.assign(
-    outlinesRef,
-    context.obj({
-      Type: PDFName.of('Outlines'),
-      First: first,
-      Last: last,
-      Count: PDFNumber.of(descendants),
-    }),
-  )
-  pdf.catalog.set(PDFName.of('Outlines'), outlinesRef)
-  pdf.catalog.set(PDFName.of('PageMode'), PDFName.of('UseOutlines'))
 }
 
 type DocumentExportPayload = { markdown: string; theme?: string; lang?: string; documentPath?: string; styles?: FolioStyles }
@@ -904,41 +818,14 @@ async function printDocumentPdf(printWindow: BrowserWindow, report: ExportReport
   )
   const pdf = await printWindow.webContents.printToPDF({
     printBackground: true,
+    generateTaggedPDF: true,
     // Trust the CSS page size so the sheet and the paper match exactly;
     // the print window restates the size so landscape files print on
     // landscape paper directly.
     preferCSSPageSize: true,
     margins: { marginType: 'custom', top: 0, bottom: 0, left: 0, right: 0 },
   })
-  const rendered = await PDFDocument.load(pdf)
-  const finished = await PDFDocument.create()
-  const sourcePages = rendered.getPages()
-
-  const landscapePages = new Set(report?.landscapePages ?? [])
-
-  for (const [index, sourcePage] of sourcePages.entries()) {
-    const { width, height } = sourcePage.getSize()
-    const page = finished.addPage([width, height])
-    const [embeddedPage] = await finished.embedPages([sourcePage])
-    page.drawPage(embeddedPage, { x: 0, y: 0, width, height })
-    // Chrome prints one paper size for the whole document, so a landscape
-    // page in a mixed document is laid out rotated onto portrait paper.
-    // Rotating the PDF page back makes it open as a true landscape sheet;
-    // whole-document landscape files already print on landscape paper.
-    if (!paperLandscape && landscapePages.has(index + 1)) page.setRotation(degrees(270))
-  }
-
-  if (report?.metadata) {
-    finished.setTitle(report.metadata.title)
-    finished.setAuthor(report.metadata.author)
-    finished.setSubject(report.metadata.subject)
-    finished.setKeywords(report.metadata.keywords)
-    finished.setCreator('Folio')
-    finished.setProducer('Folio')
-  }
-  attachOutline(finished, buildOutlineTree(report?.outline ?? []))
-
-  return { bytes: await finished.save(), pageCount: sourcePages.length }
+  return finishPdf(pdf, report)
 }
 
 async function renderDocumentPdf(payload: DocumentExportPayload, progress: (message: string) => void) {
@@ -1000,74 +887,6 @@ ipcMain.handle('document:export-pdf', async (event, payload: { markdown: string;
   return { canceled: false, path: selection.filePath }
 })
 
-/**
- * Rasterizes finished PDF bytes in a hidden renderer window where pdf.js can
- * draw them. The renderer picks the output mix per the request: numbered page
- * PNGs streamed back one by one, or — when a stitched image was requested and
- * it fits — a single tall PNG instead of the pages. Rendering the exported
- * PDF rather than re-photographing the DOM is what keeps the images identical
- * to what a PDF viewer shows.
- */
-async function rasterizePdfPages(pdfBytes: Uint8Array, scale: number, stitched: boolean, pageCount: number, progress: (message: string) => void): Promise<{ pages: Map<number, Uint8Array>; stitched?: Uint8Array; skipped?: string }> {
-  const rasterWindow = new BrowserWindow({
-    show: false,
-    webPreferences: {
-      preload: path.join(moduleDir, 'preload.cjs'),
-      contextIsolation: true,
-      nodeIntegration: false,
-      sandbox: true,
-    },
-  })
-
-  try {
-    await rasterWindow.loadURL(rendererUrl('raster'))
-    return await new Promise((resolve, reject) => {
-      const pages = new Map<number, Uint8Array>()
-      // The payload is offered once the renderer announces itself; the
-      // announcement can only follow mounting, so no resend loop is needed.
-      let offered = false
-      const isFromRaster = (event: Electron.IpcMainEvent) => !rasterWindow.isDestroyed() && event.sender === rasterWindow.webContents
-      const cleanup = () => {
-        clearTimeout(timeout)
-        ipcMain.removeListener('raster:listening', onListening)
-        ipcMain.removeListener('raster:page', onPage)
-        ipcMain.removeListener('raster:done', onDone)
-        ipcMain.removeListener('raster:error', onError)
-      }
-      const timeout = setTimeout(() => {
-        cleanup()
-        reject(new Error('Timed out while rasterizing the pages.'))
-      }, 120_000)
-      const onListening = (event: Electron.IpcMainEvent) => {
-        if (!isFromRaster(event) || offered) return
-        offered = true
-        rasterWindow.webContents.send('raster:payload', { pdf: pdfBytes, scale, stitched })
-      }
-      const onPage = (event: Electron.IpcMainEvent, message: { index: number; bytes: Uint8Array }) => {
-        if (!isFromRaster(event)) return
-        pages.set(message.index, message.bytes)
-        progress(`Rasterizing page ${message.index + 1} of ${pageCount}…`)
-      }
-      const onDone = (event: Electron.IpcMainEvent, message: { stitched?: Uint8Array; skipped?: string }) => {
-        if (!isFromRaster(event)) return
-        cleanup()
-        resolve({ pages, stitched: message.stitched, skipped: message.skipped })
-      }
-      const onError = (event: Electron.IpcMainEvent, message: { message: string }) => {
-        if (!isFromRaster(event)) return
-        cleanup()
-        reject(new Error(message.message))
-      }
-      ipcMain.on('raster:listening', onListening)
-      ipcMain.on('raster:page', onPage)
-      ipcMain.on('raster:done', onDone)
-      ipcMain.on('raster:error', onError)
-    })
-  } finally {
-    rasterWindow.destroy()
-  }
-}
-
 ipcMain.handle('document:export-png', async (event, payload: { markdown: string; suggestedName: string; theme?: string; lang?: string; documentPath?: string; styles?: FolioStyles; scale?: number; stitched?: boolean }) => {
   const callerWin = BrowserWindow.fromWebContents(event.sender) ?? getFocusedDocumentWindow()
   const selection = await dialog.showSaveDialog(callerWin!, {
@@ -1079,24 +898,22 @@ ipcMain.handle('document:export-png', async (event, payload: { markdown: string;
   const scale = payload.scale === 1 || payload.scale === 3 ? payload.scale : 2
   const wantsStitched = payload.stitched === true
   const progress = (message: string) => callerWin?.webContents.send('export:progress', message)
-  const { bytes, pageCount } = await renderDocumentPdf(payload, progress)
-  progress('Rasterizing pages…')
-  const raster = await rasterizePdfPages(bytes, scale, wantsStitched, pageCount, progress)
-  progress('Saving images…')
-  // One document out: a successful stitched export replaces the numbered
-  // page files entirely.
-  if (wantsStitched && raster.stitched && !raster.skipped) {
-    const stitchedPath = stitchedPngName(selection.filePath)
-    await writeFile(stitchedPath, raster.stitched)
-    return { canceled: false, paths: [], stitchedPath }
+  progress('Laying out pages…')
+  const { printWindow } = await layoutPrintDocument(payload)
+  try {
+    const raster = await captureDocumentPages(printWindow, scale, wantsStitched, progress)
+    progress('Saving images…')
+    if (raster.stitched) {
+      const stitchedPath = stitchedPngName(selection.filePath)
+      await writeFile(stitchedPath, raster.stitched)
+      return { canceled: false, paths: [], stitchedPath }
+    }
+    const paths = pngSiblingNames(selection.filePath, raster.pages.length)
+    for (const [index, pagePath] of paths.entries()) await writeFile(pagePath, raster.pages[index])
+    return { canceled: false, paths, stitchedSkipped: raster.skipped }
+  } finally {
+    printWindow.destroy()
   }
-  const paths = pngSiblingNames(selection.filePath, pageCount)
-  const orderedPages = Array.from(raster.pages.entries()).sort(([a], [b]) => a - b).map(([, pageBytes]) => pageBytes)
-  if (orderedPages.length !== pageCount) throw new Error('The rasterized pages were incomplete.')
-  for (const [index, pagePath] of paths.entries()) await writeFile(pagePath, orderedPages[index])
-  // A stitched image that could not fit falls back to the numbered pages,
-  // and the reason travels back so the editor can explain the missing file.
-  return { canceled: false, paths, stitchedSkipped: wantsStitched ? raster.skipped : undefined }
 })
 
 const isMcpMode = process.argv.includes('--mcp')

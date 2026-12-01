@@ -10,24 +10,18 @@ const root = path.resolve(__dirname, '..')
 const isMcp = process.argv.includes('--mcp')
 
 async function runMcp() {
-  // If we can import the MCP server module directly, run it
-  try {
-    const serverModule = await import('../dist-electron/server-CnUVfWgw.js').catch(async () => {
-      // In tsx / dev environment
-      return await import('../src/mcp/server.ts')
-    })
-    if (serverModule && typeof serverModule.startFolioMcpServer === 'function') {
-      await serverModule.startFolioMcpServer()
-      return
-    }
-  } catch {
-    // If direct import fails, spawn electron with --mcp
+  const serverPath = path.join(root, 'dist-electron/mcp.js')
+  if (existsSync(serverPath)) {
+    const { startFolioMcpServer } = await import('../dist-electron/mcp.js')
+    await startFolioMcpServer()
+    return
   }
 
   const electronCandidate = path.join(root, 'node_modules/.bin/electron')
   const electronBin = existsSync(electronCandidate) ? electronCandidate : 'electron'
   const child = spawn(electronBin, [root, '--mcp'], { stdio: 'inherit' })
-  child.on('exit', (code) => process.exit(code ?? 0))
+  child.on('error', error => { console.error(error.message); process.exitCode = 1 })
+  child.on('exit', code => { process.exitCode = code ?? 1 })
 }
 
 function runGui() {
@@ -35,7 +29,8 @@ function runGui() {
   const electronBin = existsSync(electronCandidate) ? electronCandidate : 'electron'
   const args = [root, ...process.argv.slice(2)]
   const child = spawn(electronBin, args, { stdio: 'inherit' })
-  child.on('exit', (code) => process.exit(code ?? 0))
+  child.on('error', error => { console.error(error.message); process.exitCode = 1 })
+  child.on('exit', code => { process.exitCode = code ?? 1 })
 }
 
 if (isMcp) {

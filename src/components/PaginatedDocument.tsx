@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { prepareDocumentImages, documentOverflowRange } from '../lib/document-images'
 import { usePreviewSelection } from '../lib/use-preview-selection'
-import { Previewer } from 'pagedjs'
+import { Previewer } from '../lib/pages/pagination.js'
 import { renderDiagram } from '../lib/diagram'
 import { AlertTriangle } from 'lucide-react'
 import { parseDocument, formatChromeText, isPageDark, type DocumentTheme } from '../lib/document'

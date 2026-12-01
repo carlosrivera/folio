@@ -10,7 +10,6 @@
     "preview": "astro preview"
   },
   "dependencies": {
-    "astro": "latest",
-    "katex": "^0.16.47"
+    "astro": "7.3.8"
   }
 }

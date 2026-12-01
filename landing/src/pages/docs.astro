@@ -214,7 +214,7 @@ const contents = [
         <p>Choose <strong>Save a copy without history…</strong> in the history dialog to share only the current document and assets.</p>
 
         <h3 id="export-sharing" class="sub-heading">PDF, PNG & Markdown Export</h3>
-        <p><strong>Export PDF</strong> uses the paginated layout shown in the preview, including orientation, headers, footers, tables, math, and diagrams. The arrow beside it offers <strong>Markdown + assets (.zip)</strong>, which packages the current draft and local attachments with portable paths. Extract the ZIP before opening its Markdown file. It also offers <strong>PNG images…</strong>: numbered page files at 1×, 2×, or 3× resolution, or a single stitched long image that joins every page top to bottom. The images are rasterized from the finished PDF, so they match it exactly, including mixed-orientation pages.</p>
+        <p><strong>Export PDF</strong> uses the paginated layout shown in the preview, including orientation, headers, footers, tables, math, and diagrams. The arrow beside it offers <strong>Markdown + assets (.zip)</strong>, which packages the current draft and local attachments with portable paths. Extract the ZIP before opening its Markdown file. It also offers <strong>PNG images…</strong>: numbered page files at 1×, 2×, or 3× resolution, or a single stitched long image that joins every page top to bottom. The images capture the same laid-out sheets, including mixed-orientation pages.</p>
         <p>PDF, PNG, and Markdown ZIP export work with both Markdown and Folio documents. ZIP export contains the current document and assets without revision history. Missing local files are reported before a package is produced.</p>
       </section>
 
@@ -359,7 +359,7 @@ Opening summary.
         <div class="code-block"><pre><code>$$
 \frac&#123;\partial f&#125;&#123;\partial x&#125; = 2x
 $$</code></pre></div>
-        <p>Equations use bundled KaTeX fonts in preview and PDF. Escape a literal dollar sign as <code>\$</code> when it could be mistaken for a math delimiter. Math support is for equations inside Markdown; complete <code>.tex</code> documents are not imported.</p>
+        <p>Equations use MathML and the bundled STIX Two Math font in preview and PDF. Escape a literal dollar sign as <code>\$</code> when it could be mistaken for a math delimiter. Math support is for equations inside Markdown; complete <code>.tex</code> documents are not imported.</p>
       </section>
 
       <!-- 3. CUSTOMIZING THEMES -->

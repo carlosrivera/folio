@@ -98,9 +98,18 @@ class WebContents extends EventEmitter {
     this.window = window
     this.debugger = {
       attach() {},
+      detach: async () => {
+        if (this.debuggerSession) await (await this.debuggerSession).detach()
+        this.debuggerSession = null
+      },
       sendCommand: async (command, args) => {
-        if (command !== 'Emulation.setEmulatedMedia') throw new Error(`Unsupported CDP command: ${command}`)
-        await (await window.page).emulateMedia({ media: args.media })
+        const page = await window.page
+        if (command === 'Emulation.setEmulatedMedia') {
+          await page.emulateMedia({ media: args.media })
+          return undefined
+        }
+        this.debuggerSession ??= (await browser).context.newCDPSession(page)
+        return (await this.debuggerSession).send(command, args)
       },
     }
     this.input = Promise.resolve()
@@ -117,16 +126,9 @@ class WebContents extends EventEmitter {
     this.sent = this.sent.then(async () => {
       if (this.window.isDestroyed()) return
       const page = await this.window.page
-      const values = args.map(value => {
-        if (value?.pdf instanceof Uint8Array) return { ...value, pdf: Array.from(value.pdf) }
-        return value
-      })
-      await page.evaluate(({ channel, values }) => {
-        const args = values.map(value => Array.isArray(value?.pdf)
-          ? { ...value, pdf: Uint8Array.from(value.pdf) }
-          : value)
+      await page.evaluate(({ channel, args }) => {
         window.__folioRendererIpc?.(channel, args)
-      }, { channel, values })
+      }, { channel, args })
     }).catch(error => {
       if (!this.window.isDestroyed() && !this.window.isLoading()) throw error
     })

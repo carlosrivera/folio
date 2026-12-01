@@ -31,7 +31,7 @@ export function formatMarkdown(text: string, from: number, to: number, action: F
   if (action === 'math-inline') return wrap('$', '$', 'x')
   if (action === 'page-break') {
     const inserted = '\n\n<!-- pagebreak -->\n\n'
-    return replace(text, from, to, inserted, inserted.length, inserted.length)
+    return replace(text, to, to, inserted, inserted.length, inserted.length)
   }
   if (action === 'footnote') {
     let number = 1

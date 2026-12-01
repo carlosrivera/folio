@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro'
 import SiteHeader from '../components/SiteHeader.astro'
 import SiteFooter from '../components/SiteFooter.astro'
-import katex from 'katex'
+import { renderMath } from '../../../src/lib/math'
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '')
 const githubRepo = 'https://github.com/carlosrivera/folio'
@@ -17,13 +17,13 @@ const downloadWinZip = `https://github.com/carlosrivera/folio/releases/download/
 const downloadLinuxAppImage = `https://github.com/carlosrivera/folio/releases/download/v${version}/Folio-${version}.AppImage`
 const downloadLinuxDeb = `https://github.com/carlosrivera/folio/releases/download/v${version}/folio_${version}_amd64.deb`
 
-// Pre-render KaTeX equations for the preview document at build time
-const eqLyapunov = katex.renderToString('V(x) = \\frac{1}{2} x^T P x + \\int_0^t \\gamma \\|u(\\tau)\\|^2 d\\tau', { displayMode: true, throwOnError: false })
-const eqRiccati = katex.renderToString('A^T P + P A - P B R^{-1} B^T P + Q = 0', { displayMode: true, throwOnError: false })
-const inlineP = katex.renderToString('P \\succ 0', { displayMode: false })
-const inlineOmega = katex.renderToString('\\Omega \\subset \\mathbb{R}^n', { displayMode: false })
+// Pre-render MathML equations for the preview document at build time
+const eqLyapunov = renderMath('V(x) = \\frac{1}{2} x^T P x + \\int_0^t \\gamma \\|u(\\tau)\\|^2 d\\tau', true)
+const eqRiccati = renderMath('A^T P + P A - P B R^{-1} B^T P + Q = 0', true)
+const inlineP = renderMath('P \\succ 0')
+const inlineOmega = renderMath('\\Omega \\subset \\mathbb{R}^n')
 const schrodingerSource = String.raw`i\hbar\frac{\partial\psi}{\partial t} = \left[-\frac{\hbar^2}{2m}\nabla^2 + V\right]\psi`
-const eqSchrodinger = katex.renderToString(schrodingerSource, { displayMode: true, throwOnError: true })
+const eqSchrodinger = renderMath(schrodingerSource, true, {}, true)
 const codeExample = `function clamp(n: number,
   lo = 0, hi = 1) {
   if (lo > hi) throw new RangeError();
@@ -2917,7 +2917,7 @@ const themes = [
   .proof-diagram g { fill: var(--text); }
   .proof-formula { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 10px 0; font-size: clamp(0.8rem, 1.3vw, 1rem); color: var(--text); }
   .proof-math { flex: 1; min-width: 0; overflow-x: auto; }
-  .proof-math :global(.katex-display) { margin: 0.5em 0; }
+  .proof-math :global(.folio-math-display) { margin: 0.5em 0; }
   .proof-equation-number { margin-left: auto; flex-shrink: 0; font: 400 0.75rem/1.4 Georgia, serif; color: var(--text-faint); }
   .technical-paper figcaption { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--text-2); font-size: 0.72rem; line-height: 1.5; }
   @media (max-width: 768px) {

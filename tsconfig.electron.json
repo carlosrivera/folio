@@ -6,7 +6,8 @@
     "moduleResolution": "Bundler",
     "strict": true,
     "skipLibCheck": true,
-    "outDir": "dist-electron",
+    "noEmit": true,
+    "tsBuildInfoFile": "node_modules/.cache/tsconfig.electron.tsbuildinfo",
     "types": ["node"]
   },
   "include": ["electron", "vite.electron.config.ts", "src/mcp", "src/lib"]
