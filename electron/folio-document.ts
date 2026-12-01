@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { mkdir, readFile, rename, writeFile, rm } from 'node:fs/promises'
 import path from 'node:path'
-import MarkdownIt from 'markdown-it'
+import { MarkdownIt } from '../src/lib/markdown/grammar.js'
 import { unzipSync, zip, strToU8, strFromU8 } from 'fflate/node'
 import { packageDocument } from './document-package'
 import { parseDocument as parseYaml } from 'yaml'

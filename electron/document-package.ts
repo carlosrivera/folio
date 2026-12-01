@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
-import MarkdownIt from 'markdown-it'
+import { MarkdownIt } from '../src/lib/markdown/grammar.js'
 import { zip, strToU8 } from 'fflate/node'
 
 const markdown = new MarkdownIt()

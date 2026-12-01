@@ -1,7 +1,6 @@
-import MarkdownIt from 'markdown-it'
-import footnote from 'markdown-it-footnote'
+import { MarkdownIt, footnotes, tex } from './markdown/grammar.js'
+import { folioMarkdown } from './markdown/extensions'
 import { highlightCode, renderCodeFence } from './code'
-import { tex } from '@mdit/plugin-tex'
 import { renderMath } from './math'
 import { parse as parseYaml } from 'yaml'
 import { type SupportedLanguage, getTranslations } from './i18n'
@@ -194,14 +193,14 @@ const markdown = new MarkdownIt({
 markdown.use(tex, {
   delimiters: 'all',
   mathFence: true,
-  render(source, display, environment) {
+  render(source: string, display: boolean, environment: unknown) {
     const renderState = environment as { mathMacros?: Record<string, unknown> }
     return renderMath(source, display, renderState.mathMacros ??= {})
   },
 })
 
-// The plugin typings use the CJS MarkdownIt shape; runtime supports the ESM shape.
-markdown.use(footnote as unknown as (md: MarkdownIt) => void)
+markdown.use(footnotes)
+markdown.use(folioMarkdown)
 markdown.core.ruler.after('inline', 'folio-writing', state => {
   for (let i = 0; i < state.tokens.length; i++) {
     const token = state.tokens[i]
@@ -296,20 +295,41 @@ markdown.renderer.rules.text = (tokens, index, options, environment, renderer) =
   return rendered.replace(/&lt;br\s*\/?&gt;/gi, '<br>')
 }
 
-// Custom heading renderer to inject IDs for anchors & TOC
-markdown.renderer.rules.heading_open = (tokens, idx, options, _env, self) => {
-  const token = tokens[idx]
-  const nextToken = tokens[idx + 1]
-  let headingText = ''
-  if (nextToken && nextToken.children) {
-    headingText = nextToken.children
-      .filter((t) => t.type === 'text' || t.type === 'code_inline')
-      .map((t) => t.content)
-      .join('')
-  }
-  const id = slugify(headingText)
-  token.attrSet('id', id)
-  return self.renderToken(tokens, idx, options)
+// Compute the IDs from the same tokens used by the preview and its outline.
+const namedHeading = /\s*\{#([A-Za-z][\w-]*)\}\s*$/
+type MarkdownToken = ReturnType<InstanceType<typeof MarkdownIt>['parse']>[number]
+
+markdown.core.ruler.after('inline', 'folio-headings', state => {
+  const seen = new Set<string>()
+  state.tokens.forEach((token, index) => {
+    if (token.type !== 'heading_open') return
+    const inline = state.tokens[index + 1]
+    const children = inline.children ?? []
+    const named = inline.content.match(namedHeading)
+    if (named && children.at(-1)?.type === 'text') {
+      const last = children.at(-1)!
+      last.content = last.content.replace(namedHeading, '')
+    }
+    const text = children.filter(child => child.type === 'text' || child.type === 'code_inline')
+      .map(child => child.content).join('').trim()
+    const base = named?.[1] ?? slugify(text)
+    let id = base
+    for (let ordinal = 2; seen.has(id); ordinal++) id = `${base}-${ordinal}`
+    seen.add(id)
+    token.attrSet('id', id)
+    token.meta = { ...token.meta, text }
+  })
+})
+
+export function tokenizeMarkdown(source: string): MarkdownToken[] {
+  return markdown.parse(source, {})
+}
+
+function anchorsFromTokens(tokens: MarkdownToken[], offset = 0): HeadingAnchor[] {
+  return tokens.flatMap(token => {
+    if (token.type !== 'heading_open') return []
+    return [{ line: (token.map?.[0] ?? 0) + offset, id: token.attrGet('id')!, text: token.meta.text, level: Number(token.tag.slice(1)) }]
+  })
 }
 
 const defaults: DocumentMetadata = {
@@ -351,20 +371,8 @@ function inferredTitle(markdownBody: string) {
 }
 
 export function extractToc(markdownBody: string): TocItem[] {
-  const headingRegex = /^(#{2,3})\s+(.+)$/gm
-  const items: TocItem[] = []
-  let match: RegExpExecArray | null
-
-  while ((match = headingRegex.exec(markdownBody)) !== null) {
-    const level = match[1].length
-    const rawText = match[2]
-      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') // remove markdown links
-      .replace(/[*_`]/g, '') // remove formatting
-      .trim()
-    const id = slugify(rawText)
-    items.push({ id, text: rawText, level })
-  }
-  return items
+  return anchorsFromTokens(tokenizeMarkdown(markdownBody)).filter(item => item.level === 2 || item.level === 3)
+    .map(({ id, text, level }) => ({ id, text, level }))
 }
 
 export type HeadingAnchor = {
@@ -381,27 +389,10 @@ export type HeadingAnchor = {
  * a code sample is not mistaken for a heading.
  */
 export function headingAnchors(source: string): HeadingAnchor[] {
-  const anchors: HeadingAnchor[] = []
-  let insideFence = false
-
-  source.split(/\r?\n/).forEach((rawLine, line) => {
-    if (/^\s*(```|~~~)/.test(rawLine)) {
-      insideFence = !insideFence
-      return
-    }
-    if (insideFence) return
-
-    const match = rawLine.match(/^(#{1,3})\s+(.+?)\s*#*\s*$/)
-    if (!match) return
-
-    const text = match[2]
-      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-      .replace(/[*_`]/g, '')
-      .trim()
-    anchors.push({ line, id: slugify(text), text, level: match[1].length })
-  })
-
-  return anchors
+  const frontmatter = source.match(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/)?.[0] ?? ''
+  const offset = (frontmatter.match(/\n/g) ?? []).length
+  return anchorsFromTokens(tokenizeMarkdown(source.slice(frontmatter.length)), offset)
+    .filter(item => item.level <= 3)
 }
 
 const PAGE_BREAK_MARKER = ':::FOLIO_PAGE_BREAK:::'
@@ -799,9 +790,22 @@ export function parseDocument(source: string, sourcePositions = false): ParsedDo
     const offset = lineStarts[line] ?? processedBody.length
     return source.length - body.length + (mapped?.offsets[offset] ?? offset)
   }
-  const toc = extractToc(body)
+  const environment = sourcePositions ? { sourcePosition } : {}
+  const tokens = markdown.parse(processedBody, environment)
+  const headings = anchorsFromTokens(tokens)
+  const toc = headings.filter(item => item.level === 2 || item.level === 3)
+    .map(({ id, text, level }) => ({ id, text, level }))
+  const index = `<nav class="folio-inline-toc" aria-label="Table of contents">${toc.map(item =>
+    `<a class="folio-toc-link" href="#${escapeHtml(item.id)}">${escapeHtml(item.text)}</a>`).join('')}</nav>`
+  for (let i = 0; i < tokens.length - 2; i++) {
+    if (tokens[i].type !== 'paragraph_open' || tokens[i + 1].content.trim() !== '[TOC]') continue
+    const token = tokens[i]
+    token.type = 'html_block'
+    token.content = index
+    tokens.splice(i + 1, 2)
+  }
 
-  let html = markdown.render(processedBody, sourcePositions ? { sourcePosition } : {})
+  let html = markdown.renderer.render(tokens, markdown.options, environment)
   // Replace the paragraph containing the marker with our clean folio-page-break element
   html = html.replace(
     new RegExp(`<p[^>]*>\\s*${PAGE_BREAK_MARKER}\\s*<\\/p>|${PAGE_BREAK_MARKER}`, 'g'),

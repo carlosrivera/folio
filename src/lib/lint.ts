@@ -297,19 +297,21 @@ export function lintDocument(source: string, parsed: ParsedDocument, now = new D
   }
 
   const anchors = headingAnchors(source)
+  const ids = new Set(anchors.map(anchor => anchor.id))
   const seen = new Map<string, number>()
   let previousLevel = 0
   for (const anchor of anchors) {
-    const firstLine = seen.get(anchor.id)
+    const headingKey = slugify(anchor.text)
+    const firstLine = seen.get(headingKey)
     if (firstLine !== undefined) {
       add({
         rule: 'heading-duplicate-anchor',
-        severity: 'warning',
-        message: `"${anchor.text}" repeats the anchor of the heading on line ${firstLine + 1}; index links will point at the first one.`,
+        severity: 'info',
+        message: `"${anchor.text}" repeats the heading on line ${firstLine + 1}. This heading uses #${anchor.id}.`,
         line: anchor.line,
       })
     } else {
-      seen.set(anchor.id, anchor.line)
+      seen.set(headingKey, anchor.line)
     }
 
     if (previousLevel > 0 && anchor.level > previousLevel + 1) {
@@ -368,7 +370,7 @@ export function lintDocument(source: string, parsed: ParsedDocument, now = new D
 
     for (const match of line.matchAll(/\]\(#([^)]+)\)/g)) {
       const target = match[1]
-      if (!seen.has(target) && !seen.has(slugify(target))) {
+      if (!ids.has(target) && !ids.has(slugify(target))) {
         add({
           rule: 'anchor-missing',
           severity: 'warning',

@@ -1,4 +1,4 @@
-import MarkdownIt from 'markdown-it'
+import { MarkdownIt } from './markdown/grammar.js'
 import { markdownLanguage } from '@codemirror/lang-markdown'
 import type { FormatResult } from './editor-format'
 
