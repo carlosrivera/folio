@@ -793,8 +793,7 @@ async function layoutPrintDocument(payload: DocumentExportPayload): Promise<{ pr
 /**
  * Prints a laid-out window to finished PDF bytes: mixed-landscape pages are
  * rotated back onto their true orientation, and metadata plus the bookmark
- * outline are attached. This is the single authority on page geometry — the
- * PNG export rasterizes these exact bytes so it matches the PDF one to one.
+ * outline are attached. PNG export captures the same laid-out sheets.
  */
 async function printDocumentPdf(printWindow: BrowserWindow, report: ExportReport | undefined, progress: (message: string) => void): Promise<{ bytes: Uint8Array; pageCount: number }> {
   // The laid-out sheet is the only authority on the cover colour: it already
@@ -918,6 +917,10 @@ ipcMain.handle('document:export-png', async (event, payload: { markdown: string;
 
 const isMcpMode = process.argv.includes('--mcp')
 const pdfMode = process.argv.indexOf('--export-pdf')
+
+// Closing a command's hidden print window must leave the process alive to
+// write its finished PDF and, for MCP, continue serving the session.
+if (pdfMode !== -1 || isMcpMode) app.on('window-all-closed', () => {})
 
 if (pdfMode !== -1) {
   app.dock?.hide()

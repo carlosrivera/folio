@@ -15,6 +15,7 @@ import { transformCvHtml } from '../lib/cv-html'
 import { themeOverrideCss } from '../lib/theme-tokens'
 import { folioStylesCss, type FolioStyles } from '../lib/folio-styles'
 import appStyles from '../styles.css?inline'
+import type { LintFinding } from '../lib/lint'
 
 /**
  * Paged.js only honours paged-media CSS (@page, break-before/after, named pages)
@@ -102,6 +103,7 @@ type Props = {
   overrideLang?: SupportedLanguage
   onReady?: (pages: number) => void
   onPageCount?: (pages: number) => void
+  onImageIssues?: (source: string, findings: LintFinding[]) => void
 }
 
 function getMermaidThemeVariables(theme: DocumentTheme) {
@@ -670,6 +672,7 @@ export function PaginatedDocument({
   overrideLang,
   onReady,
   onPageCount,
+  onImageIssues,
   styles,
 }: Props) {
   const sourceRef = useRef<HTMLDivElement>(null)
@@ -683,13 +686,16 @@ export function PaginatedDocument({
   const indicatorTimerRef = useRef<number | null>(null)
   const onReadyRef = useRef(onReady)
   const onPageCountRef = useRef(onPageCount)
+  const onImageIssuesRef = useRef(onImageIssues)
   onReadyRef.current = onReady
   onPageCountRef.current = onPageCount
+  onImageIssuesRef.current = onImageIssues
 
   const [layingOut, setLayingOut] = useState(true)
   const [showIndicator, setShowIndicator] = useState(false)
   const [renderError, setRenderError] = useState<string | null>(null)
   const [retryNonce, setRetryNonce] = useState(0)
+  const [imageRevision, setImageRevision] = useState(0)
 
   const document = useMemo(() => parseDocument(markdown, true), [markdown])
   const prevOrientationRef = useRef(document.metadata.orientation)
@@ -699,6 +705,13 @@ export function PaginatedDocument({
 
   const activeTheme = overrideTheme || document.metadata.theme || 'editorial'
   const activeLang = overrideLang || 'en'
+  const hasLocalImages = !!documentPath && document.html.includes('<img')
+  useEffect(() => {
+    if (!hasLocalImages || new URLSearchParams(window.location.search).get('mode') === 'print') return
+    const refresh = () => setImageRevision(revision => revision + 1)
+    window.addEventListener('focus', refresh)
+    return () => window.removeEventListener('focus', refresh)
+  }, [hasLocalImages])
 
   const retryRender = useCallback(() => {
     setRenderError(null)
@@ -794,9 +807,13 @@ export function PaginatedDocument({
           const images = Array.from(template.querySelectorAll<HTMLImageElement>('img'))
           if (images.length && window.folio?.resolveImages) {
             const resolved = await window.folio.resolveImages(documentPath ?? null, images.map(image => image.getAttribute('src') ?? ''))
-            images.forEach(image => { const src = image.getAttribute('src') ?? ''; if (resolved[src]) image.src = resolved[src] })
+            images.forEach(image => {
+              const src = image.getAttribute('src') ?? ''
+              if (Object.hasOwn(resolved, src)) image.src = resolved[src]
+            })
           }
-          await prepareDocumentImages(template)
+          images.forEach(image => { image.loading = 'eager' })
+          const imageFailures = await prepareDocumentImages(template)
           await renderMermaidDiagrams(template, run, activeTheme)
           const stage = sourceRef.current?.parentElement
           if (run === runRef.current && stage) await prepareDocumentMath(template, stage)
@@ -854,6 +871,12 @@ export function PaginatedDocument({
           if (scrollContainer) scrollContainer.scrollTop = previousScroll
           onPageCountRef.current?.(count)
           onReadyRef.current?.(count)
+          onImageIssuesRef.current?.(markdown, imageFailures.map(({ name, position }) => ({
+            rule: 'image-unavailable',
+            severity: 'warning',
+            message: `Image unavailable: ${name}`,
+            line: position === null ? undefined : (markdown.slice(0, position).match(/\n/g) ?? []).length,
+          })))
         } catch (error) {
           if (run === runRef.current) console.error('Unable to paginate document', error)
           if (previewer) {
@@ -890,7 +913,7 @@ export function PaginatedDocument({
         indicatorTimerRef.current = null
       }
     }
-  }, [document, documentPath, styles, activeTheme, activeLang, retryNonce])
+  }, [document, documentPath, styles, activeTheme, activeLang, retryNonce, imageRevision, markdown])
 
   useEffect(() => () => {
     runRef.current++

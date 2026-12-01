@@ -3133,12 +3133,15 @@ a.cv-contact-item:hover {
   /* Chrome prints a single paper size, so a landscape page has to go onto
      portrait paper rotated; the main process rotates the PDF page back. */
   .pagedjs_page.pagedjs_landscape_page {
-    --pagedjs-width: 210mm;
-    --pagedjs-height: 297mm;
-    --pagedjs-width-right: 210mm;
-    --pagedjs-height-right: 297mm;
-    --pagedjs-width-left: 210mm;
-    --pagedjs-height-left: 297mm;
+    /* Override the named page's generated dimensions. Exclude the rotated
+       content's pre-transform width from Chromium's print overflow bounds. */
+    overflow: clip;
+    --pagedjs-width: 210mm !important;
+    --pagedjs-height: 297mm !important;
+    --pagedjs-width-right: 210mm !important;
+    --pagedjs-height-right: 297mm !important;
+    --pagedjs-width-left: 210mm !important;
+    --pagedjs-height-left: 297mm !important;
   }
   .pagedjs_page.pagedjs_landscape_page .pagedjs_sheet {
     /* The sheet clips to its own size, which would cut the rotated box. */
@@ -3156,12 +3159,12 @@ a.cv-contact-item:hover {
      rotated page boxes slice across print fragments and smear dark sheets.
      Rotation above remains only for landscape runs inside a portrait file. */
   .pagedjs_page.folio-document-wide {
-    --pagedjs-width: 297mm;
-    --pagedjs-height: 210mm;
-    --pagedjs-width-right: 297mm;
-    --pagedjs-height-right: 210mm;
-    --pagedjs-width-left: 297mm;
-    --pagedjs-height-left: 210mm;
+    --pagedjs-width: 297mm !important;
+    --pagedjs-height: 210mm !important;
+    --pagedjs-width-right: 297mm !important;
+    --pagedjs-height-right: 210mm !important;
+    --pagedjs-width-left: 297mm !important;
+    --pagedjs-height-left: 210mm !important;
   }
   .pagedjs_page.folio-document-wide .pagedjs_pagebox {
     width: 297mm !important;
@@ -3378,3 +3381,12 @@ dialog.folio-new-dialog::backdrop { background: rgba(12, 14, 14, .62); }
 .theme-nocturne .folio-chart { --folio-chart-2: #a44f87; --folio-chart-3: #6663af; }
 .folio-dark-sheet .folio-chart { --folio-chart-1: #9cd5df; --folio-chart-2: #efaf85; --folio-chart-3: #b8afec; }
 .scientific-document .folio-chart svg { max-width: 100%; height: auto !important; }
+
+.document-body .folio-inline-image {
+  display: inline-block; width: auto; height: 1em; max-width: 2.5em; margin: 0 .12em;
+  vertical-align: -.12em; object-fit: contain;
+}
+.document-body .folio-image-unavailable {
+  display: inline-block; max-width: 100%; padding: .2em .5em;
+  border: 1px solid currentColor; border-radius: 3px; font-size: .85em;
+}

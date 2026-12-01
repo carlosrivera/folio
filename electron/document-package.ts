@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { MarkdownIt } from '../src/lib/markdown/grammar.js'
 import { zipFiles, strToU8 } from './zip'
+import { localDocumentResource } from './document-files'
 
 const markdown = new MarkdownIt()
 
@@ -30,7 +31,7 @@ export async function packageDocument(content: string, documentPath: string | nu
       replacements.set(source, bundled)
       continue
     }
-    const fragment = source.match(/[?#].*$/)?.[0] ?? ''
+    let fragment = source.match(/[?#].*$/)?.[0] ?? ''
     const destination = source.replace(/[?#].*$/, '')
     let file: string
     if (destination.startsWith('folio-draft://')) {
@@ -40,7 +41,9 @@ export async function packageDocument(content: string, documentPath: string | nu
     } else if (destination.startsWith('file:')) file = fileURLToPath(destination)
     else {
       if (!documentPath && !path.isAbsolute(destination)) throw new Error(`Cannot locate relative attachment in an unsaved document: ${source}`)
-      file = path.resolve(documentPath ? path.dirname(documentPath) : '.', decodeURIComponent(destination))
+      const resolved = await localDocumentResource(documentPath ? path.dirname(documentPath) : '.', source)
+      file = resolved.file
+      fragment = resolved.fragment
     }
     let bundled = resolved.get(file)
     if (!bundled) {

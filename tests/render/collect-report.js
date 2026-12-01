@@ -61,8 +61,8 @@
   }
 
   const pageReports = pages.map((page, index) => {
-    const pageRect = page.getBoundingClientRect()
-    const boxRect = (page.querySelector('.pagedjs_pagebox') ?? page).getBoundingClientRect()
+    const box = page.querySelector('.pagedjs_pagebox') ?? page
+    const boxRect = box.getBoundingClientRect()
     const headers = page.querySelectorAll('.folio-page-header')
     const footers = page.querySelectorAll('.folio-page-footer')
     return {
@@ -77,7 +77,8 @@
       headerText: text(headers[0]) || null,
       footerText: text(footers[0]) || null,
       outline: outlineOf(page),
-      orientation: pageRect.width > pageRect.height ? 'landscape' : 'portrait',
+      // The box has the intended orientation before the print transform.
+      orientation: box.offsetWidth > box.offsetHeight ? 'landscape' : 'portrait',
       overflowPx: horizontalOverflowOf(page),
     }
   })

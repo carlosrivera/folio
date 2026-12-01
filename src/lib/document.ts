@@ -221,10 +221,12 @@ markdown.core.ruler.after('inline', 'folio-writing', state => {
     }
     token.children.forEach((child, index) => {
       if (child.type !== 'image') return
-      const next = token.children![index + 1]
-      const size = next?.type === 'text' && next.content.match(/^\s*\{width=(\d{1,3})%\}/)
+      child.attrSet('loading', 'lazy')
+      const afterImage = token.children![index + 1]
+      const next = afterImage?.type === 'link_close' ? token.children![index + 2] : afterImage
+      const size = next?.type === 'text' && next.content.match(/^\s*\{width=(full|\d{1,3}%)\}/)
       if (size) {
-        child.attrSet('data-image-width', String(Math.max(10, Math.min(100, Number(size[1])))))
+        child.attrSet('data-image-width', size[1] === 'full' ? 'full' : String(Math.max(10, Math.min(100, parseInt(size[1], 10)))))
         next.content = next.content.slice(size[0].length)
       }
     })

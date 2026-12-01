@@ -3,7 +3,7 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
-const { PDFDocument } = require('pdf-lib')
+const { PDFArray, PDFDict, PDFDocument, PDFName } = require('pdf-lib')
 const { pathToFileURL } = require('node:url')
 const root = path.join(__dirname, '../..')
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'folio-orientation-'))
@@ -70,6 +70,21 @@ app.whenReady().then(async () => {
       const height = rotated ? page.getWidth() : page.getHeight()
       assert.ok(width > height, 'PDF must display as landscape')
     }
+    const portrait = '---\nlayout: simple\n---\n\n# Portrait\n\n[Print scale marker](https://example.com)'
+    async function print(source) {
+      const result = await js(win, `window.folio.exportPdf(${JSON.stringify(source)}, 'orientation', 'voltage')`)
+      assert.equal(result.canceled, false)
+      return PDFDocument.load(fs.readFileSync(pdf))
+    }
+    function markerWidth(pdf) {
+      const [ref] = pdf.getPage(0).node.Annots().asArray()
+      return pdf.context.lookup(ref, PDFDict).lookup(PDFName.of('Rect'), PDFArray).asRectangle().width
+    }
+    const portraitPdf = await print(portrait)
+    const mixedPdf = await print(`${portrait}\n\n<!-- landscape -->\n\n## Wide sheet\n\nLandscape text.\n\n<!-- /landscape -->`)
+    assert.equal(mixedPdf.getPageCount(), 2)
+    assert.equal(mixedPdf.getPage(1).getRotation().angle, 270)
+    assert.ok(Math.abs(markerWidth(mixedPdf) - markerWidth(portraitPdf)) < 1, 'A landscape sheet must not shrink the portrait pages')
     // Layout edits show the appropriate frontmatter fields and apply only on submission.
     const beforeLayout = await js(win, `document.querySelector('.cm-content').cmTile.view.state.doc.toString()`)
     await js(win, `Array.from(document.querySelectorAll('.editor-toolbar button')).find(button => button.textContent.trim() === 'Document').click()` )

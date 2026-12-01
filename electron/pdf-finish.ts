@@ -14,9 +14,12 @@ export interface ExportReport {
 const ref = (id: number) => `${id} 0 R`
 const reference = /\b(\d+) 0 R\b/g
 
-function readChromiumPdf(source: string) {
-  const start = Number(source.match(/startxref\s+(\d+)\s+%%EOF\s*$/)?.[1])
-  const offsetTable = source.slice(start)
+function readChromiumPdf(source: Buffer) {
+  const footer = source.lastIndexOf('startxref')
+  const start = footer < 0 ? NaN : Number(source.toString('latin1', footer).match(/^startxref\s+(\d+)\s+%%EOF\s*$/)?.[1])
+  // Only decode the cross-reference table and the objects we actually edit.
+  // Image streams in a large PDF can stay in their original byte buffers.
+  const offsetTable = Number.isSafeInteger(start) && start < footer ? source.toString('latin1', start, footer) : ''
   if (!Number.isSafeInteger(start) || !offsetTable.startsWith('xref')) {
     throw new Error('Chromium PDF has an unsupported cross-reference table')
   }
@@ -40,7 +43,7 @@ function readChromiumPdf(source: string) {
   const object = (id: number) => {
     const offset = offsets.get(id)
     if (offset === undefined) throw new Error(`Chromium PDF references missing object ${id}`)
-    const body = source.slice(offset, endOffsets.get(offset))
+    const body = source.toString('latin1', offset, endOffsets.get(offset))
     return body.slice(body.indexOf('obj') + 3, body.lastIndexOf('endobj')).trim()
   }
   return { root, size, start, object }
@@ -75,7 +78,7 @@ function bookmarks(entries: ExportOutlineEntry[]): Bookmark[] {
 /** Add Folio metadata as an incremental update to Chromium's tagged PDF. */
 export function finishPdf(input: Uint8Array, report?: ExportReport): { bytes: Uint8Array; pageCount: number } {
   const original = Buffer.from(input.buffer, input.byteOffset, input.byteLength)
-  const pdf = readChromiumPdf(original.toString('latin1'))
+  const pdf = readChromiumPdf(original)
   const catalog = pdf.object(pdf.root)
   const pageTree = Number(catalog.match(/\/Pages\s+(\d+) 0 R\b/)?.[1])
   const pages: number[] = []

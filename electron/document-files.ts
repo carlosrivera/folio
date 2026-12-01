@@ -1,4 +1,4 @@
-import { readFile, mkdir, writeFile } from 'node:fs/promises'
+import { readFile, mkdir, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
@@ -26,7 +26,11 @@ function imageMime(bytes: Buffer) {
   if (/^GIF8[79]a/.test(bytes.subarray(0, 6).toString())) return 'image/gif'
   if (bytes.subarray(0, 4).toString() === 'RIFF' && bytes.subarray(8, 12).toString() === 'WEBP') return 'image/webp'
   if (bytes.subarray(4, 8).toString() === 'ftyp' && /avif|avis/.test(bytes.subarray(8, 32).toString())) return 'image/avif'
-  throw new Error('Choose a PNG, JPEG, GIF, WebP, or AVIF image.')
+  if (bytes.subarray(0, 2).toString() === 'BM' && bytes.length >= 26) return 'image/bmp'
+  if (bytes.length >= 6 && bytes.readUInt32LE(0) === 0x00010000) return 'image/x-icon'
+  const markup = bytes.subarray(0, 4_096).toString('utf8').replace(/^\uFEFF/, '').trimStart()
+  if (/^(?:<\?xml[\s\S]*?\?>\s*|<!--[\s\S]*?-->\s*)*<svg(?:\s|>)/i.test(markup)) return 'image/svg+xml'
+  throw new Error('Choose a PNG, JPEG, GIF, WebP, AVIF, SVG, BMP, or ICO image.')
 }
 
 export async function importDocumentImage(documentPath: string | null, name: string, bytes: Buffer, draftDirectory?: string) {
@@ -98,18 +102,64 @@ export async function copyDocumentAssets(previousPath: string, nextPath: string,
   }
 }
 
+const MAX_PREVIEW_BYTES = 60 * 1024 * 1024
+const IMAGE_CACHE_BUDGET = 40 * 1024 * 1024
+const resolvedImages = new Map<string, { stamp: string; value: string }>()
+let cachedLength = 0
+
+/** Check the literal filename before treating a hash as a URL fragment. */
+export async function localDocumentResource(directory: string, source: string): Promise<{ file: string; fragment: string }> {
+  const fragment = source.match(/[?#].*$/)?.[0] ?? ''
+  if (fragment) {
+    const literal = path.resolve(directory, decodeURIComponent(source))
+    if ((await stat(literal).catch(() => null))?.isFile()) return { file: literal, fragment: '' }
+  }
+  return { file: path.resolve(directory, decodeURIComponent(source.split(/[?#]/)[0])), fragment }
+}
+
+async function resolvedImage(file: string): Promise<string | undefined> {
+  const info = await stat(file)
+  if (!info.isFile() || info.size > MAX_PREVIEW_BYTES) return
+  const stamp = `${info.mtimeMs}:${info.ctimeMs}:${info.size}:${info.ino}`
+  const cached = resolvedImages.get(file)
+  if (cached?.stamp === stamp) return cached.value
+  const bytes = await readFile(file)
+  if (bytes.length > MAX_PREVIEW_BYTES) return
+  const value = `data:${imageMime(bytes)};base64,${bytes.toString('base64')}`
+  if (value.length > IMAGE_CACHE_BUDGET / 2) return value
+  const previous = resolvedImages.get(file)
+  if (previous?.stamp === stamp) return previous.value
+  if (previous) {
+    resolvedImages.delete(file)
+    cachedLength -= previous.value.length
+  }
+  for (const [path, entry] of resolvedImages) {
+    if (cachedLength + value.length <= IMAGE_CACHE_BUDGET) break
+    resolvedImages.delete(path)
+    cachedLength -= entry.value.length
+  }
+  resolvedImages.set(file, { stamp, value })
+  cachedLength += value.length
+  return value
+}
+
 export async function resolveDocumentImages(documentPath: string | null, sources: string[], draftDirectory?: string) {
   const directory = documentPath ? path.dirname(documentPath) : null
   const results: Record<string, string> = {}
-  await Promise.all(sources.map(async source => {
-    const draft = source.startsWith('folio-draft://')
-    if (!source || source.startsWith('#') || source.startsWith('//') || (!draft && /^[a-z]+:/i.test(source) && !/^file:/i.test(source) && !path.isAbsolute(source))) return
-    try {
-      if (draft && !draftDirectory || !draft && !directory) return
-      const filePath = draft ? draftImagePath(source, draftDirectory!) : /^file:/i.test(source) ? fileURLToPath(source) : path.resolve(directory!, decodeURIComponent(source.split(/[?#]/)[0]))
-      const bytes = await readFile(filePath)
-      if (bytes.length <= 20 * 1024 * 1024) results[source] = `data:${imageMime(bytes)};base64,${bytes.toString('base64')}`
-    } catch { /* Leave missing/unsupported images for the preview to report. */ }
-  }))
+  const unique = [...new Set(sources)]
+  for (let offset = 0; offset < unique.length; offset += 8) {
+    await Promise.all(unique.slice(offset, offset + 8).map(async source => {
+      const draft = source.startsWith('folio-draft://')
+      const fileUrl = /^file:/i.test(source)
+      if (!source || source.startsWith('#') || source.startsWith('//') || (!draft && /^[a-z]+:/i.test(source) && !fileUrl && !path.isAbsolute(source))) return
+      try {
+        if (draft && !draftDirectory || !draft && !directory && !fileUrl && !path.isAbsolute(source)) return
+        const file = draft ? draftImagePath(source, draftDirectory!) : fileUrl ? fileURLToPath(source)
+          : (await localDocumentResource(directory ?? '.', source)).file
+        const value = await resolvedImage(file)
+        if (value) results[source] = value
+      } catch { /* The renderer labels failed decodes and unresolved files. */ }
+    }))
+  }
   return results
 }

@@ -1,5 +1,13 @@
 # Folio rendering dependencies
 
+## Current rendering pipeline
+
+Folio bundles its fonts and keeps the TeX, Markdown, YAML, and code highlighting grammars in the repository with their license notices. The editor mounts CodeMirror directly and uses Folio's Markdown tokens for its syntax tree. Pagination uses the checked-in Paged.js port, and supported diagrams and CSV charts render as SVG. The bundled Mermaid renderer covers the remaining diagram syntax.
+
+Chromium prints the PDF. Folio incrementally adds metadata, bookmarks, and mixed-page rotation while preserving the original links and tags. PNG export captures the same sheet layout, and `.folio` archives use Node zlib. `pdf-lib` and `fflate` are used in tests. The landing page uses the same MathML renderer, and the MCP entry point has a stable filename.
+
+## Audit after the diagram change
+
 The application has 40 direct dependencies and development dependencies after the diagram change. Its Markdown math and code fences use checked-in TeX and highlighting grammars. Flowcharts in the supported subset and pie charts use Folio's SVG renderer. Other Mermaid syntax uses the checked-in compatibility layer and its license notices.
 
 | Remaining document dependency | Role | Planned change |

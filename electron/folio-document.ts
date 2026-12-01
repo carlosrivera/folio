@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto'
-import { mkdir, readFile, rename, writeFile, rm } from 'node:fs/promises'
+import { access, mkdir, readFile, rename, writeFile, rm } from 'node:fs/promises'
 import path from 'node:path'
 import { MarkdownIt } from '../src/lib/markdown/grammar.js'
 import { unzipFiles, zipFiles, strToU8, strFromU8 } from './zip'
@@ -63,9 +63,15 @@ async function atomicWrite(file: string, bytes: Uint8Array) {
 export async function folioAssetPath(file: string, cache: string) {
   const bytes = await readFile(file)
   const directory = path.join(cache, createHash('sha256').update(bytes).digest('hex'))
+  const marker = path.join(directory, '.complete')
+  if (await access(marker).then(() => true, () => false)) return path.join(directory, 'document.md')
   const bundle = decode(bytes)
   await mkdir(path.join(directory, 'assets'), { recursive: true })
-  for (const [name, value] of Object.entries(bundle.files)) if (name.startsWith('assets/')) await writeFile(path.join(directory, name), value)
+  for (const [name, value] of Object.entries(bundle.files)) {
+    if (name.startsWith('assets/')) await atomicWrite(path.join(directory, name), value)
+  }
+  await writeFile(marker, '')
+
   return path.join(directory, 'document.md')
 }
 export async function openFolio(file: string) {

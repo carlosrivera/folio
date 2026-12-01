@@ -21,7 +21,7 @@ import { layoutLabel } from './components/LayoutPicker'
 import { NewDocumentDialog } from './components/NewDocumentDialog'
 import { headingAnchors, parseDocument, suggestedFileName, upsertLayout, upsertTheme, upsertThemeOverrides, type DocumentLayout, type DocumentOrientation, type DocumentTheme } from './lib/document'
 import { diffDocuments } from './lib/diff'
-import { lintDocument } from './lib/lint'
+import { lintDocument, type LintFinding } from './lib/lint'
 import { Workspace, type ViewMode } from './components/Workspace'
 import { InsertDialog, type InsertKind, type InsertValues } from './components/InsertDialog'
 import { PngExportDialog } from './components/PngExportDialog'
@@ -106,7 +106,7 @@ export default function App() {
     return () => cancelAnimationFrame(frame)
   }, [viewMode])
   const [cursor, setCursor] = useState({ from: 0, to: 0, line: 1, column: 1 })
-  const [insertion, setInsertion] = useState<{ kind: InsertKind; label: string; file?: File; source?: string; caption?: string; width?: number; editing?: boolean; from: number; to: number; document: string } | null>(null)
+  const [insertion, setInsertion] = useState<{ kind: InsertKind; label: string; file?: File; source?: string; caption?: string; width?: number | 'full'; editing?: boolean; from: number; to: number; document: string } | null>(null)
   const [diskChange, setDiskChange] = useState<DiskChange | null>(null)
   const saveInFlight = useRef(false)
   const [saveError, setSaveError] = useState(false)
@@ -475,7 +475,12 @@ export default function App() {
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>('issues')
 
   const appTheme = useAppTheme()
-  const findings = useMemo(() => lintDocument(markdown, parsed), [markdown, parsed])
+  const [imageIssues, setImageIssues] = useState<{ source: string; findings: LintFinding[] }>()
+  const reportImageIssues = useCallback((source: string, findings: LintFinding[]) => setImageIssues({ source, findings }), [])
+  const findings = useMemo(() => [
+    ...lintDocument(markdown, parsed),
+    ...(imageIssues?.source === markdown ? imageIssues.findings : []),
+  ], [markdown, parsed, imageIssues])
   const actionableFindings = useMemo(() => findings.filter((finding) => finding.line !== undefined), [findings])
 
   const setThemeOverrides = useCallback(
@@ -552,7 +557,7 @@ export default function App() {
       }
       if (!source || /[\r\n]/.test(source) || (/^[a-z][a-z\d+.-]*:/i.test(source) && !/^(https?:|folio-draft:\/\/)/i.test(source))) throw new Error('Enter an image URL or choose an image file.')
       const caption = values.caption.trim().replace(/[\r\n]+/g, ' ').replace(/(["\\])/g, '\\$1')
-      inserted = `![${values.label.replace(/([\[\]\\])/g, '\\$1')}](<${source.replace(/</g, '%3C').replace(/>/g, '%3E')}>${caption ? ` "${caption}"` : ''})${values.width < 100 ? ` {width=${Math.max(10, Math.min(100, values.width))}%}` : ''}`
+      inserted = `![${values.label.replace(/([\[\]\\])/g, '\\$1')}](<${source.replace(/</g, '%3C').replace(/>/g, '%3E')}>${caption ? ` "${caption}"` : ''})${values.width === 'full' ? ' {width=full}' : values.width < 100 ? ` {width=${Math.max(10, Math.min(100, values.width))}%}` : ''}`
     }
     const block = insertion.kind !== 'link' && !insertion.editing
     const before = insertion.document.slice(0, insertion.from)
@@ -846,6 +851,7 @@ export default function App() {
               overrideTheme={currentTheme}
               onPageCount={onPageCount}
               onReady={onPreviewReady}
+              onImageIssues={reportImageIssues}
             />
           </div>
         </div>

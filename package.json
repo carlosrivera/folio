@@ -44,7 +44,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "tsc -b --pretty false && vitest run && pnpm test:render && pnpm test:editor && pnpm test:mcp",
-    "test:editor": "node tests/editor/run.cjs && node tests/editor/ux.cjs && node tests/editor/image-layout.cjs && node tests/editor/writing.cjs && node tests/editor/folio.cjs && node tests/editor/mermaid-layout.cjs && node tests/editor/charts.cjs && node tests/editor/scientific-layout.cjs && node tests/editor/orientation.cjs && node tests/editor/png-export.cjs && node tests/editor/preview-controls.cjs && node tests/editor/styles.cjs",
+    "test:editor": "node tests/editor/run.cjs && node tests/editor/ux.cjs && node tests/editor/image-layout.cjs && node tests/editor/images.cjs && node tests/editor/writing.cjs && node tests/editor/folio.cjs && node tests/editor/mermaid-layout.cjs && node tests/editor/charts.cjs && node tests/editor/scientific-layout.cjs && node tests/editor/orientation.cjs && node tests/editor/png-export.cjs && node tests/editor/preview-controls.cjs && node tests/editor/styles.cjs",
     "test:editor:ux": "node tests/editor/ux.cjs",
     "test:editor:styles": "node tests/editor/styles.cjs",
     "test:mcp": "tsx tests/mcp/styles.ts",
