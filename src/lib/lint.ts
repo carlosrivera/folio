@@ -1,3 +1,4 @@
+import { parseDocument as parseYamlDocument } from './yaml/grammar.js'
 import { headingAnchors, slugify, type ParsedDocument } from './document'
 
 export type LintSeverity = 'error' | 'warning' | 'info'
@@ -229,6 +230,9 @@ export function lintDocument(source: string, parsed: ParsedDocument, now = new D
         : 'No frontmatter block; the cover will fall back to defaults.',
     })
   } else {
+    for (const error of parseYamlDocument(frontmatter.body).errors) {
+      add({ rule: 'frontmatter-invalid', severity: 'error', message: error.message.split('\n')[0], line: error.linePos?.[0].line ?? 1 })
+    }
     frontmatter.lines.forEach((line, offset) => {
       const key = line.match(/^([A-Za-z][\w-]*)\s*:/)?.[1]
       if (key && !KNOWN_FRONTMATTER_KEYS.has(key)) {

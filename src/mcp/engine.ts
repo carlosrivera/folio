@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { tmpdir } from 'node:os'
-import { stringify as stringifyYaml } from 'yaml'
+import { stringify as stringifyYaml } from '../lib/yaml/grammar.js'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -178,7 +178,7 @@ export async function customizeDocumentText(options: CustomizeDocOptions): Promi
     const match = updated.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)
     if (match) {
       try {
-        const { parse: parseYaml } = await import('yaml')
+        const { parse: parseYaml } = await import('../lib/yaml/grammar.js')
         const existing = parseYaml(match[1])
         if (existing && typeof existing === 'object') Object.assign(rawFm, existing)
       } catch {

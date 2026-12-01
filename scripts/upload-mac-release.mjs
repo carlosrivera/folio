@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync, rmSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
-import YAML from 'yaml'
+import { parse as parseYaml } from '../src/lib/yaml/grammar.js'
 
 process.chdir(fileURLToPath(new URL('..', import.meta.url)))
 const args = process.argv.slice(2)
@@ -18,7 +18,7 @@ const files = [
   `Folio-${version}-arm64.dmg`, `Folio-${version}.dmg`,
   `Folio-${version}-arm64-mac.zip`, `Folio-${version}-mac.zip`,
 ]
-const metadata = YAML.parse(readFileSync(path.join(output, 'latest-mac.yml'), 'utf8'))
+const metadata = parseYaml(readFileSync(path.join(output, 'latest-mac.yml'), 'utf8'))
 if (metadata.version !== version || metadata.files.length !== files.length) throw new Error('Unexpected update metadata')
 for (const name of files) {
   const entry = metadata.files.find(file => file.url === name)

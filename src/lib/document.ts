@@ -2,7 +2,7 @@ import { MarkdownIt, footnotes, tex } from './markdown/grammar.js'
 import { folioMarkdown } from './markdown/extensions'
 import { highlightCode, renderCodeFence } from './code'
 import { renderMath } from './math'
-import { parse as parseYaml } from 'yaml'
+import { readFrontmatter } from './yaml/frontmatter'
 import { type SupportedLanguage, getTranslations } from './i18n'
 import { sanitizeThemeOverrides } from './theme-tokens'
 
@@ -540,12 +540,7 @@ export function parseDocument(source: string, sourcePositions = false): ParsedDo
 
   if (frontmatter) {
     body = source.slice(frontmatter[0].length)
-    try {
-      const parsed = parseYaml(frontmatter[1])
-      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) raw = parsed as Record<string, unknown>
-    } catch {
-      // Invalid frontmatter remains editable; the document body still renders.
-    }
+    raw = readFrontmatter(frontmatter[1])
   }
 
   const value = (camel: string, kebab = camel) => asText(raw[camel] ?? raw[kebab])

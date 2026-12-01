@@ -99,9 +99,6 @@ importers:
       wait-on:
         specifier: ^8.0.4
         version: 8.0.5(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
-      yaml:
-        specifier: ^2.8.1
-        version: 2.9.1
       zod:
         specifier: ^4.6.5
         version: 4.6.5

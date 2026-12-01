@@ -4,7 +4,7 @@ import path from 'node:path'
 import { MarkdownIt } from '../src/lib/markdown/grammar.js'
 import { unzipSync, zip, strToU8, strFromU8 } from 'fflate/node'
 import { packageDocument } from './document-package'
-import { parseDocument as parseYaml } from 'yaml'
+import { parseDocument as parseYaml } from '../src/lib/yaml/grammar.js'
 import { sanitizeThemeOverrides } from '../src/lib/theme-tokens'
 import { validateFolioStyles, type FolioStyles, type FolioRevision } from '../src/lib/folio-styles'
 
