@@ -55,6 +55,33 @@ function mathLetter(letter: string, variant: string, alphabet: [number, number, 
   return mapped ? alphabetExceptions[mapped] ?? String.fromCodePoint(mapped) : letter
 }
 
+function adaptTable(table: MathNode) {
+  const alignment = table.attributes.columnalign?.split(/\s+/) ?? []
+  const columnLines = table.attributes.columnlines?.split(/\s+/) ?? []
+  const rowLines = table.attributes.rowlines?.split(/\s+/) ?? []
+  if (!alignment.length && !columnLines.length && !rowLines.length) return
+
+  table.children.forEach((row, rowIndex) => {
+    if (!(row instanceof MathNode) || row.type !== 'mtr') return
+    // Tag cells flank the equation. Column alignment applies to its terms.
+    const firstTerm = row.children.findIndex(cell => !(cell instanceof MathNode) || !cell.classes.length)
+    row.children.forEach((cell, cellIndex) => {
+      if (!(cell instanceof MathNode) || cell.type !== 'mtd') return
+      const columnIndex = cellIndex - firstTerm
+      const align = alignment[columnIndex]
+      const right = columnLines[columnIndex]
+      const bottom = rowLines[rowIndex]
+      const style = [
+        cell.attributes.style,
+        ['left', 'center', 'right'].includes(align) && `text-align:${align}`,
+        ['solid', 'dashed'].includes(right) && `border-right:thin ${right} currentColor`,
+        ['solid', 'dashed'].includes(bottom) && `border-bottom:thin ${bottom} currentColor`,
+      ].filter(Boolean).join(';')
+      if (style) cell.attributes.style = style
+    })
+  })
+}
+
 function normalizeMath(node: MathChild) {
   if (node instanceof TextNode) {
     node.text = node.text.replace(/[\ue000-\uf8ff]/g, letter => legacyGlyphs[letter] ?? letter)
@@ -87,6 +114,7 @@ function normalizeMath(node: MathChild) {
       node.attributes['data-notation'] = node.attributes.notation
       delete node.attributes.notation
     }
+    if (node.type === 'mtable') adaptTable(node)
 
     // MathML Core has no automatic line breaking. A TeX line break is an
     // explicit row, with an optional extra gap above the next row.

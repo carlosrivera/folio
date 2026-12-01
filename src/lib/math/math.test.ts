@@ -37,6 +37,15 @@ describe('Folio TeX rendering', () => {
     expect(renderMath(String.raw`a\\[1em]b`)).toContain('padding-top:1em')
   })
 
+  it('prints AMS equation numbers, explicit tags, and array rules', () => {
+    const labelled = renderMath(String.raw`\begin{align} a &= b \\ c &= d \tag{Á} \end{align}`, true, {}, true)
+    expect(labelled).toMatch(/mml-eqn-num[\s\S]+<mtext>\(1\)<\/mtext>/)
+    expect(labelled).toMatch(/mml-eqn-num[\s\S]+(?:Á|A<\/mtext>)/)
+    const table = renderMath(String.raw`\begin{array}{l|r} a & b \\ \hline c & d \end{array}`, true, {}, true)
+    expect(table).toContain('text-align:left;border-right:thin solid currentColor;border-bottom:thin solid currentColor')
+    expect(table).toContain('text-align:right')
+  })
+
   it('escapes invalid expressions and rejects untrusted TeX links and HTML', () => {
     const html = renderMath(String.raw`\href{javascript:alert(1)}{x} + \htmlId{fake}{y}`)
     expect(html).not.toMatch(/<(?:a|script)\b|\b(?:href|id)="/)

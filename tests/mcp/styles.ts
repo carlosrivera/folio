@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, mkdir, readFile, rm } from 'node:fs/promises'
+import { execFile } from 'node:child_process'
+import { copyFile, mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import os from 'node:os'
+import { promisify } from 'node:util'
+import { PDFDocument, PDFName, PDFRawStream } from 'pdf-lib'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { saveFolio, openFolio } from '../../electron/folio-document'
@@ -13,9 +16,12 @@ const filePath = path.join(directory, 'native.folio')
 await mkdir(path.join(directory, 'draft'))
 await saveFolio(filePath, '---\ntheme: editorial\n---\n\n# Native MCP', captureFolioStyles(await readFile('src/styles.css', 'utf8'), 'editorial'), null, path.join(directory, 'draft'), null)
 const client = new Client({ name: 'folio-native-test', version: '1.0.0' })
+const main = ['--require', path.resolve('tests/support/headless.cjs'), path.resolve('dist-electron/main.js')]
+const hostEnv = { FOLIO_TEST_USER_DATA: directory }
 const transport = new StdioClientTransport({
   command: process.execPath,
-  args: ['--require', path.resolve('tests/support/headless.cjs'), path.resolve('dist-electron/main.js'), '--mcp'],
+  args: [...main, '--mcp'],
+  env: hostEnv,
   stderr: 'pipe',
 })
 try {
@@ -36,5 +42,30 @@ try {
   assert.equal(opened.styles.activeStyleId, created.id)
   assert.deepEqual(opened.styles.tokens, captureFolioStyles(await readFile('src/styles.css', 'utf8'), 'scientific').tokens)
   assert.equal(parseDocument(opened.content).metadata.themeOverrides['font-body'], 'Georgia, serif')
-  console.log('Built desktop MCP passed: 12 tools, font discovery, portable style creation/application, embedded theme defaults.')
+
+  const inputPath = path.join(directory, 'math.md')
+  await writeFile(inputPath, '---\ntitle: Álgebra\nlayout: simple\norientation: landscape\n---\n\n# Método\n\n![Folio icon](image.png)\n\n$$x^2 + y^2 = z^2$$\n')
+  await copyFile('build/icon.png', path.join(directory, 'image.png'))
+  const outputPath = path.join(directory, 'out', 'mcp.pdf')
+  const result = await call('folio_export_pdf', { inputPath, outputPath })
+  const pdf = await PDFDocument.load(await readFile(outputPath))
+  assert.equal(result.path, outputPath)
+  assert.equal(result.pageCount, pdf.getPageCount())
+  assert.equal(pdf.getTitle(), 'Álgebra')
+  const { width, height } = pdf.getPage(0).getSize()
+  assert.ok(width > height)
+  assert.ok(pdf.catalog.has(PDFName.of('Outlines')))
+  assert.ok(pdf.context.enumerateIndirectObjects().some(([, object]) =>
+    object instanceof PDFRawStream && object.dict.get(PDFName.of('Subtype')) === PDFName.of('Image')))
+
+  // A completed export keeps the MCP session available for the next call.
+  assert.equal((await client.listTools()).tools.length, 12)
+  const cliPath = path.join(directory, 'out', 'cli.pdf')
+  const run = promisify(execFile)
+  const args = [...main, '--export-pdf', '--input', inputPath, '--output', cliPath]
+  const { stdout } = await run(process.execPath, args, { env: { ...process.env, ...hostEnv } })
+  assert.equal(JSON.parse(stdout).pageCount, result.pageCount)
+  assert.equal((await PDFDocument.load(await readFile(cliPath))).getTitle(), 'Álgebra')
+  await assert.rejects(run(process.execPath, [...args, '--unexpected']), /Unknown option/)
+  console.log('Desktop MCP and CLI passed, including style persistence, equations, local images, landscape PDF, and bookmarks.')
 } finally { await client.close(); await transport.close(); await rm(directory, { recursive: true, force: true }) }

@@ -1,15 +1,17 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, nativeTheme, shell } from 'electron'
 import { copyDocumentAssets, externalizeDocumentImages, importDocumentImage, promoteDraftImages, readDiskDocument, resolveDocumentImages, saveDocumentFile } from './document-files'
 import { existsSync, watchFile, unwatchFile } from 'node:fs'
-import { readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { parseArgs } from 'node:util'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { PDFDocument, PDFName, PDFNumber, PDFString, degrees, type PDFDocument as PDFDoc, type PDFRef } from 'pdf-lib'
+import { PDFDocument, PDFName, PDFNumber, PDFHexString, degrees, type PDFDocument as PDFDoc, type PDFRef } from 'pdf-lib'
 import { checkForUpdates, initAutoUpdater } from './updater'
 import { isFolio, openFolio, readFolioText, folioAssetPath, saveFolio, readFolioRevision, exportFolioMarkdown } from './folio-document'
 import type { FolioStyles } from '../src/lib/folio-styles'
 import { pngSiblingNames, stitchedPngName } from '../src/lib/image-export'
 import { packageDocument } from './document-package'
+import type { PdfExportOptions, ExportPdfResult } from '../src/mcp/engine'
 
 // Set application name early so macOS registers the application menu correctly
 app.name = 'Folio'
@@ -782,7 +784,7 @@ function attachOutline(pdf: PDFDoc, nodes: OutlineNode[]) {
       descendants += 1
       const pageRef = pageRefs[Math.min(Math.max(node.page, 1), pageRefs.length) - 1]
       const dict = context.obj({
-        Title: PDFString.of(node.title),
+        Title: PDFHexString.fromText(node.title),
         Parent: parentRef,
         Dest: context.obj([pageRef, PDFName.of('Fit')]),
       })
@@ -824,7 +826,7 @@ type DocumentExportPayload = { markdown: string; theme?: string; lang?: string; 
  * reports its sheets. Both the PDF and the PNG export start here so their
  * pages can never drift apart. The caller owns destroying the window.
  */
-async function layoutPrintDocument(payload: DocumentExportPayload, progress: (message: string) => void): Promise<{ printWindow: BrowserWindow; report?: ExportReport }> {
+async function layoutPrintDocument(payload: DocumentExportPayload): Promise<{ printWindow: BrowserWindow; report?: ExportReport }> {
   const printWindow = new BrowserWindow({
     show: false,
     webPreferences: {
@@ -939,6 +941,50 @@ async function printDocumentPdf(printWindow: BrowserWindow, report: ExportReport
   return { bytes: await finished.save(), pageCount: sourcePages.length }
 }
 
+async function renderDocumentPdf(payload: DocumentExportPayload, progress: (message: string) => void) {
+  progress('Laying out pages…')
+  const { printWindow, report } = await layoutPrintDocument(payload)
+  try {
+    const rendered = await printDocumentPdf(printWindow, report, progress)
+    return { ...rendered, title: report?.metadata.title || 'Document' }
+  } finally {
+    printWindow.destroy()
+  }
+}
+
+async function exportPdfFile(options: PdfExportOptions): Promise<ExportPdfResult> {
+  const documentPath = options.inputPath ? path.resolve(options.inputPath) : undefined
+  const markdown = documentPath ? await readFile(documentPath, 'utf8') : options.source
+  if (markdown === undefined) throw new Error('Either "inputPath" or "source" must be provided')
+  const output = path.resolve(options.outputPath)
+  const { bytes, pageCount, title } = await renderDocumentPdf({
+    markdown,
+    documentPath,
+    theme: options.theme,
+    lang: options.lang,
+  }, () => {})
+  await mkdir(path.dirname(output), { recursive: true })
+  await writeFile(output, bytes)
+  return { success: true, path: output, pageCount, sizeBytes: bytes.length, title }
+}
+
+async function runExportPdfCli(args: string[]) {
+  try {
+    const { values } = parseArgs({
+      args,
+      options: { input: { type: 'string' }, output: { type: 'string' }, theme: { type: 'string' }, lang: { type: 'string' } },
+    })
+    if (!values.input || !values.output) throw new Error('Missing --input or --output argument')
+    console.log(JSON.stringify(await exportPdfFile({
+      inputPath: values.input, outputPath: values.output, theme: values.theme, lang: values.lang,
+    })))
+    app.exit(0)
+  } catch (error) {
+    console.error(JSON.stringify({ error: error instanceof Error ? error.message : String(error) }))
+    app.exit(1)
+  }
+}
+
 ipcMain.handle('document:export-pdf', async (event, payload: { markdown: string; suggestedName: string; theme?: string; lang?: string; documentPath?: string; styles?: FolioStyles }) => {
   const callerWin = BrowserWindow.fromWebContents(event.sender) ?? getFocusedDocumentWindow()
   const selection = await dialog.showSaveDialog(callerWin!, {
@@ -948,17 +994,10 @@ ipcMain.handle('document:export-pdf', async (event, payload: { markdown: string;
   })
   if (selection.canceled || !selection.filePath) return { canceled: true }
   const progress = (message: string) => callerWin?.webContents.send('export:progress', message)
-  progress('Laying out pages…')
-
-  const { printWindow, report } = await layoutPrintDocument(payload, progress)
-  try {
-    const { bytes } = await printDocumentPdf(printWindow, report, progress)
-    progress('Saving PDF…')
-    await writeFile(selection.filePath, bytes)
-    return { canceled: false, path: selection.filePath }
-  } finally {
-    printWindow.destroy()
-  }
+  const { bytes } = await renderDocumentPdf(payload, progress)
+  progress('Saving PDF…')
+  await writeFile(selection.filePath, bytes)
+  return { canceled: false, path: selection.filePath }
 })
 
 /**
@@ -1040,36 +1079,33 @@ ipcMain.handle('document:export-png', async (event, payload: { markdown: string;
   const scale = payload.scale === 1 || payload.scale === 3 ? payload.scale : 2
   const wantsStitched = payload.stitched === true
   const progress = (message: string) => callerWin?.webContents.send('export:progress', message)
-  progress('Laying out pages…')
-
-  const { printWindow, report } = await layoutPrintDocument(payload, progress)
-  try {
-    const { bytes, pageCount } = await printDocumentPdf(printWindow, report, progress)
-    progress('Rasterizing pages…')
-    const raster = await rasterizePdfPages(bytes, scale, wantsStitched, pageCount, progress)
-    progress('Saving images…')
-    // One document out: a successful stitched export replaces the numbered
-    // page files entirely.
-    if (wantsStitched && raster.stitched && !raster.skipped) {
-      const stitchedPath = stitchedPngName(selection.filePath)
-      await writeFile(stitchedPath, raster.stitched)
-      return { canceled: false, paths: [], stitchedPath }
-    }
-    const paths = pngSiblingNames(selection.filePath, pageCount)
-    const orderedPages = Array.from(raster.pages.entries()).sort(([a], [b]) => a - b).map(([, pageBytes]) => pageBytes)
-    if (orderedPages.length !== pageCount) throw new Error('The rasterized pages were incomplete.')
-    for (const [index, pagePath] of paths.entries()) await writeFile(pagePath, orderedPages[index])
-    // A stitched image that could not fit falls back to the numbered pages,
-    // and the reason travels back so the editor can explain the missing file.
-    return { canceled: false, paths, stitchedSkipped: wantsStitched ? raster.skipped : undefined }
-  } finally {
-    printWindow.destroy()
+  const { bytes, pageCount } = await renderDocumentPdf(payload, progress)
+  progress('Rasterizing pages…')
+  const raster = await rasterizePdfPages(bytes, scale, wantsStitched, pageCount, progress)
+  progress('Saving images…')
+  // One document out: a successful stitched export replaces the numbered
+  // page files entirely.
+  if (wantsStitched && raster.stitched && !raster.skipped) {
+    const stitchedPath = stitchedPngName(selection.filePath)
+    await writeFile(stitchedPath, raster.stitched)
+    return { canceled: false, paths: [], stitchedPath }
   }
+  const paths = pngSiblingNames(selection.filePath, pageCount)
+  const orderedPages = Array.from(raster.pages.entries()).sort(([a], [b]) => a - b).map(([, pageBytes]) => pageBytes)
+  if (orderedPages.length !== pageCount) throw new Error('The rasterized pages were incomplete.')
+  for (const [index, pagePath] of paths.entries()) await writeFile(pagePath, orderedPages[index])
+  // A stitched image that could not fit falls back to the numbered pages,
+  // and the reason travels back so the editor can explain the missing file.
+  return { canceled: false, paths, stitchedSkipped: wantsStitched ? raster.skipped : undefined }
 })
 
 const isMcpMode = process.argv.includes('--mcp')
+const pdfMode = process.argv.indexOf('--export-pdf')
 
-if (isMcpMode) {
+if (pdfMode !== -1) {
+  app.dock?.hide()
+  void app.whenReady().then(() => runExportPdfCli(process.argv.slice(pdfMode + 1)))
+} else if (isMcpMode) {
   if (app.dock) {
     app.dock.hide()
   }
@@ -1079,7 +1115,7 @@ if (isMcpMode) {
   app.whenReady().then(async () => {
     try {
       const { startFolioMcpServer } = await import('../src/mcp/server')
-      await startFolioMcpServer()
+      await startFolioMcpServer(exportPdfFile)
     } catch (err) {
       console.error('Fatal Folio MCP server error:', err)
       process.exit(1)

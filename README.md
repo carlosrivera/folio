@@ -123,6 +123,8 @@ $$
 
 Escape a dollar sign as `\$` when it could be mistaken for a math delimiter. LaTeX support is for equations inside Markdown documents; it does not import complete `.tex` files.
 
+Export a document from the terminal with `folio --export-pdf --input document.md --output document.pdf`. Local images resolve relative to the input file. The command also accepts `--theme` and `--lang`.
+
 ## AI & Agent Integration (Model Context Protocol)
 
 Folio includes a native Model Context Protocol (MCP) server that lets AI agents (Claude Desktop, Cursor, Google Antigravity, Cline, Windsurf) autonomously generate, customize, lint, and export Folio documents to PDF.

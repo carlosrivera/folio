@@ -65,6 +65,23 @@ edit('buildMathML.ts', content => content
   .replace('    forMathmlOnly: boolean,\n): DomSpan {', '): MathNode {')
   .replace(/    \/\/ You can't style <math> nodes,[\s\S]+?\n}/, '    return math;\n}'))
 
+// The upstream accessibility-only tree left the tag cells empty. The same
+// cells now draw the equation numbers, so populate them from the parsed row.
+edit('environments/array.ts', content => content
+  .replace('import {MathNode}', 'import {MathNode, TextNode}')
+  .replace('    const tag = new MathNode("mtd", [], ["mml-eqn-num"]);', '    let equationNumber = 0;')
+  .replace('        if (group.tags && group.tags[i]) {', `        const rowTag = group.tags?.[i];
+        if (rowTag) {
+            const tagContent = rowTag === true
+                ? new MathNode("mtext", [new TextNode(\`(\${++equationNumber})\`)])
+                : mml.buildExpressionRow(rowTag, options);
+            const tag = new MathNode("mtd", [tagContent], ["mml-eqn-num"]);`)
+  // The outer rules were transposed in the legacy accessibility tree.
+  .replace('menclose += "top ";', 'menclose += "left ";')
+  .replace('menclose += "bottom ";', 'menclose += "right ";')
+  .replace('hlines[0].length > 0 ? "left "', 'hlines[0].length > 0 ? "top "')
+  .replace('hlines[hlines.length - 1].length > 0 ? "right "', 'hlines[hlines.length - 1].length > 0 ? "bottom "'))
+
 edit('macros.ts', content => content
   .replace('import fontMetricsData from "./fontMetricsData";\n', '')
   .replace(/const latexRaiseA = makeEm\(fontMetricsData[^;]+;/, 'const latexRaiseA = "0.2155em";'))

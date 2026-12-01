@@ -24,7 +24,7 @@ import {
   ExportPdfSchema,
 } from './types'
 
-export function createFolioMcpServer(): McpServer {
+export function createFolioMcpServer(exportPdf = exportPdfHeadless): McpServer {
   const server = new McpServer({
     name: 'folio',
     version: '1.0.0',
@@ -249,7 +249,7 @@ export function createFolioMcpServer(): McpServer {
     ExportPdfSchema.shape,
     async (params) => {
       try {
-        const result = await exportPdfHeadless({
+        const result = await exportPdf({
           inputPath: params.inputPath,
           source: params.source,
           outputPath: params.outputPath,
@@ -295,8 +295,8 @@ export function createFolioMcpServer(): McpServer {
   return server
 }
 
-export async function startFolioMcpServer(): Promise<McpServer> {
-  const server = createFolioMcpServer()
+export async function startFolioMcpServer(exportPdf = exportPdfHeadless): Promise<McpServer> {
+  const server = createFolioMcpServer(exportPdf)
   const transport = new StdioServerTransport()
   await server.connect(transport)
   console.error('Folio MCP Server running on stdio')

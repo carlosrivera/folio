@@ -1,11 +1,10 @@
-import { readFile, writeFile } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { tmpdir } from 'node:os'
-import electronPath from 'electron'
 import { stringify as stringifyYaml } from 'yaml'
 
 const __filename = fileURLToPath(import.meta.url)
@@ -258,63 +257,40 @@ export function lintMarkdownSource(source: string): LintDocResult {
   }
 }
 
-export async function exportPdfHeadless(options: {
+export interface PdfExportOptions {
   inputPath?: string
   source?: string
   outputPath: string
   theme?: string
   lang?: string
-}): Promise<ExportPdfResult> {
-  const root = path.resolve(__dirname, '../..')
-  const candidates = [
-    path.join(root, 'scripts', 'export-pdf-cli.cjs'),
-    path.join(process.cwd(), 'scripts', 'export-pdf-cli.cjs'),
-    typeof process !== 'undefined' && (process as any).resourcesPath ? path.join((process as any).resourcesPath, 'scripts', 'export-pdf-cli.cjs') : '',
-    typeof process !== 'undefined' && (process as any).resourcesPath ? path.join((process as any).resourcesPath, 'app.asar', 'scripts', 'export-pdf-cli.cjs') : '',
-  ].filter(Boolean)
-  const scriptPath = candidates.find(existsSync) || candidates[0]
+}
 
-  let tempInput: string | null = null
-  let actualInput = options.inputPath
+export async function exportPdfHeadless(options: PdfExportOptions): Promise<ExportPdfResult> {
+  const rootCandidates = [path.resolve(__dirname, '../..'), path.resolve(__dirname, '..'), process.cwd()]
+  const root = rootCandidates.find(directory => existsSync(path.join(directory, 'dist-electron', 'main.js')))
+  if (!root) throw new Error('Folio is not built. Run pnpm build before exporting PDFs from the standalone MCP server.')
 
-  if (!actualInput && options.source) {
-    const tempFile = path.join(tmpdir(), `folio-mcp-doc-${Date.now()}.md`)
-    await writeFile(tempFile, options.source, 'utf8')
-    tempInput = tempFile
-    actualInput = tempFile
-  }
+  const { default: executable } = await import('electron')
+  if (typeof executable !== 'string') throw new Error('The standalone PDF exporter needs the Electron executable')
 
-  if (!actualInput) {
-    throw new Error('Either "inputPath" or "source" must be provided')
-  }
-
-  const args = [scriptPath, '--input', path.resolve(actualInput), '--output', path.resolve(options.outputPath)]
-  if (options.theme) args.push('--theme', options.theme)
-  if (options.lang) args.push('--lang', options.lang)
-
+  let draft: string | undefined
   try {
-    const binaryPath = String(electronPath as unknown as string)
-    const { stdout, stderr } = await execFileAsync(binaryPath, args, { cwd: root })
-    if (tempInput && existsSync(tempInput)) {
-      try {
-        await import('node:fs/promises').then((fs) => fs.unlink(tempInput!))
-      } catch {
-        // ignore cleanup error
-      }
+    let input = options.inputPath
+    if (!input && options.source !== undefined) {
+      draft = await mkdtemp(path.join(tmpdir(), 'folio-mcp-pdf-'))
+      input = path.join(draft, 'document.md')
+      await writeFile(input, options.source, 'utf8')
     }
+    if (!input) throw new Error('Either "inputPath" or "source" must be provided')
 
-    const lines = stdout.trim().split('\n').filter(Boolean)
-    const lastLine = lines[lines.length - 1]
-    const parsed = JSON.parse(lastLine) as ExportPdfResult
-    return parsed
+    const args = [root, '--export-pdf', '--input', path.resolve(input), '--output', path.resolve(options.outputPath)]
+    if (options.theme) args.push('--theme', options.theme)
+    if (options.lang) args.push('--lang', options.lang)
+    const { stdout } = await execFileAsync(executable, args, { cwd: root, timeout: 45_000 })
+    return JSON.parse(stdout.trim().split('\n').at(-1)!) as ExportPdfResult
   } catch (error) {
-    if (tempInput && existsSync(tempInput)) {
-      try {
-        await import('node:fs/promises').then((fs) => fs.unlink(tempInput!))
-      } catch {
-        // ignore
-      }
-    }
     throw new Error(`PDF export failed: ${error instanceof Error ? error.message : String(error)}`)
+  } finally {
+    if (draft) await rm(draft, { recursive: true, force: true })
   }
 }

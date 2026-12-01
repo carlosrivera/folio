@@ -3683,7 +3683,7 @@ var alignMap = {
 var mathmlBuilder5 = function(group, options) {
   const tbl = [];
   const glue = new MathNode("mtd", [], ["mtr-glue"]);
-  const tag = new MathNode("mtd", [], ["mml-eqn-num"]);
+  let equationNumber = 0;
   for (let i = 0; i < group.body.length; i++) {
     const rw = group.body[i];
     const row = [];
@@ -3693,7 +3693,10 @@ var mathmlBuilder5 = function(group, options) {
         [buildGroup(rw[j], options)]
       ));
     }
-    if (group.tags && group.tags[i]) {
+    const rowTag = group.tags?.[i];
+    if (rowTag) {
+      const tagContent = rowTag === true ? new MathNode("mtext", [new TextNode(`(${++equationNumber})`)]) : buildExpressionRow(rowTag, options);
+      const tag = new MathNode("mtd", [tagContent], ["mml-eqn-num"]);
       row.unshift(glue);
       row.push(glue);
       if (group.leqno) {
@@ -3716,11 +3719,11 @@ var mathmlBuilder5 = function(group, options) {
     let iStart = 0;
     let iEnd = cols.length;
     if (cols[0].type === "separator") {
-      menclose += "top ";
+      menclose += "left ";
       iStart = 1;
     }
     if (cols[cols.length - 1].type === "separator") {
-      menclose += "bottom ";
+      menclose += "right ";
       iEnd -= 1;
     }
     for (let i = iStart; i < iEnd; i++) {
@@ -3761,8 +3764,8 @@ var mathmlBuilder5 = function(group, options) {
   }
   let rowLines = "";
   const hlines = group.hLinesBeforeRow;
-  menclose += hlines[0].length > 0 ? "left " : "";
-  menclose += hlines[hlines.length - 1].length > 0 ? "right " : "";
+  menclose += hlines[0].length > 0 ? "top " : "";
+  menclose += hlines[hlines.length - 1].length > 0 ? "bottom " : "";
   for (let i = 1; i < hlines.length - 1; i++) {
     rowLines += hlines[i].length === 0 ? "none " : hlines[i][0] ? "dashed " : "solid ";
   }

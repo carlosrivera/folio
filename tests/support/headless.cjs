@@ -18,6 +18,7 @@ let focusedWindow
 let exitPending = false
 let nextWindowId = 0
 const appPaths = new Map()
+if (process.env.FOLIO_TEST_USER_DATA) appPaths.set('userData', process.env.FOLIO_TEST_USER_DATA)
 const app = Object.assign(new EventEmitter(), {
   isPackaged: false,
   getAppPath: () => root,
