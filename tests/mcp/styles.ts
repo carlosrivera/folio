@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { mkdtemp, mkdir, readFile, rm } from 'node:fs/promises'
 import path from 'node:path'
 import os from 'node:os'
-import electronPath from 'electron'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { saveFolio, openFolio } from '../../electron/folio-document'
@@ -14,7 +13,11 @@ const filePath = path.join(directory, 'native.folio')
 await mkdir(path.join(directory, 'draft'))
 await saveFolio(filePath, '---\ntheme: editorial\n---\n\n# Native MCP', captureFolioStyles(await readFile('src/styles.css', 'utf8'), 'editorial'), null, path.join(directory, 'draft'), null)
 const client = new Client({ name: 'folio-native-test', version: '1.0.0' })
-const transport = new StdioClientTransport({ command: electronPath as unknown as string, args: [path.resolve('dist-electron/main.js'), '--mcp', `--user-data-dir=${path.join(directory, 'user-data')}`], stderr: 'pipe' })
+const transport = new StdioClientTransport({
+  command: process.execPath,
+  args: ['--require', path.resolve('tests/support/headless.cjs'), path.resolve('dist-electron/main.js'), '--mcp'],
+  stderr: 'pipe',
+})
 try {
   await client.connect(transport)
   const tools = await client.listTools()

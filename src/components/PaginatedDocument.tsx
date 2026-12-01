@@ -60,6 +60,38 @@ const PAGE_BUDGETS = {
 } as const
 const PX_TO_MM = 25.4 / 96
 
+async function prepareDocumentMath(template: HTMLElement, stage: HTMLElement) {
+  if (!template.querySelector('.folio-math')) return
+  await document.fonts.load('16px "Folio Math"')
+
+  const equations = [...template.querySelectorAll<HTMLElement>('.folio-math-block .folio-math-display')]
+  if (!equations.length) return
+  // Measure the actual font and column width before Paged.js fragments the
+  // document. Set all scales after measuring so reads share one layout pass.
+  template.className = 'pagination-source'
+  template.style.visibility = 'hidden'
+  template.style.width = `${template.querySelector('.folio-document-landscape') ? PAGE_BUDGETS.landscape.width : PAGE_BUDGETS.portrait.width}mm`
+  template.setAttribute('aria-hidden', 'true')
+  stage.append(template)
+  try {
+    const scales = equations.map(equation => {
+      const block = equation.closest('.folio-math-block')!
+      const width = equation.querySelector('math')?.getBoundingClientRect().width ?? 0
+      const landscape = !!block.closest('.folio-landscape, .folio-document-landscape')
+      const pageWidth = PAGE_BUDGETS[landscape ? 'landscape' : 'portrait'].width / PX_TO_MM
+      const available = Math.min(block.getBoundingClientRect().width, pageWidth)
+      return width > available && available > 1 ? (available - 1) / width : 1
+    })
+    equations.forEach((equation, index) => {
+      if (scales[index] >= 1) return
+      equation.style.display = 'inline-block'
+      equation.style.zoom = String(scales[index])
+    })
+  } finally {
+    template.remove()
+  }
+}
+
 type Props = {
   markdown: string
   styles?: FolioStyles | null
@@ -718,6 +750,9 @@ export function PaginatedDocument({
 
           const template = window.document.createElement('div')
           template.innerHTML = sourceRef.current.innerHTML
+          // Paged.js can interpret the scientific theme's hidden cover art as
+          // overflow when the page is staged offscreen.
+          if (activeTheme === 'scientific') template.querySelector('.cover-accent')?.remove()
           if (document.metadata.orientation === 'landscape') {
             const wideDocument = window.document.createElement('div')
             wideDocument.className = 'folio-document-landscape'
@@ -743,8 +778,6 @@ export function PaginatedDocument({
                 run.after(breakAfter)
               }
             })
-            // Remove hidden artwork so it cannot create an empty cover fragment.
-            if (activeTheme === 'scientific') template.querySelector('.cover-accent')?.remove()
             wideDocument.append(...Array.from(template.childNodes))
             template.append(wideDocument)
           }
@@ -755,14 +788,16 @@ export function PaginatedDocument({
           }
           await prepareDocumentImages(template)
           await renderMermaidDiagrams(template, run, activeTheme)
+          const stage = sourceRef.current?.parentElement
+          if (run === runRef.current && stage) await prepareDocumentMath(template, stage)
           if (run !== runRef.current) {
             releasePreviewer(previewer)
             return
           }
 
-          // On first render or export, render directly to pagesRef for exact geometry matching.
-          // On live edits, render to backbufferRef to prevent any flicker while typing.
-          const targetContainer = isFirstRender ? pagesRef.current : backbufferRef.current
+          // Lay out at actual size so fit-to-width and preview zoom cannot
+          // change line breaks or affect which page receives a formula.
+          const targetContainer = backbufferRef.current
 
           // Layout into target container
           const layoutPromise = previewer.preview(
@@ -795,10 +830,7 @@ export function PaginatedDocument({
             throw new Error('No pages were generated')
           }
 
-          // On live edits, atomically swap the completed sheets into the visible output
-          if (!isFirstRender) {
-            pagesRef.current.replaceChildren(...Array.from(backbufferRef.current.childNodes))
-          }
+          pagesRef.current.replaceChildren(...Array.from(targetContainer.childNodes))
 
           // Tear down old previewer stylesheet now that new pages are in place
           releasePreviewer(activePreviewerRef.current)

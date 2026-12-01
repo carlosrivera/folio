@@ -1,7 +1,8 @@
 import MarkdownIt from 'markdown-it'
 import footnote from 'markdown-it-footnote'
 import hljs from 'highlight.js/lib/common'
-import { katex } from '@mdit/plugin-katex'
+import { tex } from '@mdit/plugin-tex'
+import { renderMath } from './math'
 import { parse as parseYaml } from 'yaml'
 import { type SupportedLanguage, getTranslations } from './i18n'
 import { sanitizeThemeOverrides } from './theme-tokens'
@@ -191,11 +192,13 @@ const markdown = new MarkdownIt({
   },
 })
 
-markdown.use(katex, {
+markdown.use(tex, {
   delimiters: 'all',
   mathFence: true,
-  throwOnError: false,
-  trust: false,
+  render(source, display, environment) {
+    const renderState = environment as { mathMacros?: Record<string, unknown> }
+    return renderMath(source, display, renderState.mathMacros ??= {})
+  },
 })
 
 // The plugin typings use the CJS MarkdownIt shape; runtime supports the ESM shape.

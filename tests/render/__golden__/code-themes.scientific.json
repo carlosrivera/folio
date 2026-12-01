@@ -44,7 +44,7 @@
     "coverRule": "rgb(154, 171, 182)",
     "coverDt": "rgb(97, 113, 123)",
     "coverDd": "rgb(32, 42, 50)",
-    "coverRingBorder": "rgba(0, 0, 0, 0)",
+    "coverRingBorder": null,
     "bodyText": "rgb(32, 42, 50)",
     "bodyFont": "Georgia, \"Times New Roman\", serif",
     "kicker": "rgb(71, 101, 122)",

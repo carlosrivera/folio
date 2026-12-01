@@ -1,13 +1,11 @@
-// Renders each fixture through the real Paged.js pipeline in an Electron window,
+// Renders each fixture through the real Paged.js pipeline in headless Chromium,
 // in both screen and print media, then checks layout invariants and compares a
 // page-by-page fingerprint against the committed golden files.
 //
 //   pnpm test:render                 check
 //   UPDATE_GOLDEN=1 pnpm test:render rewrite the goldens
 //
-// CommonJS with no top-level await on purpose: awaiting before app.whenReady()
-// deadlocks Electron's ESM main process.
-const { app, BrowserWindow, ipcMain } = require('electron')
+const { app, BrowserWindow, ipcMain } = require('../support/headless.cjs')
 const { readFile, writeFile, mkdir } = require('node:fs/promises')
 const { existsSync } = require('node:fs')
 const path = require('node:path')

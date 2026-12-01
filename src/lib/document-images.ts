@@ -74,16 +74,16 @@ export function documentOverflowRange(overflow: Range | undefined, rendered: HTM
   let earliest = overflow
   if (overflow) {
     const element = overflow.startContainer.nodeType === Node.ELEMENT_NODE ? overflow.startContainer as Element : overflow.startContainer.parentElement
-    const figure = element?.closest('.mermaid-figure')
-    if (figure) {
-      const box = figure.getBoundingClientRect()
-      // Invisible SVG nodes (style, defs, markers) report boxes at the viewport
-      // origin. In the offscreen buffer that looks like a future column to
-      // Paged.js, even though the drawing itself fits. Never fragment its tree.
+    const atomic = element?.closest('.mermaid-figure, .folio-math')
+    if (atomic) {
+      const block = atomic.closest('.folio-math-block') ?? atomic
+      const box = block.getBoundingClientRect()
+      // Non-rendered SVG nodes and MathML annotations have no useful bounds.
+      // Move the whole drawing or formula if its visible box overflows.
       earliest = undefined
       if (box.left >= limits.right - 1 || box.top >= limits.bottom - 1 || box.bottom > limits.bottom + 1) {
         earliest = document.createRange()
-        earliest.setStartBefore(figure)
+        earliest.setStartBefore(block)
         earliest.setEndAfter(rendered.lastChild!)
       }
     }
@@ -105,7 +105,7 @@ export function documentOverflowRange(overflow: Range | undefined, rendered: HTM
   const walker = document.createTreeWalker(rendered, NodeFilter.SHOW_TEXT)
   let node: Node | null
   while ((node = walker.nextNode())) {
-    if (!node.parentElement?.closest('.document-body') || node.parentElement.closest('.mermaid-figure, svg') || !node.textContent?.trim()) continue
+    if (!node.parentElement?.closest('.document-body') || node.parentElement.closest('.mermaid-figure, svg, .folio-math') || !node.textContent?.trim()) continue
     const range = document.createRange()
     range.selectNodeContents(node)
     if (!Array.from(range.getClientRects()).some(outside)) continue

@@ -101,16 +101,19 @@
     }
   })
 
-  const equations = Array.from(document.querySelectorAll('.pagedjs_page .document-body .katex')).map((equation) => {
+  const equations = Array.from(document.querySelectorAll('.pagedjs_page .document-body .folio-math')).map((equation) => {
     const page = equation.closest('.pagedjs_page')
     const area = page ? contentAreaOf(page) : null
-    const rect = equation.getBoundingClientRect()
+    const math = equation.querySelector('math')
+    const rect = (math ?? equation).getBoundingClientRect()
     const areaRect = area?.getBoundingClientRect()
     return {
       page: page ? pages.indexOf(page) + 1 : null,
-      display: !!equation.closest('.katex-display'),
-      hasMathML: !!equation.querySelector('math'),
-      fitsPage: !!areaRect && rect.right <= areaRect.right + PAGE_BOX_TOLERANCE_PX,
+      display: !!equation.closest('.folio-math-display'),
+      hasMathML: math?.namespaceURI === 'http://www.w3.org/1998/Math/MathML'
+        && !!math.querySelector('annotation[encoding="application/x-tex"]'),
+      fitsPage: !!areaRect && rect.width > 0 && rect.left >= areaRect.left - PAGE_BOX_TOLERANCE_PX
+        && rect.right <= areaRect.right + PAGE_BOX_TOLERANCE_PX,
     }
   })
 

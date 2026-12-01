@@ -1,4 +1,4 @@
-const { app, BrowserWindow, dialog } = require('electron')
+const { app, BrowserWindow, dialog } = require('../support/headless.cjs')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const os = require('node:os')
@@ -292,7 +292,10 @@ app.whenReady().then(async () => {
     if (process.env.FOLIO_IMAGE_SCREENSHOT) fs.writeFileSync(process.env.FOLIO_IMAGE_SCREENSHOT, (await win.webContents.capturePage()).toPNG())
     assert.deepEqual(overlaps, [], 'Images overlap text or page boundaries')
     await setDocument(win, '# Syntax colors\n\n```javascript\nconst greeting = "Hello"; // comment\nconsole.log(greeting);\n```\n')
-    await until(win, `Array.from(document.querySelectorAll('.cm-content span')).some(span => span.textContent === 'const' && getComputedStyle(span).color === 'rgb(198, 160, 239)')`, 'Editor fenced code has no keyword highlighting')
+    await until(win, `(() => {
+      const keyword = document.documentElement.dataset.uiTheme === 'dark' ? 'rgb(198, 160, 239)' : 'rgb(121, 57, 164)';
+      return Array.from(document.querySelectorAll('.cm-content span')).some(span => span.textContent === 'const' && getComputedStyle(span).color === keyword);
+    })()`, 'Editor fenced code has no keyword highlighting')
     await until(win, `document.querySelector('.pagination-stage')?.getAttribute('aria-busy') === 'false' && !!document.querySelector('.pagination-output .hljs-keyword')`, 'Highlighted preview missing')
     console.log('Document flows passed (code blocks, long words, image/text layout, temporary image insertion, recovery, PDF, save promotion)')
   } finally {

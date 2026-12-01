@@ -75,8 +75,8 @@ Hello **world**.`)
       '$not math$',
       '```',
     ].join('\n'))
-    expect(parsed.html).toContain('katex-display')
-    expect(parsed.html.match(/class="katex"/g)?.length).toBeGreaterThanOrEqual(4)
+    expect(parsed.html).toContain('folio-math-display')
+    expect(parsed.html.match(/class="folio-math(?: folio-math-display)?"/g)?.length).toBeGreaterThanOrEqual(4)
     expect(parsed.html).toContain('>$not math$\n</code>')
     expect(parsed.html).toContain('<math')
   })
@@ -84,12 +84,12 @@ Hello **world**.`)
   it('renders a fenced math block and keeps an unmatched dollar literal', () => {
     const parsed = parseDocument('Cost: $48,000\n\n```math\nx^2 + y^2 = z^2\n```')
     expect(parsed.html).toContain('Cost: $48,000')
-    expect(parsed.html).toContain('katex-display')
+    expect(parsed.html).toContain('folio-math-display')
   })
 
   it('keeps malformed LaTeX editable without breaking the document', () => {
     const parsed = parseDocument(String.raw`The result is $\notacommand{x}$.`)
-    expect(parsed.html).toContain('class="katex"')
+    expect(parsed.html).toContain('class="folio-math"')
     expect(parsed.html).toContain('\\notacommand')
     expect(parsed.html).toContain('The result is')
   })

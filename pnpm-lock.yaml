@@ -42,12 +42,9 @@ importers:
       '@lezer/highlight':
         specifier: ^1.2.3
         version: 1.2.3
-      '@mdit/plugin-katex':
-        specifier: ^0.25.2
-        version: 0.25.2(markdown-it@14.3.2)
-      '@types/katex':
-        specifier: ^0.16.8
-        version: 0.16.8
+      '@mdit/plugin-tex':
+        specifier: 0.24.2
+        version: 0.24.2(markdown-it@14.3.2)
       '@types/markdown-it':
         specifier: ^14.1.2
         version: 14.2.0
@@ -87,9 +84,6 @@ importers:
       highlight.js:
         specifier: ^11.12.0
         version: 11.12.0
-      katex:
-        specifier: ^0.16.47
-        version: 0.16.47
       lucide-react:
         specifier: ^0.544.0
         version: 0.544.0(react@19.3.0)
@@ -111,6 +105,9 @@ importers:
       pdfjs-dist:
         specifier: ^6.4.299
         version: 6.4.299
+      playwright:
+        specifier: 1.65.1
+        version: 1.65.1
       react:
         specifier: ^19.1.1
         version: 19.3.0
@@ -999,15 +996,6 @@ packages:
 
   '@mdit/helper@0.23.2':
     resolution: {integrity: sha512-w4oja7kZYnkSiodfn4Neg1gmlIkvQtmCBJTLvLFOaET7xt8KomDNPQeumpGobQ9dWkXFqBKHlxjTYgroPH+CvA==}
-    engines: {node: '>= 20'}
-    peerDependencies:
-      markdown-it: ^14.1.0
-    peerDependenciesMeta:
-      markdown-it:
-        optional: true
-
-  '@mdit/plugin-katex@0.25.2':
-    resolution: {integrity: sha512-r7nKvngZP2XXVGsYIXZt4UNxhTAxwSbLSXQtW445nJGhcp0ZrWmdPoz3AFZAX5x51inARab/lnZhD3uq01V5Yg==}
     engines: {node: '>= 20'}
     peerDependencies:
       markdown-it: ^14.1.0
@@ -3359,6 +3347,16 @@ packages:
   points-on-path@0.2.1:
     resolution: {integrity: sha512-25ClnWWuw7JbWZcgqY/gJ4FQWadKxGWk+3kR/7kD0tCaDtPPMj7oHu2ToLaVhfpnHrZzYby2w6tUA0eOIuUg8g==}
 
+  playwright-core@1.65.1:
+    resolution: {integrity: sha512-hqPpz7blSMPxWVdoeE1yiBSzXsKiVOd2k+kjCvmUywD2GPO2Dd9HfcWnq9NN0GHbNZDFgZ9JfBFr+X5/BLo0qw==}
+    engines: {node: '>=20'}
+    hasBin: true
+
+  playwright@1.65.1:
+    resolution: {integrity: sha512-vJ1FuoOrNwOKHUIVEvSt3jT1L+wjjDpwhwIstKtfvTh8XIG4FG4bIFuvNdMxi81LGfAhUgUZleVFaOLY4RIUUw==}
+    engines: {node: '>=20'}
+    hasBin: true
+
   postcss@8.5.28:
     resolution: {integrity: sha512-RRuzqDtt5Y9h3quz5hWhK+TPnsmVs6WwSU6LkJMeY4HstUEDuYTG8UJSdawMRzmzAtV+KEoG8N3Qg2qLy5vM/A==}
     engines: {node: ^10 || ^12 || >=14}
@@ -5217,15 +5215,6 @@ snapshots:
   '@mdit/helper@0.23.2(markdown-it@14.3.2)':
     dependencies:
       '@types/markdown-it': 14.2.0
-    optionalDependencies:
-      markdown-it: 14.3.2
-
-  '@mdit/plugin-katex@0.25.2(markdown-it@14.3.2)':
-    dependencies:
-      '@mdit/helper': 0.23.2(markdown-it@14.3.2)
-      '@mdit/plugin-tex': 0.24.2(markdown-it@14.3.2)
-      '@types/markdown-it': 14.2.0
-      katex: 0.16.47
     optionalDependencies:
       markdown-it: 14.3.2
 
@@ -7746,6 +7735,12 @@ snapshots:
     dependencies:
       path-data-parser: 0.1.0
       points-on-curve: 0.2.0
+
+  playwright-core@1.65.1: {}
+
+  playwright@1.65.1:
+    dependencies:
+      playwright-core: 1.65.1
 
   postcss@8.5.28:
     dependencies:

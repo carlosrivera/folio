@@ -1,4 +1,4 @@
-const { app, BrowserWindow, dialog } = require('electron')
+const { app, BrowserWindow, dialog } = require('../support/headless.cjs')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const os = require('node:os')
@@ -69,7 +69,8 @@ app.whenReady().then(async () => {
     assert.match(initial.firstPage, /Abstract/)
     assert.match(initial.firstPage, /1. Introduction/)
     assert.deepEqual(initial.problems, [])
-    const long = sample + '\n\n## Appendix\n\n' + Array.from({length: 32}, (_, i) => 'Supplement ' + i + '. ' + 'Reproducible methods and observations are described in this supplementary paragraph. '.repeat(6)).join('\n\n') + '\n\nEnd of supplement.'
+    const equation = Array.from({ length: 30 }, (_, i) => String.raw`\frac{x_{${i}}}{y_{${i}}}`).join(' + ')
+    const long = sample + '\n\n$$\n' + equation + '\n$$' + '\n\n## Appendix\n\n' + Array.from({length: 32}, (_, i) => 'Supplement ' + i + '. ' + 'Reproducible methods and observations are described in this supplementary paragraph. '.repeat(6)).join('\n\n') + '\n\nEnd of supplement.'
     await js(win, `(() => { const editor = document.querySelector('.cm-content').cmTile.view; editor.dispatch({changes:{from:0,to:editor.state.doc.length,insert:${JSON.stringify(long)}}}); })()`)
     await ready(win, 'End of supplement.')
     const updated = await inspect(win)
@@ -77,6 +78,16 @@ app.whenReady().then(async () => {
     assert.equal(updated.titles, 1)
     assert.equal(updated.covers, 0)
     assert.deepEqual(updated.problems, [])
+
+    const wideMath = await js(win, `(() => {
+      const math = Array.from(document.querySelectorAll('.pagination-output .folio-math-display math'))
+        .find(node => node.querySelector('annotation')?.textContent.trim() === ${JSON.stringify(equation)});
+      if (!math) return null;
+      const rect = math.getBoundingClientRect();
+      const column = math.closest('.folio-math-block').getBoundingClientRect();
+      return { width: rect.width, fits: rect.left >= column.left - 1 && rect.right <= column.right + 1 };
+    })()`)
+    assert.ok(wideMath?.width > 0 && wideMath.fits, 'Wide equation must stay within a scientific column')
     const exported = await js(win, `window.folio.exportPdf(document.querySelector('.cm-content').cmTile.view.state.doc.toString(), 'article', 'scientific')`)
     assert.equal(exported.canceled, false)
     const document = await PDFDocument.load(fs.readFileSync(pdf))

@@ -1,4 +1,4 @@
-const { app, BrowserWindow, dialog } = require('electron')
+const { app, BrowserWindow, dialog } = require('../support/headless.cjs')
 const { unzipSync, strFromU8 } = require('fflate/node')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')

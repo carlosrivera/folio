@@ -4,7 +4,7 @@ import App from './App'
 import { SettingsApp } from './SettingsApp'
 import { ExportApp } from './ExportApp'
 import { RasterApp } from './RasterApp'
-import 'katex/dist/katex.min.css'
+import './lib/math/math.css'
 import './styles.css'
 import { UiProvider } from './components/UiLanguage'
 

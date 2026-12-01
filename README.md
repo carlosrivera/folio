@@ -31,10 +31,13 @@ The Vite server and Electron application start together with a DEV-tagged icon. 
 ## Build and verify
 
 ```bash
+pnpm test:setup
 pnpm check
 pnpm build
 pnpm start
 ```
+
+`pnpm test:setup` installs headless Chromium once. `pnpm check` runs unit, render, editor, export, and MCP tests from the terminal using Node.js 22.15 or newer. The browser suites use Folio's built renderer and preload with a test host for Electron APIs.
 
 `pnpm build` creates the renderer in `dist/` and the Electron main/preload bundles in `dist-electron/`. Packaging commands are listed below.
 
@@ -108,7 +111,7 @@ flowchart LR
 
 ## LaTeX equations
 
-Use `$...$` or `\(...\)` for inline math. Put `$$...$$` or `\[...\]` on their own lines for display equations. A fenced `math` block also works. The editor's **Insert** menu offers inline and display equations with editable examples. Equations render in the preview and PDF using bundled KaTeX fonts.
+Use `$...$` or `\(...\)` for inline math. Put `$$...$$` or `\[...\]` on their own lines for display equations. A fenced `math` block also works. The editor's **Insert** menu offers inline and display equations with editable examples. Folio compiles equations to accessible MathML and uses the bundled STIX Two Math font in the preview and PDF.
 
 ````markdown
 The energy is $E = mc^2$.

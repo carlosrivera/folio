@@ -1,4 +1,4 @@
-const { app, BrowserWindow, dialog } = require('electron')
+const { app, BrowserWindow, dialog } = require('../support/headless.cjs')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const os = require('node:os')
@@ -81,6 +81,10 @@ app.whenReady().then(async () => {
     const tallGeometry = await geometry(win)
     assert.equal(tallGeometry.diagrams.length, 1, JSON.stringify(tallGeometry))
     assert.deepEqual(tallGeometry.problems, [])
+    const withMath = '# Diagram with math\n\n```mermaid\nflowchart LR\n  A["$$\\frac{1}{2}$$"] --> B[Done]\n```\n'
+    await js(win, `(() => { const editor = document.querySelector('.cm-content').cmTile.view; editor.dispatch({changes:{from:0,to:editor.state.doc.length,insert: ${JSON.stringify(withMath)}}}); })()`)
+    await ready(win, 'Diagram with math')
+    assert.ok(await js(win, `Boolean(document.querySelector('.pagination-output .mermaid-diagram math mfrac'))`))
     console.log('Mermaid layout passed (Petstore, live edits, page bounds, text separation, tall diagrams, PDF)')
   } catch (error) { console.error(error); process.exitCode = 1 }
   finally { win.destroy(); app.exit(process.exitCode || 0) }

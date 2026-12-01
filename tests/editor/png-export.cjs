@@ -1,6 +1,6 @@
 // Exports documents through the real window/menu pipeline as PNG images and
 // checks the sibling file set, the stitched long image, and their pixel sizes.
-const { app, BrowserWindow, dialog } = require('electron')
+const { app, BrowserWindow, dialog } = require('../support/headless.cjs')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const os = require('node:os')

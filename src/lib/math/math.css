@@ -1,0 +1,62 @@
+@font-face {
+  font-family: 'Folio Math';
+  src: url('./fonts/STIXTwoMath-Regular.woff2') format('woff2');
+  font-display: block;
+}
+
+.folio-math {
+  display: inline-block;
+  font-size: 1.12em;
+  line-height: normal;
+  max-width: 100%;
+  break-inside: avoid;
+}
+
+.folio-math math { font-family: 'Folio Math', math; }
+.folio-math-display { white-space: nowrap; }
+.folio-math-display math { width: max-content; }
+.folio-math-block { text-align: center; }
+.folio-math-error { color: #c00; white-space: pre-wrap; }
+.folio-math-text-bold,
+.folio-math-text-bold-italic,
+.folio-math-text-bold-sans-serif,
+.folio-math-text-sans-serif-bold-italic { font-weight: bold; }
+.folio-math-text-italic,
+.folio-math-text-bold-italic,
+.folio-math-text-sans-serif-italic,
+.folio-math-text-sans-serif-bold-italic { font-style: italic; }
+.folio-math-text-sans-serif,
+.folio-math-text-bold-sans-serif,
+.folio-math-text-sans-serif-italic,
+.folio-math-text-sans-serif-bold-italic { font-family: sans-serif; }
+.folio-math-text-monospace { font-family: monospace; }
+
+.folio-math [data-notation~="box"] { border: thin solid currentColor; padding: .2em; }
+.folio-math [data-notation~="left"] { border-left: thin solid currentColor; }
+.folio-math [data-notation~="right"] { border-right: thin solid currentColor; }
+.folio-math [data-notation~="top"] { border-top: thin solid currentColor; }
+.folio-math [data-notation~="bottom"] { border-bottom: thin solid currentColor; }
+.folio-math [data-notation~="actuarial"] {
+  border-top: thin solid currentColor;
+  border-right: thin solid currentColor;
+  padding: .12em;
+}
+.folio-math [data-notation~="phasorangle"] {
+  border-bottom: thin solid currentColor;
+  padding-left: .5em;
+  background: linear-gradient(130deg, transparent 45%, currentColor 47% 54%, transparent 56%) left bottom / .5em .65em no-repeat;
+}
+.folio-math [data-notation~="horizontalstrike"] {
+  background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+}
+.folio-math [data-notation~="updiagonalstrike"] {
+  background: linear-gradient(to top right, transparent calc(50% - .5px), currentColor 50%, transparent calc(50% + .5px));
+}
+.folio-math [data-notation~="downdiagonalstrike"] {
+  background: linear-gradient(to bottom right, transparent calc(50% - .5px), currentColor 50%, transparent calc(50% + .5px));
+}
+.folio-math [data-notation~="updiagonalstrike"][data-notation~="downdiagonalstrike"] {
+  background:
+    linear-gradient(to top right, transparent calc(50% - .5px), currentColor 50%, transparent calc(50% + .5px)),
+    linear-gradient(to bottom right, transparent calc(50% - .5px), currentColor 50%, transparent calc(50% + .5px));
+}
