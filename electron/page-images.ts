@@ -72,6 +72,6 @@ export async function captureDocumentPages(
       : undefined
     return { pages: output, stitched: joined ? Buffer.from(joined, 'base64') : undefined, skipped }
   } finally {
-    contents.debugger.detach()
+    await contents.debugger.detach()
   }
 }
