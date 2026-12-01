@@ -29,7 +29,7 @@ app.whenReady().then(async () => {
   for (let i = 0; !BrowserWindow.getAllWindows().length && i < 60; i++) await delay(100)
   const win = BrowserWindow.getAllWindows()[0]
   try {
-    await until(win, `!!document.querySelector('.cm-content') && !document.querySelector('.folio-new-dialog')`, 'Editor did not open')
+    await until(win, `!!document.querySelector('.cm-content') && document.querySelector('.document-title')?.textContent.includes('writing.md') && !document.querySelector('.folio-new-dialog')`, 'Editor did not open the writing fixture')
     await setDocument(win, '- Parent\n- Child')
     await key(win, 'Tab'); assert.equal(await text(win), '- Parent\n    - Child')
     await key(win, 'Tab', ['shift']); assert.equal(await text(win), '- Parent\n- Child')

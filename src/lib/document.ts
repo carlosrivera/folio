@@ -321,8 +321,8 @@ markdown.core.ruler.after('inline', 'folio-headings', state => {
   })
 })
 
-export function tokenizeMarkdown(source: string): MarkdownToken[] {
-  return markdown.parse(source, {})
+export function tokenizeMarkdown(source: string, environment = {}): MarkdownToken[] {
+  return markdown.parse(source, environment)
 }
 
 function anchorsFromTokens(tokens: MarkdownToken[], offset = 0): HeadingAnchor[] {

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
-import CodeMirror from '@uiw/react-codemirror'
+import { CodeEditor } from './CodeEditor'
 import { fencedCodeHighlighting } from '../lib/editor/fenced-code'
-import { markdown, markdownLanguage } from '@codemirror/lang-markdown'
+import { continueMarkdown, folioLanguage } from '../lib/editor/markdown'
 import { foldGutter, foldKeymap, HighlightStyle, syntaxHighlighting, toggleFold } from '@codemirror/language'
-import { EditorView, keymap, lineNumbers, highlightActiveLineGutter, type ViewUpdate } from '@codemirror/view'
+import { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, type ViewUpdate } from '@codemirror/view'
 import { lintGutter, lintKeymap, linter, setDiagnostics, type Diagnostic } from '@codemirror/lint'
 import { openSearchPanel, search, searchKeymap } from '@codemirror/search'
 import { Prec } from '@codemirror/state'
@@ -189,7 +189,8 @@ export function Editor({ value, onChange, onCaretLineChange, onSelectionChange, 
 
   const extensions = useMemo(
     () => [
-      markdown({ base: markdownLanguage }),
+      folioLanguage.extension,
+      ...(activeLineEnabled ? [highlightActiveLine()] : []),
       fencedCodeHighlighting,
       EditorView.lineWrapping,
       syntaxHighlighting(markdownHighlight(dark)),
@@ -205,10 +206,10 @@ export function Editor({ value, onChange, onCaretLineChange, onSelectionChange, 
           if (!selection.empty || view.state.selection.ranges.length !== 1) return false
           let node = syntaxTree(view.state).resolveInner(selection.head, -1)
           while (node.parent && !['ListItem', 'FencedCode', 'CodeBlock'].includes(node.name)) node = node.parent
-          if (node.name !== 'ListItem') return false
+          if (node.name !== 'ListItem') return continueMarkdown(view)
           const line = view.state.doc.lineAt(selection.head)
           const task = line.text.match(/^(\s*(?:[-+*]|\d+[.)])\s+)\[[ xX]\]\s*(.*)$/)
-          if (!task) return false
+          if (!task) return continueMarkdown(view)
           if (!task[2].trim()) {
             view.dispatch({ changes: { from: line.from, to: line.to, insert: '' }, selection: { anchor: line.from } })
           } else {
@@ -264,28 +265,13 @@ export function Editor({ value, onChange, onCaretLineChange, onSelectionChange, 
     [dark, foldingEnabled, lineNumbersEnabled, activeLineEnabled, onInsertLink, onImageFile, fontSize, lineSpacing, textWidth, spellcheck],
   )
 
-  const basicSetup = useMemo(() => ({
-    lineNumbers: false,
-    foldGutter: false,
-    highlightActiveLine: activeLineEnabled,
-    highlightActiveLineGutter: false,
-    bracketMatching: true,
-    autocompletion: false,
-  }), [activeLineEnabled])
-
   return (
-    <CodeMirror
+    <CodeEditor
       value={value}
-      height="100%"
-      // Skip the bundled light/dark theme: this component supplies its own,
-      // driven by the shell palette.
-      theme="none"
       extensions={extensions}
       onChange={onChange}
       onUpdate={handleUpdate}
       onCreateEditor={(view) => { viewRef.current = view; onCreateEditor?.(view) }}
-      basicSetup={basicSetup}
-      aria-label="Markdown editor"
     />
   )
 }

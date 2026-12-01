@@ -1,19 +1,19 @@
 import { MarkdownIt } from './markdown/grammar.js'
-import { markdownLanguage } from '@codemirror/lang-markdown'
+import { parseEditorMarkdown } from './editor/markdown'
 import type { FormatResult } from './editor-format'
 
 const parser = new MarkdownIt()
 let cachedText: string | null = null
-let cachedTree = markdownLanguage.parser.parse('')
+let cachedTree = parseEditorMarkdown('').tree
 let cachedEnvironment = {}
 
 /** Locate syntax nodes rather than matching Markdown-looking text in code. */
 export function editableInlineAt(text: string, position: number) {
   if (cachedText !== text) {
     cachedText = text
-    cachedEnvironment = {}
-    parser.parse(text, cachedEnvironment)
-    cachedTree = markdownLanguage.parser.parse(text)
+    const parsed = parseEditorMarkdown(text)
+    cachedEnvironment = parsed.environment
+    cachedTree = parsed.tree
   }
   let found: { from: number; to: number; kind: 'link' | 'image'; label: string; source: string; caption: string; width: number } | null = null
   cachedTree.iterate({ enter(node) {
@@ -41,7 +41,7 @@ export function indentMarkdownList(text: string, from: number, to: number, backw
   const end = endBreak < 0 ? text.length : endBreak
   const original = text.slice(start, end)
   if (!/^\s*(?:[-+*]|\d+[.)])\s/.test(original)) return null
-  let node = markdownLanguage.parser.parse(text).resolveInner(Math.min(text.length, from === start ? from + 1 : from), -1)
+  let node = parseEditorMarkdown(text).tree.resolveInner(Math.min(text.length, from === start ? from + 1 : from), -1)
   while (node.parent && !['ListItem', 'FencedCode', 'CodeBlock'].includes(node.name)) node = node.parent
   if (node.name !== 'ListItem') return null
   const lines = original.split('\n')
