@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { prepareDocumentImages, documentOverflowRange } from '../lib/document-images'
 import { usePreviewSelection } from '../lib/use-preview-selection'
 import { Previewer } from 'pagedjs'
+import { renderDiagram } from '../lib/diagram'
 import { AlertTriangle } from 'lucide-react'
 import { parseDocument, formatChromeText, isPageDark, type DocumentTheme } from '../lib/document'
 import { ReportTemplate } from './ReportTemplate'
@@ -313,8 +314,16 @@ async function renderMermaidDiagrams(container: HTMLElement, run: number, theme:
   if (diagrams.length === 0) return
 
   try {
-    const { default: mermaid } = await import('mermaid')
-    mermaid.initialize({
+    const jobs = diagrams.map(diagram => {
+      const source = decodeDiagramSource(diagram)
+      const key = `${theme}\u0000${source}`
+      const cached = diagramCache.get(key)
+      return { diagram, source, key, cached, svg: cached ?? (source ? renderDiagram(source) : '') }
+    })
+    const compatibility = jobs.some(job => job.svg === null)
+      ? (await import('../lib/diagram/compatibility/index.js')).default
+      : null
+    compatibility?.initialize({
       startOnLoad: false,
       securityLevel: 'loose',
       // Without this, a diagram with invalid syntax makes Mermaid inject a large
@@ -341,15 +350,12 @@ async function renderMermaidDiagrams(container: HTMLElement, run: number, theme:
       },
     })
 
-    await Promise.all(diagrams.map(async (diagram, index) => {
-      const source = decodeDiagramSource(diagram)
+    await Promise.all(jobs.map(async ({ diagram, source, key, cached, svg: preparedSvg }, index) => {
       if (!source) return
 
-      const cacheKey = `${theme}\u0000${source}`
       try {
-        const cached = diagramCache.get(cacheKey)
-        const svg = cached ?? (await mermaid.render(`folio-mermaid-${run}-${index}`, source)).svg
-        if (!cached) cacheDiagram(cacheKey, svg)
+        const svg = preparedSvg ?? (await compatibility!.render(`folio-mermaid-${run}-${index}`, source)).svg
+        if (!cached) cacheDiagram(key, svg)
         diagram.innerHTML = svg
         diagram.removeAttribute('data-mermaid-source')
         
