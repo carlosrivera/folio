@@ -2249,6 +2249,18 @@ a.cv-contact-item:hover {
 .document-body { overflow-wrap: anywhere; word-break: normal; }
 .document-body pre { max-width: 100%; margin: 4mm 0; padding: 4mm; border: .25mm solid var(--code-border); border-left: 1mm solid var(--code-accent); border-radius: var(--code-radius); background: var(--code-bg); color: var(--code-fg); font: 8.5pt/1.5 var(--font-code); white-space: pre-wrap; overflow-wrap: anywhere; box-decoration-break: clone; }
 .document-body code { font-family: var(--font-code); font-size: .88em; overflow-wrap: anywhere; }
+.document-body .folio-code-frame { margin: 4mm 0; }
+.document-body .folio-code-frame pre { margin: 0; }
+.document-body .folio-code-frame figcaption { font-size: .86em; color: var(--kicker); margin-bottom: 1mm; }
+.document-body .folio-code-frame code { display: block; white-space: normal; }
+.document-body .folio-code-line { display: block; min-height: 1lh; white-space: pre-wrap; }
+.document-body .folio-code-line[data-line] { position: relative; padding-left: 4.5ch; }
+.document-body .folio-code-line[data-line]::before {
+  content: attr(data-line); position: absolute; left: 0; width: 3.5ch; text-align: right; opacity: .65;
+}
+.document-body .folio-code-marked { background: color-mix(in srgb, var(--code-accent) 22%, transparent); }
+.document-body .folio-code-inserted { background: rgba(46, 147, 80, .24); }
+.document-body .folio-code-deleted { background: rgba(207, 56, 74, .21); }
 .document-body :not(pre) > code { padding: .12em .3em; border-radius: .5mm; background: var(--figure-bg); color: var(--heading); }
 .document-body pre code { font: inherit; white-space: inherit; }
 .document-body > h1:first-child { margin: 0 0 11mm; font-size: 8pt; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }

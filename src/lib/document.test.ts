@@ -77,7 +77,7 @@ Hello **world**.`)
     ].join('\n'))
     expect(parsed.html).toContain('folio-math-display')
     expect(parsed.html.match(/class="folio-math(?: folio-math-display)?"/g)?.length).toBeGreaterThanOrEqual(4)
-    expect(parsed.html).toContain('>$not math$\n</code>')
+    expect(parsed.html.match(/<pre><code[^>]*>([\s\S]*?)<\/code>/)?.[1].replace(/<[^>]+>/g, '')).toBe('$not math$\n')
     expect(parsed.html).toContain('<math')
   })
 

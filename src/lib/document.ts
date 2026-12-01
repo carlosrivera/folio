@@ -1,6 +1,6 @@
 import MarkdownIt from 'markdown-it'
 import footnote from 'markdown-it-footnote'
-import hljs from 'highlight.js/lib/common'
+import { highlightCode, renderCodeFence } from './code'
 import { tex } from '@mdit/plugin-tex'
 import { renderMath } from './math'
 import { parse as parseYaml } from 'yaml'
@@ -187,8 +187,7 @@ const markdown = new MarkdownIt({
   typographer: true,
   highlight(code, info) {
     const language = info.trim().split(/\s+/)[0].toLowerCase()
-    if (!language || !hljs.getLanguage(language)) return ''
-    return hljs.highlight(code, { language, ignoreIllegals: true }).value
+    return highlightCode(code, language)
   },
 })
 
@@ -279,6 +278,8 @@ markdown.renderer.rules.fence = (tokens, index, options, environment, renderer) 
     const { width, scale } = parseFenceOptions(info)
     return `<figure class="mermaid-figure" data-diagram-width="${width}" data-diagram-scale="${scale}"><div class="mermaid-diagram" data-mermaid-source="${encodedSource}"></div></figure>`
   }
+  const decorated = renderCodeFence(tokens[index].content, info, markdown.utils.escapeHtml)
+  if (decorated) return decorated
   return defaultFence?.(tokens, index, options, environment, renderer) ?? renderer.renderToken(tokens, index, options)
 }
 
