@@ -54,14 +54,25 @@ function numericRows(rows: CsvRow[], headers: string[]): Datum[] {
   })
 }
 
+function scaleTicks(min: number, max: number) {
+  if (min === max) max = min + (Math.abs(min) * .1 || 1)
+  const rough = (max - min) / 4
+  const magnitude = 10 ** Math.floor(Math.log10(rough))
+  const step = ([1, 2, 2.5, 5, 10].find(size => size * magnitude >= rough) ?? 10) * magnitude
+  const first = Math.floor(min / step)
+  const last = Math.ceil(max / step)
+  const ticks = Array.from({ length: last - first + 1 }, (_, i) => Number(((first + i) * step).toPrecision(12)))
+  return { low: ticks[0], high: ticks[ticks.length - 1], ticks }
+}
+
 function axes(min: number, max: number, unit: string) {
-  const left = 66, right = 684, top = 52, bottom = 322
-  const y = (value: number) => bottom - (value - min) / (max - min || 1) * (bottom - top)
-  const grid = Array.from({ length: 6 }, (_, index) => {
-    const value = min + (max - min) * index / 5
+  const left = 66, right = 684, top = 77, bottom = 300
+  const { low, high, ticks } = scaleTicks(min, max)
+  const y = (value: number) => bottom - (value - low) / (high - low) * (bottom - top)
+  const grid = text(left, top - 13, unit.trim(), 'class="chart-unit"') + ticks.map(value => {
     const line = y(value)
-    return path(`M ${left} ${n(line)} H ${right}`, 'currentColor', 'none', .3) +
-      text(left - 8, line + 4, label(value, unit), 'text-anchor="end" font-size="12"')
+    return `<line x1="${left}" x2="${right}" y1="${line}" y2="${line}" class="chart-grid"/>` +
+      text(left - 12, line + 4, String(value), 'text-anchor="end" font-size="14"')
   }).join('')
   return { left, right, top, bottom, y, grid }
 }
@@ -80,15 +91,17 @@ function cartesian(data: Datum[], headers: string[], options: ChartOptions) {
   const waterfall = options.kind === 'waterfall'
   const cumulative = waterfall ? data.reduce<number[]>((values, row) => [...values, values.at(-1)! + row.values[0]], [0]) : []
   const range = waterfall ? cumulative : totals
-  const minimum = Math.min(0, ...range)
+  const minimum = Math.min(0, ...range, options.target ?? 0)
   const maximum = Math.max(0, ...range, options.target ?? 0)
-  const { left, right, y, grid, bottom } = axes(minimum, maximum || (minimum ? 0 : 1), options.unit)
+  const { left, right, y, grid, bottom } = axes(minimum, maximum || (minimum ? 0 : 1), options.kind === 'histogram' ? 'Count' : options.unit)
   const step = (right - left) / Math.max(1, data.length)
   const x = (index: number) => left + (index + .5) * step
   const visibleLabels = Math.ceil(data.length / 10)
   const xLabels = data.map((row, index) => index % visibleLabels === 0
     ? text(x(index), bottom + 20, row.label.slice(0, 22), 'text-anchor="middle" font-size="12"') : '').join('')
-  const target = options.target === null ? '' : `<path d="M ${left} ${y(options.target)} H ${right}" stroke="currentColor" stroke-dasharray="5 4" fill="none"/>`
+  const target = options.target === null ? '' :
+    `<path d="M ${left} ${y(options.target)} H ${right}" stroke="currentColor" stroke-opacity=".55" stroke-dasharray="4 5" fill="none"/>` +
+    text(right, y(options.target) - 7, `Target ${label(options.target)}`, 'text-anchor="end" class="chart-target"')
   const lines = options.kind === 'line' || options.kind === 'area'
   let marks = ''
   if (lines) {
@@ -109,25 +122,31 @@ function cartesian(data: Datum[], headers: string[], options: ChartOptions) {
     marks = data.map((row, index) => {
       let positive = 0, negative = 0
       return row.values.map((value, series) => {
-        const width = step * .76 / (options.stacked ? 1 : row.values.length)
+        const groupWidth = options.kind === 'histogram' ? step : Math.min(step * .72, 88)
+        const width = groupWidth / (options.stacked ? 1 : row.values.length)
         const start = options.stacked ? (value >= 0 ? positive : negative) : 0
         const end = start + value
         if (value >= 0) positive += value
         else negative += value
-        const px = x(index) - step * .38 + (options.stacked ? 0 : series * width)
+        const px = x(index) - groupWidth / 2 + (options.stacked ? 0 : series * width)
         const mark = rect(px, Math.min(y(start), y(end)), width - .6, Math.abs(y(start) - y(end)), color(series))
-        return mark + (options.values ? text(px + width / 2, y(end) - 4, label(value, options.unit), 'font-size="11" text-anchor="middle"') : '')
+        if (!options.values) return mark
+        const inside = options.stacked && Math.abs(y(start) - y(end)) > 19
+        if (options.stacked && !inside) return mark
+        return mark + text(px + width / 2, inside ? (y(start) + y(end)) / 2 + 5 : y(end) - 5,
+          label(value), `font-size="14" text-anchor="middle" class="${inside ? 'chart-inside' : 'chart-value'}"`)
       }).join('')
     }).join('')
   }
-  return grid + target + marks + xLabels + legend(headers.slice(1), 371)
+  const series = waterfall ? ['Increase', 'Decrease'] : headers.slice(1)
+  return grid + marks + target + xLabels + (series.length > 1 ? legend(series, 357) : '')
 }
 
 function legend(labels: string[], start: number) {
   return labels.slice(0, 16).map((value, index) => {
     const x = 34 + (index % 4) * 168
     const y = start + Math.floor(index / 4) * 19
-    return rect(x, y - 10, 11, 11, color(index)) + text(x + 16, y, value.slice(0, 24), 'font-size="12"')
+    return rect(x, y - 10, 11, 11, color(index)) + text(x + 16, y, value.slice(0, 20), 'font-size="14"')
   }).join('')
 }
 
@@ -151,24 +170,29 @@ function pie(data: Datum[], donut: boolean) {
     angle = next
     return path(d, 'none', color(index))
   })
-  return marks.join('') + data.slice(0, 15).map((row, index) =>
-    rect(457, 79 + index * 22, 13, 13, color(index)) + text(476, 90 + index * 22, `${row.label.slice(0, 20)} · ${label(values[index] / total * 100, '%')}`, 'font-size="13"')).join('')
+  const center = donut ? text(cx, cy + 3, label(total), 'class="chart-total" text-anchor="middle"') +
+    text(cx, cy + 27, 'Total', 'text-anchor="middle" font-size="16"') : ''
+  const firstY = Math.max(70, cy - (Math.min(data.length, 15) - 1) * 12)
+  return marks.join('') + center + data.slice(0, 15).map((row, index) => {
+    const y = firstY + index * 24
+    return circle(445, y - 4, 5, color(index)) + text(458, y, row.label.slice(0, 19), 'font-size="15"') +
+      text(696, y, label(values[index] / total * 100, '%'), 'text-anchor="end" font-size="15" font-weight="600"')
+  }).join('')
 }
 
 function scatter(data: Datum[], bubble: boolean, unit: string) {
   if (data[0].values.length < (bubble ? 3 : 2)) throw new ChartDataError('Use Label,X,Y columns and add Size for a bubble chart.', 1)
-  const maximum = Math.max(1, ...data.map(row => row.values[1]))
-  const minimum = Math.min(0, ...data.map(row => row.values[1]))
+  const maximum = Math.max(...data.map(row => row.values[1]))
+  const minimum = Math.min(...data.map(row => row.values[1]))
   const { left, right, y, grid, bottom } = axes(minimum, maximum, unit)
   const xs = data.map(row => row.values[0])
-  const low = Math.min(0, ...xs), high = Math.max(1, ...xs)
+  const { low, high, ticks } = scaleTicks(Math.min(...xs), Math.max(...xs))
   const maxSize = Math.max(1, ...data.map(row => Math.abs(row.values[2] ?? 1)))
   const x = (value: number) => left + (value - low) / (high - low) * (right - left)
-  return grid + data.map((row, index) => {
+  return grid + data.map(row => {
     const radius = bubble ? Math.max(4, Math.sqrt(Math.abs(row.values[2]) / maxSize) * 19) : 5
-    return `<g><title>${escapeSvg(row.label)}</title>${circle(x(row.values[0]), y(row.values[1]), radius, color(index))}</g>`
-  }).join('') + Array.from({ length: 6 }, (_, i) => {
-    const value = low + (high - low) * i / 5
+    return `<g><title>${escapeSvg(row.label)}</title>${circle(x(row.values[0]), y(row.values[1]), radius, color(0))}</g>`
+  }).join('') + ticks.map(value => {
     return text(x(value), bottom + 20, label(value), 'font-size="12" text-anchor="middle"')
   }).join('')
 }
@@ -195,12 +219,20 @@ function radar(data: Datum[], headers: string[]) {
 }
 
 function matrix(data: Datum[], headers: string[]) {
-  const max = Math.max(1, ...data.flatMap(row => row.values.map(Math.abs)))
-  const width = 580 / (headers.length - 1), height = Math.min(36, 274 / data.length)
+  const magnitudes = data.flatMap(row => row.values.map(Math.abs))
+  const max = Math.max(...magnitudes), min = Math.min(...magnitudes)
+  const width = 580 / (headers.length - 1), height = Math.min(48, 274 / data.length)
   return headers.slice(1).map((header, column) => text(128 + column * width + width / 2, 62, header.slice(0, 12), 'font-size="12" text-anchor="middle"')).join('') +
     data.map((row, index) => {
       const y = 74 + index * height
-      const marks = row.values.map((value, column) => `<g opacity="${.16 + .84 * Math.abs(value) / max}"><title>${escapeSvg(row.label + ': ' + value)}</title>${rect(128 + column * width, y, width - 2, height - 2, color(value < 0 ? 1 : 0))}</g>`).join('')
+      const marks = row.values.map((value, column) => {
+        const alpha = .12 + .88 * (Math.abs(value) - min) / (max - min || 1)
+        const x = 128 + column * width
+        const cell = rect(x, y, width - 3, height - 3, color(value < 0 ? 1 : 0))
+        const number = height >= 20 && width >= 45 ? text(x + width / 2, y + height / 2 + 4,
+          label(value), `text-anchor="middle" font-size="14" class="${alpha > .68 ? 'chart-inside' : ''}"`) : ''
+        return `<g><title>${escapeSvg(row.label + ': ' + value)}</title><g opacity="${alpha}">${cell}</g>${number}</g>`
+      }).join('')
       return text(119, y + height * .65, row.label.slice(0, 16), 'font-size="12" text-anchor="end"') + marks
     }).join('')
 }
@@ -308,6 +340,7 @@ export function renderChart(source: string, info: string, defaults: Record<strin
   let headers = rows[0].cells
   if (headers.length < 2 && !/\bhistogram\b/i.test(info)) throw new ChartDataError('Charts need a label column and a numeric column.', 1)
   const options = readOptions(info, defaults, headers)
+  let height = 382
   let marks: string
   if (options.kind === 'sankey') marks = sankey(rows.slice(1))
   else {
@@ -319,7 +352,7 @@ export function renderChart(source: string, info: string, defaults: Record<strin
       const interval = (high - low) / count || 1
       const bins = Array<number>(count).fill(0)
       values.forEach(value => bins[Math.min(count - 1, Math.floor((value - low) / interval))]++)
-      data = bins.map((value, index) => ({ label: label(low + index * interval), values: [value] }))
+      data = bins.map((value, index) => ({ label: label(low + index * interval, options.unit), values: [value] }))
       headers = ['Bin', 'Count']
     } else if (headers.length === 3 && /^(?:series|region|category|group|región)$/i.test(headers[1])
       && ['bar', 'line', 'area', 'radar', 'heatmap'].includes(options.kind)) {
@@ -338,7 +371,10 @@ export function renderChart(source: string, info: string, defaults: Record<strin
     switch (options.kind) {
       case 'pie': case 'donut': marks = pie(data, options.kind === 'donut'); break
       case 'scatter': case 'bubble': marks = scatter(data, options.kind === 'bubble', options.unit); break
-      case 'heatmap': marks = matrix(data, headers); break
+      case 'heatmap':
+        marks = matrix(data, headers)
+        height = 88 + Math.min(48 * data.length, 274)
+        break
       case 'radar': marks = radar(data, headers); break
       case 'box': marks = box(data, headers, options); break
       case 'candlestick': marks = candle(data, headers, options); break
@@ -347,6 +383,24 @@ export function renderChart(source: string, info: string, defaults: Record<strin
       default: marks = cartesian(data, headers, options); break
     }
   }
+  if (['bar', 'area', 'radar', 'line'].includes(options.kind)) {
+    height += 19 * Math.max(0, Math.ceil(Math.min(16, headers.length - 1) / 4) - 1)
+  }
+  if (options.kind === 'pie' || options.kind === 'donut') height = Math.max(height, 86 + 24 * (Math.min(15, rows.length - 1) - 1))
   const title = options.title || `${options.kind[0].toUpperCase()}${options.kind.slice(1)} chart`
-  return diagramSvg(720, 430, title, text(18, 28, title, 'font-size="20" font-weight="700"') + marks)
+  // Reserve title space in the viewBox so wrapping also participates in pagination.
+  const lines: string[] = []
+  let line = ''
+  for (const word of title.split(/\s+/)) {
+    if (line && line.length + word.length > 43) {
+      lines.push(line)
+      line = ''
+    }
+    line += (line ? ' ' : '') + word
+  }
+  lines.push(line)
+  const heading = lines.map((value, i) => text(10, 34 + i * 32, value,
+    'class="chart-title"' + (value.length > 43 ? ' textLength="690" lengthAdjust="spacingAndGlyphs"' : ''))).join('')
+  const offset = (lines.length - 1) * 32
+  return diagramSvg(720, height + offset, title, heading + `<g transform="translate(0 ${offset})">${marks}</g>`)
 }

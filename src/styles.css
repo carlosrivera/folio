@@ -3376,7 +3376,26 @@ dialog.folio-new-dialog::backdrop { background: rgba(12, 14, 14, .62); }
 .document-body dt { font-weight: bold; }
 .document-body dd { margin: 0 0 2mm 5mm; }
 
-.folio-chart { --folio-chart-1: var(--link); }
+.mermaid-figure.folio-chart {
+  --folio-chart-1: #246d72;
+  --folio-chart-2: #ae573b;
+  margin: 5mm 0 7mm;
+  padding: 2mm 0;
+  background: transparent;
+  border: 0;
+  border-top: .3mm solid var(--rule, #bac6c4);
+  border-radius: 0;
+}
+.folio-chart .folio-diagram { font-family: var(--font-body), sans-serif; font-variant-numeric: tabular-nums; }
+.folio-chart .chart-title, .folio-chart .chart-total { font: 600 26px var(--font-display), Georgia, serif; fill: currentColor; }
+.folio-chart .chart-total { font-size: 34px; }
+.folio-chart .chart-unit, .folio-chart .chart-target { font-size: 14px; }
+.folio-chart .chart-target { paint-order: stroke; stroke: var(--page-bg, white); stroke-width: 3px; }
+.folio-chart .chart-grid { stroke: currentColor; stroke-opacity: .17; stroke-width: 1; }
+.folio-chart text.chart-inside { fill: white; font-weight: 600; }
+.folio-dark-sheet .folio-chart { color: var(--cover-fg); }
+.folio-dark-sheet .folio-chart text.chart-inside { fill: #15252a; }
+.folio-dark-sheet .folio-chart .chart-target { stroke: var(--cover-bg); }
 .theme-voltage .folio-chart { --folio-chart-2: #668518; --folio-chart-3: #a15391; }
 .theme-nocturne .folio-chart { --folio-chart-2: #a44f87; --folio-chart-3: #6663af; }
 .folio-dark-sheet .folio-chart { --folio-chart-1: #9cd5df; --folio-chart-2: #efaf85; --folio-chart-3: #b8afec; }
