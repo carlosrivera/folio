@@ -23,3 +23,5 @@ A `csv chart=bar` fence renders the same chart in Folio and remains a regular CS
 | Sankey | Source, Target, Value |
 
 Use `stacked` or `percent` on a bar chart, `values` to add bar labels, and `target=80` to draw a reference line on charts with a vertical axis. `width=half` or `width=full` sets the figure width. Put shared `title`, `unit`, `stacked`, or `values` options under `charts` in frontmatter. A table with Label, Region, and Value can be grouped into separate regional series.
+
+Each document theme supplies eight series colors. The first CSV series uses the first color, and the order stays the same on dark pages. Dark sheets use brighter versions so marks and legend keys stay visible. PDF and PNG exports use the same palettes as the preview.

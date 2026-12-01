@@ -3377,8 +3377,6 @@ dialog.folio-new-dialog::backdrop { background: rgba(12, 14, 14, .62); }
 .document-body dd { margin: 0 0 2mm 5mm; }
 
 .mermaid-figure.folio-chart {
-  --folio-chart-1: #246d72;
-  --folio-chart-2: #ae573b;
   margin: 5mm 0 7mm;
   padding: 2mm 0;
   background: transparent;
@@ -3396,9 +3394,147 @@ dialog.folio-new-dialog::backdrop { background: rgba(12, 14, 14, .62); }
 .folio-dark-sheet .folio-chart { color: var(--cover-fg); }
 .folio-dark-sheet .folio-chart text.chart-inside { fill: #15252a; }
 .folio-dark-sheet .folio-chart .chart-target { stroke: var(--cover-bg); }
-.theme-voltage .folio-chart { --folio-chart-2: #668518; --folio-chart-3: #a15391; }
-.theme-nocturne .folio-chart { --folio-chart-2: #a44f87; --folio-chart-3: #6663af; }
-.folio-dark-sheet .folio-chart { --folio-chart-1: #9cd5df; --folio-chart-2: #efaf85; --folio-chart-3: #b8afec; }
+.theme-editorial .folio-diagram {
+  --folio-chart-1: #276660;
+  --folio-chart-2: #a44f36;
+  --folio-chart-3: #725186;
+  --folio-chart-4: #7d6220;
+  --folio-chart-5: #375e8a;
+  --folio-chart-6: #9a4264;
+  --folio-chart-7: #516f37;
+  --folio-chart-8: #775340;
+}
+.theme-voltage .folio-diagram {
+  --folio-chart-1: #506807;
+  --folio-chart-2: #006a82;
+  --folio-chart-3: #a13d76;
+  --folio-chart-4: #855013;
+  --folio-chart-5: #5545aa;
+  --folio-chart-6: #247356;
+  --folio-chart-7: #ab4238;
+  --folio-chart-8: #405975;
+}
+.theme-graphite .folio-diagram {
+  --folio-chart-1: #384553;
+  --folio-chart-2: #677924;
+  --folio-chart-3: #486b89;
+  --folio-chart-4: #98674d;
+  --folio-chart-5: #695b83;
+  --folio-chart-6: #326f67;
+  --folio-chart-7: #8c4a5f;
+  --folio-chart-8: #705f47;
+}
+.theme-contrast .folio-diagram {
+  --folio-chart-1: #191919;
+  --folio-chart-2: #24569b;
+  --folio-chart-3: #963d1f;
+  --folio-chart-4: #34632d;
+  --folio-chart-5: #732d76;
+  --folio-chart-6: #00676e;
+  --folio-chart-7: #795711;
+  --folio-chart-8: #565965;
+}
+.theme-slate .folio-diagram {
+  --folio-chart-1: #31578a;
+  --folio-chart-2: #11716f;
+  --folio-chart-3: #92552c;
+  --folio-chart-4: #675493;
+  --folio-chart-5: #456b38;
+  --folio-chart-6: #983f60;
+  --folio-chart-7: #476576;
+  --folio-chart-8: #786021;
+}
+.theme-nocturne .folio-diagram {
+  --folio-chart-1: #6a489a;
+  --folio-chart-2: #9e3d72;
+  --folio-chart-3: #28716f;
+  --folio-chart-4: #835822;
+  --folio-chart-5: #4e58a0;
+  --folio-chart-6: #884762;
+  --folio-chart-7: #4c6e35;
+  --folio-chart-8: #655978;
+}
+.theme-scientific .folio-diagram {
+  --folio-chart-1: #006590;
+  --folio-chart-2: #ac4e11;
+  --folio-chart-3: #17745c;
+  --folio-chart-4: #83417b;
+  --folio-chart-5: #645599;
+  --folio-chart-6: #796219;
+  --folio-chart-7: #9a4149;
+  --folio-chart-8: #46626e;
+}
+.theme-editorial .folio-dark-sheet .folio-diagram {
+  --folio-chart-1: #82c4ac;
+  --folio-chart-2: #f3a782;
+  --folio-chart-3: #bfacda;
+  --folio-chart-4: #eac875;
+  --folio-chart-5: #99b9e6;
+  --folio-chart-6: #e995b1;
+  --folio-chart-7: #b7d78a;
+  --folio-chart-8: #c7ac97;
+}
+.theme-voltage .folio-dark-sheet .folio-diagram {
+  --folio-chart-1: #d4ff2b;
+  --folio-chart-2: #69daee;
+  --folio-chart-3: #f783cc;
+  --folio-chart-4: #f5b567;
+  --folio-chart-5: #b79dff;
+  --folio-chart-6: #7cddb4;
+  --folio-chart-7: #ff9980;
+  --folio-chart-8: #99bce8;
+}
+.theme-graphite .folio-dark-sheet .folio-diagram {
+  --folio-chart-1: #b9c8d8;
+  --folio-chart-2: #c2d76e;
+  --folio-chart-3: #8bb9db;
+  --folio-chart-4: #dca58a;
+  --folio-chart-5: #b9a9cf;
+  --folio-chart-6: #8dc6b8;
+  --folio-chart-7: #d09bac;
+  --folio-chart-8: #cab998;
+}
+.theme-contrast .folio-dark-sheet .folio-diagram {
+  --folio-chart-1: #ffffff;
+  --folio-chart-2: #71b5ff;
+  --folio-chart-3: #ff9c68;
+  --folio-chart-4: #a5ed7f;
+  --folio-chart-5: #e4a2ff;
+  --folio-chart-6: #61ded8;
+  --folio-chart-7: #ffd057;
+  --folio-chart-8: #bcc4d3;
+}
+.theme-slate .folio-dark-sheet .folio-diagram {
+  --folio-chart-1: #8bbdf4;
+  --folio-chart-2: #66dbd1;
+  --folio-chart-3: #faa875;
+  --folio-chart-4: #c6a7eb;
+  --folio-chart-5: #a6cc83;
+  --folio-chart-6: #f2a6bb;
+  --folio-chart-7: #9cbbc9;
+  --folio-chart-8: #edce88;
+}
+.theme-nocturne .folio-dark-sheet .folio-diagram {
+  --folio-chart-1: #c7a3ff;
+  --folio-chart-2: #ff90c9;
+  --folio-chart-3: #6fddc4;
+  --folio-chart-4: #ffc77a;
+  --folio-chart-5: #9daeff;
+  --folio-chart-6: #f5a9af;
+  --folio-chart-7: #c0df8e;
+  --folio-chart-8: #ccb8dc;
+}
+.theme-scientific .folio-dark-sheet .folio-diagram {
+  --folio-chart-1: #74beed;
+  --folio-chart-2: #f3ab72;
+  --folio-chart-3: #6ed5af;
+  --folio-chart-4: #dfa0d5;
+  --folio-chart-5: #b4a9ed;
+  --folio-chart-6: #e5ce7d;
+  --folio-chart-7: #eb97a3;
+  --folio-chart-8: #9bb9cb;
+}
+.theme-scientific .folio-dark-sheet .folio-chart { color: #f1f5f9; }
 .scientific-document .folio-chart svg { max-width: 100%; height: auto !important; }
 
 .document-body .folio-inline-image {

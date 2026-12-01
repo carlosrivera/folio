@@ -1,4 +1,4 @@
-import { chartColors, diagramSvg, escapeSvg } from '../diagram/svg'
+import { chartColor as color, diagramSvg, escapeSvg } from '../diagram/svg'
 import { ChartDataError, csvNumber, parseCsv, type CsvRow } from './csv'
 
 export { ChartDataError }
@@ -8,7 +8,6 @@ type Kind = typeof kinds[number]
 type ChartOptions = { kind: Kind; title: string; unit: string; stacked: boolean; percent: boolean; values: boolean; target: number | null }
 type Datum = { label: string; values: number[] }
 type Point = [number, number]
-const color = (index: number) => `var(--folio-chart-${index + 1}, ${chartColors[index % chartColors.length]})`
 const n = (value: number) => Number(value.toFixed(2))
 const text = (x: number, y: number, label: string, attrs = '') => `<text x="${n(x)}" y="${n(y)}" ${attrs}>${escapeSvg(label)}</text>`
 const rect = (x: number, y: number, width: number, height: number, fill: string) =>
@@ -289,7 +288,7 @@ function treemap(data: Datum[]) {
   return ordered.map((row, index) => {
     const width = Math.max(0, row.values[0]) / total * 688
     const shape = rect(left, 62, width - 2, 294, color(index))
-    const title = width > 62 ? text(left + width / 2, 212, row.label.slice(0, Math.floor(width / 8)), 'text-anchor="middle" style="fill:white"') : ''
+    const title = width > 62 ? text(left + width / 2, 212, row.label.slice(0, Math.floor(width / 8)), 'text-anchor="middle" class="chart-inside"') : ''
     left += width
     return `<g><title>${escapeSvg(row.label)}</title>${shape}${title}</g>`
   }).join('')

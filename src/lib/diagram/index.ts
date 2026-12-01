@@ -1,4 +1,4 @@
-import { chartColors, diagramSvg, escapeSvg } from './svg'
+import { chartColor, diagramSvg, escapeSvg } from './svg'
 
 interface Node {
   id: string
@@ -154,7 +154,7 @@ function pie(source: string): string | null {
   const slices = items.map((item, index) => {
     const angle = 2 * Math.PI * item.value / total
     const end = start + angle
-    const color = chartColors[index % chartColors.length]
+    const color = chartColor(index)
     const part = angle === 0 ? '' : item.value === total
       ? `<circle cx="110" cy="${y}" r="${radius}" fill="${color}"/>`
       : `<path d="M 110 ${y} L ${point(start)} A ${radius} ${radius} 0 ${angle > Math.PI ? 1 : 0} 1 ${point(end)} Z" fill="${color}"/>`
