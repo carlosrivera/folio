@@ -10,6 +10,19 @@ const releasesUrl = 'https://github.com/carlosrivera/folio/releases/tag'
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: '0.5.0',
+    summary: 'CSV charts, richer diagrams, and more reliable document exports.',
+    changes: [
+      'Turn CSV data into 16 chart types, with eight series colors for each theme and matching palettes for dark pages.',
+      'Render common flowcharts, sequence diagrams, state diagrams, entity relationships, and schedules directly in Folio with themed shapes and connectors.',
+      'Keep table headings, ordered-list numbering, and wrapped code intact across page breaks.',
+      'Use a shared PDF export pipeline from the desktop app, command line, and MCP, with clickable links and bookmarks.',
+      'Handle larger local images and show an issue when an image cannot be displayed.',
+      'Try the new North Coast field report and the rendering lab for examples of charts, diagrams, code, and mixed page orientations.',
+    ],
+    releaseUrl: `${releasesUrl}/v0.5.0`,
+  },
+  {
     version: '0.4.0',
     date: 'October 15, 2026',
     summary: 'Image export, journal-style scientific articles, and ready-made samples.',
