@@ -150,8 +150,8 @@ class WebContents extends EventEmitter {
 
   reload() { return this.window.loadURL(this.window.url) }
   async insertCSS(content) { return (await this.window.page).addStyleTag({ content }) }
-  async printToPDF({ printBackground, preferCSSPageSize }) {
-    return (await this.window.page).pdf({ printBackground, preferCSSPageSize })
+  async printToPDF({ printBackground, preferCSSPageSize, generateTaggedPDF }) {
+    return (await this.window.page).pdf({ printBackground, preferCSSPageSize, tagged: generateTaggedPDF })
   }
   async capturePage() {
     const png = await (await this.window.page).screenshot()

@@ -10,7 +10,8 @@ describe('Folio code fences', () => {
     expect(highlightCode(source, 'javascript')).toBe(expected)
     expect(highlightCode(source, 'unknown')).toBe('')
     expect(codeLanguages).toContain('dockerfile')
-    expect(codeLanguages).toHaveLength(58)
+    expect(codeLanguages.length).toBeGreaterThan(80)
+    expect(highlightCode('program test', 'fortran')).toContain('hljs-')
   })
 
   it('escapes fence titles and keeps color spans balanced across lines', () => {

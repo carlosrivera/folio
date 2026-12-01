@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import CodeMirror from '@uiw/react-codemirror'
-import { languages } from '@codemirror/language-data'
+import { fencedCodeHighlighting } from '../lib/editor/fenced-code'
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown'
 import { foldGutter, foldKeymap, HighlightStyle, syntaxHighlighting, toggleFold } from '@codemirror/language'
 import { EditorView, keymap, lineNumbers, highlightActiveLineGutter, type ViewUpdate } from '@codemirror/view'
@@ -189,7 +189,8 @@ export function Editor({ value, onChange, onCaretLineChange, onSelectionChange, 
 
   const extensions = useMemo(
     () => [
-      markdown({ base: markdownLanguage, codeLanguages: languages }),
+      markdown({ base: markdownLanguage }),
+      fencedCodeHighlighting,
       EditorView.lineWrapping,
       syntaxHighlighting(markdownHighlight(dark)),
       search(),

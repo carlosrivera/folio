@@ -82,6 +82,7 @@ export default function App() {
   const toastTimerRef = useRef<number | null>(null)
   const recoveryDraft = useRef<Draft | null>(readDraft())
   const startupInterrupted = useRef(false)
+  const startupRequest = useRef<ReturnType<NonNullable<Window['folio']>['getStartupDocument']> | null>(null)
   const [welcome, setWelcome] = useState<'loading' | 'start' | 'recover' | null>('loading')
   const [confirmation, setConfirmation] = useState<{ reason: string; resolve: (proceed: boolean) => void } | null>(null)
   const [outlineOpen, setOutlineOpen] = useEditorPreference('outline', false)
@@ -437,33 +438,35 @@ export default function App() {
 
   useEffect(() => {
     const folio = window.folio
-    if (!folio?.getStartupDocument || !folio.onDocumentOpenError) return
+    if (!folio?.getStartupDocument || startupInterrupted.current) return
 
     if (recoveryDraft.current) {
+      startupInterrupted.current = true
       setWelcome('recover')
       return
     }
 
     let active = true
-    void folio.getStartupDocument()
+    startupRequest.current ??= folio.getStartupDocument()
+    void startupRequest.current
       .then((document) => {
         if (!active || startupInterrupted.current) return
+        startupInterrupted.current = true
         if (!document.canceled) loadDocument(document, false)
         else setWelcome('start')
       })
       .catch((error) => {
         if (active) {
+          startupInterrupted.current = true
           showToast(error instanceof Error ? error.message : 'Could not reopen the last document')
           setWelcome('start')
         }
       })
 
-    const stopOpenErrors = folio.onDocumentOpenError((message) => showToast(message))
-    return () => {
-      active = false
-      stopOpenErrors()
-    }
+    return () => { active = false }
   }, [loadDocument, showToast])
+
+  useEffect(() => window.folio?.onDocumentOpenError?.(showToast), [showToast])
 
   const onPageCount = useCallback((count: number) => setPageCount(count), [])
 

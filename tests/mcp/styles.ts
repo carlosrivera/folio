@@ -4,7 +4,7 @@ import { copyFile, mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promi
 import path from 'node:path'
 import os from 'node:os'
 import { promisify } from 'node:util'
-import { PDFDocument, PDFName, PDFRawStream } from 'pdf-lib'
+import { PDFDict, PDFDocument, PDFName, PDFRawStream, PDFString } from 'pdf-lib'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { saveFolio, openFolio } from '../../electron/folio-document'
@@ -44,7 +44,7 @@ try {
   assert.equal(parseDocument(opened.content).metadata.themeOverrides['font-body'], 'Georgia, serif')
 
   const inputPath = path.join(directory, 'math.md')
-  await writeFile(inputPath, '---\ntitle: Álgebra\nlayout: simple\norientation: landscape\n---\n\n# Método\n\n![Folio icon](image.png)\n\n$$x^2 + y^2 = z^2$$\n')
+  await writeFile(inputPath, '---\ntitle: Álgebra\nlayout: simple\norientation: landscape\n---\n\n# Método\n\n![Folio icon](image.png)\n\n$$x^2 + y^2 = z^2$$\n\n[Website](https://example.com/) · [Email](mailto:hello@example.com) · [Go to appendix](#appendix)\n\n<!-- pagebreak -->\n\n## Appendix\n\nFinal page.\n')
   await copyFile('build/icon.png', path.join(directory, 'image.png'))
   const outputPath = path.join(directory, 'out', 'mcp.pdf')
   const result = await call('folio_export_pdf', { inputPath, outputPath })
@@ -57,6 +57,15 @@ try {
   assert.ok(pdf.catalog.has(PDFName.of('Outlines')))
   assert.ok(pdf.context.enumerateIndirectObjects().some(([, object]) =>
     object instanceof PDFRawStream && object.dict.get(PDFName.of('Subtype')) === PDFName.of('Image')))
+  assert.ok(pdf.catalog.has(PDFName.of('StructTreeRoot')), 'Chromium accessibility tags must survive PDF finishing')
+  const links = pdf.getPages().flatMap(page => (page.node.Annots()?.asArray() ?? [])
+    .map(reference => pdf.context.lookup(reference, PDFDict)))
+    .filter(annotation => annotation.get(PDFName.of('Subtype')) === PDFName.of('Link'))
+  const destinations = links.map(link => link.lookupMaybe(PDFName.of('A'), PDFDict)
+    ?.lookupMaybe(PDFName.of('URI'), PDFString)?.decodeText())
+  assert.ok(destinations.includes('https://example.com/'))
+  assert.ok(destinations.includes('mailto:hello@example.com'))
+  assert.ok(links.some(link => link.has(PDFName.of('Dest'))), 'Expected a document-internal link')
 
   // A completed export keeps the MCP session available for the next call.
   assert.equal((await client.listTools()).tools.length, 12)

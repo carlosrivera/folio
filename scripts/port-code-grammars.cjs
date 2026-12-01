@@ -11,12 +11,35 @@ const extra = [
   'clojure', 'cmake', 'dart', 'dockerfile', 'elixir', 'elm', 'erlang', 'haskell',
   'julia', 'latex', 'matlab', 'nginx', 'nim', 'nix', 'ocaml', 'powershell',
   'protobuf', 'scala', 'scheme', 'apache', 'vim', 'groovy',
+  'c', 'cpp', 'css', 'go', 'xml', 'java', 'javascript', 'django',
+  'json', 'less', 'markdown', 'php', 'pgsql', 'python', 'rust', 'scss',
+  'sql', 'typescript', 'yaml', 'brainfuck', 'csharp', 'coffeescript', 'lisp', 'crystal',
+  'd', 'diff', 'ebnf', 'fortran', 'fsharp', 'gherkin', 'haxe', 'http',
+  'kotlin', 'livescript', 'lua', 'mathematica', 'nsis', 'objectivec', 'delphi', 'perl',
+  'ini', 'properties', 'puppet', 'q', 'r', 'ruby', 'sas', 'shell',
+  'bash', 'smalltalk', 'sml', 'excel', 'stylus', 'swift', 'tcl', 'vbscript',
+  'verilog', 'vhdl', 'xquery',
 ]
+const aliases = {
+  "ecmascript": "javascript",
+  "node": "javascript",
+  "wsdl": "xml",
+  "coffee-script": "coffeescript",
+  "objective-c": "objectivec",
+  "objc++": "objectivec",
+  "rscript": "r",
+  "jruby": "ruby",
+  "macruby": "ruby",
+  "rake": "ruby",
+  "rbx": "ruby",
+  "spreadsheet": "excel",
+  "formula": "excel"
+}
 const imports = extra.map((name, index) => `import language${index} from './es/languages/${name}.js';`).join('\n')
-const registers = extra.map((name, index) => `engine.registerLanguage('${name}', language${index});`).join('\n')
+const registers = extra.map((name, index) => `if (!engine.listLanguages().includes('${name}')) engine.registerLanguage('${name}', language${index});`).join('\n')
 const result = esbuild.buildSync({
   stdin: {
-    contents: `import engine from './es/common.js';\n${imports}\n${registers}\nexport default engine;`,
+    contents: `import engine from './es/common.js';\n${imports}\n${registers}\nfor (const [alias, languageName] of Object.entries(${JSON.stringify(aliases)})) engine.registerAliases(alias, { languageName });\nexport default engine;`,
     resolveDir: source,
   },
   outfile: path.join(root, 'src/lib/code/grammars.js'),

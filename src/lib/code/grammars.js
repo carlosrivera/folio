@@ -270,25 +270,25 @@ var require_core = __commonJS({
         return true;
       }
     };
-    function source(re) {
+    function source3(re) {
       if (!re) return null;
       if (typeof re === "string") return re;
       return re.source;
     }
-    function lookahead(re) {
-      return concat("(?=", re, ")");
+    function lookahead3(re) {
+      return concat3("(?=", re, ")");
     }
     function anyNumberOfTimes(re) {
-      return concat("(?:", re, ")*");
+      return concat3("(?:", re, ")*");
     }
     function optional(re) {
-      return concat("(?:", re, ")?");
+      return concat3("(?:", re, ")?");
     }
-    function concat(...args) {
-      const joined = args.map((x) => source(x)).join("");
+    function concat3(...args) {
+      const joined = args.map((x) => source3(x)).join("");
       return joined;
     }
-    function stripOptionsFromArgs(args) {
+    function stripOptionsFromArgs3(args) {
       const opts = args[args.length - 1];
       if (typeof opts === "object" && opts.constructor === Object) {
         args.splice(args.length - 1, 1);
@@ -297,9 +297,9 @@ var require_core = __commonJS({
         return {};
       }
     }
-    function either(...args) {
-      const opts = stripOptionsFromArgs(args);
-      const joined = "(" + (opts.capture ? "" : "?:") + args.map((x) => source(x)).join("|") + ")";
+    function either3(...args) {
+      const opts = stripOptionsFromArgs3(args);
+      const joined = "(" + (opts.capture ? "" : "?:") + args.map((x) => source3(x)).join("|") + ")";
       return joined;
     }
     function countMatchGroups(re) {
@@ -309,7 +309,7 @@ var require_core = __commonJS({
       const match = re && re.exec(lexeme);
       return match && match.index === 0;
     }
-    var BACKREF_RE = new RegExp(either(
+    var BACKREF_RE = new RegExp(either3(
       /\[(?:[^\\\]]|\\.)*\]/,
       // a character class, inside which ( and \ lose their meaning
       /\(\?<(?![=!])[^>]+>/,
@@ -328,7 +328,7 @@ var require_core = __commonJS({
       return regexps.map((regex) => {
         numCaptures += 1;
         const offset = numCaptures;
-        let re = source(regex);
+        let re = source3(regex);
         let out = "";
         while (re.length > 0) {
           const match = BACKREF_RE.exec(re);
@@ -351,7 +351,7 @@ var require_core = __commonJS({
       }).map((re) => `(${re})`).join(joinWith);
     }
     var MATCH_NOTHING_RE = /\b\B/;
-    var IDENT_RE = "[a-zA-Z]\\w*";
+    var IDENT_RE3 = "[a-zA-Z]\\w*";
     var UNDERSCORE_IDENT_RE = "[a-zA-Z_]\\w*";
     var NUMBER_RE = "\\b\\d+(\\.\\d+)?";
     var C_NUMBER_RE = "(-?)(\\b0[xX][a-fA-F0-9]+|(\\b\\d+(\\.\\d*)?|\\.\\d+)([eE][-+]?\\d+)?)";
@@ -360,7 +360,7 @@ var require_core = __commonJS({
     var SHEBANG = (opts = {}) => {
       const beginShebang = /^#![ ]*\//;
       if (opts.binary) {
-        opts.begin = concat(
+        opts.begin = concat3(
           beginShebang,
           /.*\b/,
           opts.binary,
@@ -418,7 +418,7 @@ var require_core = __commonJS({
         excludeBegin: true,
         relevance: 0
       });
-      const ENGLISH_WORD = either(
+      const ENGLISH_WORD = either3(
         // list of common 1 and 2 letter words in English
         "I",
         "a",
@@ -454,7 +454,7 @@ var require_core = __commonJS({
           //
           // for a visual example please see:
           // https://github.com/highlightjs/highlight.js/issues/2827
-          begin: concat(
+          begin: concat3(
             /[ ]+/,
             // necessary to prevent us gobbling up doctags like /* @author Bob Mcgill */
             "(",
@@ -501,7 +501,7 @@ var require_core = __commonJS({
     };
     var TITLE_MODE = {
       scope: "title",
-      begin: IDENT_RE,
+      begin: IDENT_RE3,
       relevance: 0
     };
     var UNDERSCORE_TITLE_MODE = {
@@ -529,7 +529,7 @@ var require_core = __commonJS({
         }
       );
     };
-    var MODES = /* @__PURE__ */ Object.freeze({
+    var MODES5 = /* @__PURE__ */ Object.freeze({
       __proto__: null,
       APOS_STRING_MODE,
       BACKSLASH_ESCAPE,
@@ -542,7 +542,7 @@ var require_core = __commonJS({
       C_NUMBER_RE,
       END_SAME_AS_BEGIN,
       HASH_COMMENT_MODE,
-      IDENT_RE,
+      IDENT_RE: IDENT_RE3,
       MATCH_NOTHING_RE,
       METHOD_GUARD,
       NUMBER_MODE,
@@ -579,7 +579,7 @@ var require_core = __commonJS({
     }
     function compileIllegal(mode, _parent) {
       if (!Array.isArray(mode.illegal)) return;
-      mode.illegal = either(...mode.illegal);
+      mode.illegal = either3(...mode.illegal);
     }
     function compileMatch(mode, _parent) {
       if (!mode.match) return;
@@ -598,7 +598,7 @@ var require_core = __commonJS({
         delete mode[key];
       });
       mode.keywords = originalMode.keywords;
-      mode.begin = concat(originalMode.beforeMatch, lookahead(originalMode.begin));
+      mode.begin = concat3(originalMode.beforeMatch, lookahead3(originalMode.begin));
       mode.starts = {
         relevance: 0,
         contains: [
@@ -732,7 +732,7 @@ var require_core = __commonJS({
     function compileLanguage(language) {
       function langRe(value, global) {
         return new RegExp(
-          source(value),
+          source3(value),
           "m" + (language.case_insensitive ? "i" : "") + (language.unicodeRegex ? "u" : "") + (global ? "g" : "")
         );
       }
@@ -873,7 +873,7 @@ var require_core = __commonJS({
           cmode.beginRe = langRe(cmode.begin);
           if (!mode.end && !mode.endsWithParent) mode.end = /\B|\b/;
           if (mode.end) cmode.endRe = langRe(cmode.end);
-          cmode.terminatorEnd = source(cmode.end) || "";
+          cmode.terminatorEnd = source3(cmode.end) || "";
           if (mode.endsWithParent && parent.terminatorEnd) {
             cmode.terminatorEnd += (mode.end ? "|" : "") + parent.terminatorEnd;
           }
@@ -883,13 +883,13 @@ var require_core = __commonJS({
           mode.illegal
         );
         if (!mode.contains) mode.contains = [];
-        mode.contains = [].concat(...mode.contains.map(function(c) {
-          return expandOrCloneMode(c === "self" ? mode : c);
+        mode.contains = [].concat(...mode.contains.map(function(c2) {
+          return expandOrCloneMode(c2 === "self" ? mode : c2);
         }));
-        mode.contains.forEach(function(c) {
+        mode.contains.forEach(function(c2) {
           compileMode(
             /** @type Mode */
-            c,
+            c2,
             cmode
           );
         });
@@ -938,7 +938,7 @@ var require_core = __commonJS({
         this.html = html;
       }
     };
-    var escape = escapeHTML;
+    var escape2 = escapeHTML;
     var inherit = inherit$1;
     var NO_MATCH = /* @__PURE__ */ Symbol("nomatch");
     var MAX_KEYWORD_HITS = 7;
@@ -1308,7 +1308,7 @@ var require_core = __commonJS({
           if (err.message && err.message.includes("Illegal")) {
             return {
               language: languageName,
-              value: escape(codeToHighlight),
+              value: escape2(codeToHighlight),
               illegal: true,
               relevance: 0,
               _illegalBy: {
@@ -1323,7 +1323,7 @@ var require_core = __commonJS({
           } else if (SAFE_MODE) {
             return {
               language: languageName,
-              value: escape(codeToHighlight),
+              value: escape2(codeToHighlight),
               illegal: false,
               relevance: 0,
               errorRaised: err,
@@ -1337,7 +1337,7 @@ var require_core = __commonJS({
       }
       function justTextHighlightResult(code) {
         const result = {
-          value: escape(code),
+          value: escape2(code),
           illegal: false,
           relevance: 0,
           _top: PLAINTEXT_LANGUAGE,
@@ -1561,18 +1561,18 @@ var require_core = __commonJS({
       };
       hljs.versionString = version;
       hljs.regex = {
-        concat,
-        lookahead,
-        either,
+        concat: concat3,
+        lookahead: lookahead3,
+        either: either3,
         optional,
         anyNumberOfTimes
       };
-      for (const key in MODES) {
-        if (typeof MODES[key] === "object") {
-          deepFreeze(MODES[key]);
+      for (const key in MODES5) {
+        if (typeof MODES5[key] === "object") {
+          deepFreeze(MODES5[key]);
         }
       }
-      Object.assign(hljs, MODES);
+      Object.assign(hljs, MODES5);
       return hljs;
     };
     var highlight = HLJS({});
@@ -1586,7 +1586,7 @@ var require_core = __commonJS({
 // lib/languages/xml.js
 var require_xml = __commonJS({
   "lib/languages/xml.js"(exports, module) {
-    function xml(hljs) {
+    function xml2(hljs) {
       const regex = hljs.regex;
       const TAG_NAME_RE = regex.concat(/[\p{L}_]/u, regex.optional(/[\p{L}0-9_.-]*:/u), /[\p{L}0-9_.-]*/u);
       const XML_IDENT_RE = /[\p{L}0-9._:-]+/u;
@@ -1803,14 +1803,14 @@ var require_xml = __commonJS({
         ]
       };
     }
-    module.exports = xml;
+    module.exports = xml2;
   }
 });
 
 // lib/languages/bash.js
 var require_bash = __commonJS({
   "lib/languages/bash.js"(exports, module) {
-    function bash(hljs) {
+    function bash2(hljs) {
       const regex = hljs.regex;
       const VAR = {};
       const BRACED_VAR = {
@@ -1921,7 +1921,7 @@ var require_bash = __commonJS({
         contains: [hljs.inherit(hljs.TITLE_MODE, { begin: /\w[\w\d_]*/ })],
         relevance: 0
       };
-      const KEYWORDS = [
+      const KEYWORDS5 = [
         "if",
         "then",
         "else",
@@ -1940,7 +1940,7 @@ var require_bash = __commonJS({
         "function",
         "select"
       ];
-      const LITERALS = [
+      const LITERALS5 = [
         "true",
         "false"
       ];
@@ -2172,8 +2172,8 @@ var require_bash = __commonJS({
         ],
         keywords: {
           $pattern: /\b[a-z][a-z0-9._-]+\b/,
-          keyword: KEYWORDS,
-          literal: LITERALS,
+          keyword: KEYWORDS5,
+          literal: LITERALS5,
           built_in: [
             ...SHELL_BUILT_INS,
             ...BASH_BUILT_INS,
@@ -2202,14 +2202,14 @@ var require_bash = __commonJS({
         ]
       };
     }
-    module.exports = bash;
+    module.exports = bash2;
   }
 });
 
 // lib/languages/c.js
 var require_c = __commonJS({
   "lib/languages/c.js"(exports, module) {
-    function c(hljs) {
+    function c2(hljs) {
       const regex = hljs.regex;
       const C_LINE_COMMENT_MODE = hljs.COMMENT("//", "$", { contains: [{ begin: /\\\n/ }] });
       const DECLTYPE_AUTO_RE = "decltype\\(auto\\)";
@@ -2255,7 +2255,7 @@ var require_c = __commonJS({
         "intmax_t",
         "uintmax_t"
       ), /\b/);
-      const TYPES = {
+      const TYPES5 = {
         className: "type",
         variants: [
           { begin: "\\b[a-z\\d_]*_t\\b" },
@@ -2422,7 +2422,7 @@ var require_c = __commonJS({
         "bool",
         "imaginary"
       ];
-      const KEYWORDS = {
+      const KEYWORDS5 = {
         keyword: C_KEYWORDS,
         type: C_TYPES,
         literal: "true false NULL",
@@ -2431,7 +2431,7 @@ var require_c = __commonJS({
       };
       const EXPRESSION_CONTAINS = [
         ...PREPROCESSORS,
-        TYPES,
+        TYPES5,
         C_LINE_COMMENT_MODE,
         hljs.C_BLOCK_COMMENT_MODE,
         NUMBERS,
@@ -2455,12 +2455,12 @@ var require_c = __commonJS({
             end: /;/
           }
         ],
-        keywords: KEYWORDS,
+        keywords: KEYWORDS5,
         contains: EXPRESSION_CONTAINS.concat([
           {
             begin: /\(/,
             end: /\)/,
-            keywords: KEYWORDS,
+            keywords: KEYWORDS5,
             contains: EXPRESSION_CONTAINS.concat(["self"]),
             relevance: 0
           }
@@ -2472,13 +2472,13 @@ var require_c = __commonJS({
         returnBegin: true,
         end: /[{;=]/,
         excludeEnd: true,
-        keywords: KEYWORDS,
+        keywords: KEYWORDS5,
         illegal: /[^\w\s\*&:<>.]/,
         contains: [
           {
             // to prevent it from being confused as the function title
             begin: DECLTYPE_AUTO_RE,
-            keywords: KEYWORDS,
+            keywords: KEYWORDS5,
             relevance: 0
           },
           {
@@ -2497,19 +2497,19 @@ var require_c = __commonJS({
             className: "params",
             begin: /\(/,
             end: /\)/,
-            keywords: KEYWORDS,
+            keywords: KEYWORDS5,
             relevance: 0,
             contains: [
               C_LINE_COMMENT_MODE,
               hljs.C_BLOCK_COMMENT_MODE,
               STRINGS,
               NUMBERS,
-              TYPES,
+              TYPES5,
               // Count matching parentheses.
               {
                 begin: /\(/,
                 end: /\)/,
-                keywords: KEYWORDS,
+                keywords: KEYWORDS5,
                 relevance: 0,
                 contains: [
                   "self",
@@ -2517,12 +2517,12 @@ var require_c = __commonJS({
                   hljs.C_BLOCK_COMMENT_MODE,
                   STRINGS,
                   NUMBERS,
-                  TYPES
+                  TYPES5
                 ]
               }
             ]
           },
-          TYPES,
+          TYPES5,
           C_LINE_COMMENT_MODE,
           hljs.C_BLOCK_COMMENT_MODE,
           ...PREPROCESSORS
@@ -2531,7 +2531,7 @@ var require_c = __commonJS({
       return {
         name: "C",
         aliases: ["h"],
-        keywords: KEYWORDS,
+        keywords: KEYWORDS5,
         // Until differentiations are added between `c` and `cpp`, `c` will
         // not be auto-detected to avoid auto-detect conflicts between C and C++
         disableAutodetect: true,
@@ -2544,7 +2544,7 @@ var require_c = __commonJS({
             ...PREPROCESSORS,
             {
               begin: hljs.IDENT_RE + "::",
-              keywords: KEYWORDS
+              keywords: KEYWORDS5
             },
             {
               className: "class",
@@ -2560,18 +2560,18 @@ var require_c = __commonJS({
         exports: {
           preprocessor: PREPROCESSOR,
           strings: STRINGS,
-          keywords: KEYWORDS
+          keywords: KEYWORDS5
         }
       };
     }
-    module.exports = c;
+    module.exports = c2;
   }
 });
 
 // lib/languages/cpp.js
 var require_cpp = __commonJS({
   "lib/languages/cpp.js"(exports, module) {
-    function cpp(hljs) {
+    function cpp2(hljs) {
       const regex = hljs.regex;
       const C_LINE_COMMENT_MODE = hljs.COMMENT("//", "$", { contains: [{ begin: /\\\n/ }] });
       const DECLTYPE_AUTO_RE = "decltype\\(auto\\)";
@@ -2936,7 +2936,7 @@ var require_cpp = __commonJS({
         "vprintf",
         "vsprintf"
       ];
-      const LITERALS = [
+      const LITERALS5 = [
         "NULL",
         "false",
         "nullopt",
@@ -2947,7 +2947,7 @@ var require_cpp = __commonJS({
       const CPP_KEYWORDS = {
         type: RESERVED_TYPES,
         keyword: RESERVED_KEYWORDS,
-        literal: LITERALS,
+        literal: LITERALS5,
         built_in: BUILT_IN,
         _type_hints: TYPE_HINTS
       };
@@ -3132,14 +3132,14 @@ var require_cpp = __commonJS({
         )
       };
     }
-    module.exports = cpp;
+    module.exports = cpp2;
   }
 });
 
 // lib/languages/csharp.js
 var require_csharp = __commonJS({
   "lib/languages/csharp.js"(exports, module) {
-    function csharp(hljs) {
+    function csharp2(hljs) {
       const BUILT_IN_KEYWORDS = [
         "bool",
         "byte",
@@ -3286,7 +3286,7 @@ var require_csharp = __commonJS({
         "with",
         "yield"
       ];
-      const KEYWORDS = {
+      const KEYWORDS5 = {
         keyword: NORMAL_KEYWORDS.concat(CONTEXTUAL_KEYWORDS),
         built_in: BUILT_IN_KEYWORDS,
         literal: LITERAL_KEYWORDS
@@ -3320,7 +3320,7 @@ var require_csharp = __commonJS({
         className: "subst",
         begin: /\{/,
         end: /\}/,
-        keywords: KEYWORDS
+        keywords: KEYWORDS5
       };
       const SUBST_NO_LF = hljs.inherit(SUBST, { illegal: /\n/ });
       const INTERPOLATED_STRING = {
@@ -3402,7 +3402,7 @@ var require_csharp = __commonJS({
           "cs",
           "c#"
         ],
-        keywords: KEYWORDS,
+        keywords: KEYWORDS5,
         illegal: /::/,
         contains: [
           hljs.COMMENT(
@@ -3501,7 +3501,7 @@ var require_csharp = __commonJS({
             returnBegin: true,
             end: /\s*[{;=]/,
             excludeEnd: true,
-            keywords: KEYWORDS,
+            keywords: KEYWORDS5,
             contains: [
               // prevents these from being highlighted `title`
               {
@@ -3524,7 +3524,7 @@ var require_csharp = __commonJS({
                 end: /\)/,
                 excludeBegin: true,
                 excludeEnd: true,
-                keywords: KEYWORDS,
+                keywords: KEYWORDS5,
                 relevance: 0,
                 contains: [
                   STRING,
@@ -3540,14 +3540,14 @@ var require_csharp = __commonJS({
         ]
       };
     }
-    module.exports = csharp;
+    module.exports = csharp2;
   }
 });
 
 // lib/languages/css.js
 var require_css = __commonJS({
   "lib/languages/css.js"(exports, module) {
-    var MODES = (hljs) => {
+    var MODES5 = (hljs) => {
       return {
         IMPORTANT: {
           scope: "meta",
@@ -3587,7 +3587,7 @@ var require_css = __commonJS({
         }
       };
     };
-    var HTML_TAGS = [
+    var HTML_TAGS5 = [
       "a",
       "abbr",
       "address",
@@ -3666,7 +3666,7 @@ var require_css = __commonJS({
       "var",
       "video"
     ];
-    var SVG_TAGS = [
+    var SVG_TAGS5 = [
       "defs",
       "g",
       "marker",
@@ -3709,11 +3709,11 @@ var require_css = __commonJS({
       "foreignObject",
       "clipPath"
     ];
-    var TAGS = [
-      ...HTML_TAGS,
-      ...SVG_TAGS
+    var TAGS5 = [
+      ...HTML_TAGS5,
+      ...SVG_TAGS5
     ];
-    var MEDIA_FEATURES = [
+    var MEDIA_FEATURES5 = [
       "any-hover",
       "any-pointer",
       "aspect-ratio",
@@ -3749,7 +3749,7 @@ var require_css = __commonJS({
       "min-height",
       "max-height"
     ].sort().reverse();
-    var PSEUDO_CLASSES = [
+    var PSEUDO_CLASSES5 = [
       "active",
       "any-link",
       "blank",
@@ -3824,7 +3824,7 @@ var require_css = __commonJS({
       "where"
       // where()
     ].sort().reverse();
-    var PSEUDO_ELEMENTS = [
+    var PSEUDO_ELEMENTS5 = [
       "after",
       "backdrop",
       "before",
@@ -3840,7 +3840,7 @@ var require_css = __commonJS({
       "slotted",
       "spelling-error"
     ].sort().reverse();
-    var ATTRIBUTES = [
+    var ATTRIBUTES5 = [
       "accent-color",
       "align-content",
       "align-items",
@@ -4363,13 +4363,13 @@ var require_css = __commonJS({
       "z-index",
       "zoom"
     ].sort().reverse();
-    function css(hljs) {
+    function css2(hljs) {
       const regex = hljs.regex;
-      const modes = MODES(hljs);
+      const modes = MODES5(hljs);
       const VENDOR_PREFIX = { begin: /-(webkit|moz|ms|o)-(?=[a-z])/ };
       const AT_MODIFIERS = "and or not only";
       const AT_PROPERTY_RE = /@-?\w[\w]*(-\w+)*/;
-      const IDENT_RE = "[a-zA-Z-][a-zA-Z0-9_-]*";
+      const IDENT_RE3 = "[a-zA-Z-][a-zA-Z0-9_-]*";
       const STRINGS = [
         hljs.APOS_STRING_MODE,
         hljs.QUOTE_STRING_MODE
@@ -4397,15 +4397,15 @@ var require_css = __commonJS({
           },
           {
             className: "selector-class",
-            begin: "\\." + IDENT_RE,
+            begin: "\\." + IDENT_RE3,
             relevance: 0
           },
           modes.ATTRIBUTE_SELECTOR_MODE,
           {
             className: "selector-pseudo",
             variants: [
-              { begin: ":(" + PSEUDO_CLASSES.join("|") + ")" },
-              { begin: ":(:)?(" + PSEUDO_ELEMENTS.join("|") + ")" }
+              { begin: ":(" + PSEUDO_CLASSES5.join("|") + ")" },
+              { begin: ":(:)?(" + PSEUDO_ELEMENTS5.join("|") + ")" }
             ]
           },
           // we may actually need this (12/2020)
@@ -4417,7 +4417,7 @@ var require_css = __commonJS({
           modes.CSS_VARIABLE,
           {
             className: "attribute",
-            begin: "\\b(" + ATTRIBUTES.join("|") + ")\\b"
+            begin: "\\b(" + ATTRIBUTES5.join("|") + ")\\b"
           },
           // attribute values
           {
@@ -4473,7 +4473,7 @@ var require_css = __commonJS({
                 keywords: {
                   $pattern: /[a-z-]+/,
                   keyword: AT_MODIFIERS,
-                  attribute: MEDIA_FEATURES.join(" ")
+                  attribute: MEDIA_FEATURES5.join(" ")
                 },
                 contains: [
                   {
@@ -4488,19 +4488,19 @@ var require_css = __commonJS({
           },
           {
             className: "selector-tag",
-            begin: "\\b(" + TAGS.join("|") + ")\\b"
+            begin: "\\b(" + TAGS5.join("|") + ")\\b"
           }
         ]
       };
     }
-    module.exports = css;
+    module.exports = css2;
   }
 });
 
 // lib/languages/markdown.js
 var require_markdown = __commonJS({
   "lib/languages/markdown.js"(exports, module) {
-    function markdown(hljs) {
+    function markdown2(hljs) {
       const regex = hljs.regex;
       const INLINE_HTML = {
         begin: /<\/?[A-Za-z_]/,
@@ -4729,14 +4729,14 @@ var require_markdown = __commonJS({
         ]
       };
     }
-    module.exports = markdown;
+    module.exports = markdown2;
   }
 });
 
 // lib/languages/diff.js
 var require_diff = __commonJS({
   "lib/languages/diff.js"(exports, module) {
-    function diff(hljs) {
+    function diff2(hljs) {
       const regex = hljs.regex;
       return {
         name: "Diff",
@@ -4794,14 +4794,14 @@ var require_diff = __commonJS({
         ]
       };
     }
-    module.exports = diff;
+    module.exports = diff2;
   }
 });
 
 // lib/languages/ruby.js
 var require_ruby = __commonJS({
   "lib/languages/ruby.js"(exports, module) {
-    function ruby(hljs) {
+    function ruby2(hljs) {
       const regex = hljs.regex;
       const RUBY_METHOD_RE = "([a-zA-Z_]\\w*[!?=]?|[-+~]@|<<|>>|=~|===?|<=>|[<>]=?|\\*\\*|[-/+%^&*~`|]|\\[\\]=?)";
       const CLASS_NAME_RE = regex.either(
@@ -5212,21 +5212,21 @@ var require_ruby = __commonJS({
         contains: [hljs.SHEBANG({ binary: "ruby" })].concat(IRB_DEFAULT).concat(COMMENT_MODES).concat(RUBY_DEFAULT_CONTAINS)
       };
     }
-    module.exports = ruby;
+    module.exports = ruby2;
   }
 });
 
 // lib/languages/go.js
 var require_go = __commonJS({
   "lib/languages/go.js"(exports, module) {
-    function go(hljs) {
-      const LITERALS = [
+    function go2(hljs) {
+      const LITERALS5 = [
         "true",
         "false",
         "iota",
         "nil"
       ];
-      const BUILT_INS = [
+      const BUILT_INS5 = [
         "append",
         "cap",
         "close",
@@ -5243,7 +5243,7 @@ var require_go = __commonJS({
         "recover",
         "delete"
       ];
-      const TYPES = [
+      const TYPES5 = [
         "bool",
         "byte",
         "complex64",
@@ -5292,16 +5292,16 @@ var require_go = __commonJS({
         "type",
         "var"
       ];
-      const KEYWORDS = {
+      const KEYWORDS5 = {
         keyword: KWS,
-        type: TYPES,
-        literal: LITERALS,
-        built_in: BUILT_INS
+        type: TYPES5,
+        literal: LITERALS5,
+        built_in: BUILT_INS5
       };
       return {
         name: "Go",
         aliases: ["golang"],
-        keywords: KEYWORDS,
+        keywords: KEYWORDS5,
         illegal: "</",
         contains: [
           hljs.C_LINE_COMMENT_MODE,
@@ -5368,7 +5368,7 @@ var require_go = __commonJS({
                 begin: /\(/,
                 end: /\)/,
                 endsParent: true,
-                keywords: KEYWORDS,
+                keywords: KEYWORDS5,
                 illegal: /["']/
               }
             ]
@@ -5376,7 +5376,7 @@ var require_go = __commonJS({
         ]
       };
     }
-    module.exports = go;
+    module.exports = go2;
   }
 });
 
@@ -5458,7 +5458,7 @@ var require_graphql = __commonJS({
 // lib/languages/ini.js
 var require_ini = __commonJS({
   "lib/languages/ini.js"(exports, module) {
-    function ini(hljs) {
+    function ini2(hljs) {
       const regex = hljs.regex;
       const NUMBERS = {
         className: "number",
@@ -5486,7 +5486,7 @@ var require_ini = __commonJS({
           { begin: /\$\{(.*?)\}/ }
         ]
       };
-      const LITERALS = {
+      const LITERALS5 = {
         className: "literal",
         begin: /\bon|off|true|false|yes|no\b/
       };
@@ -5519,7 +5519,7 @@ var require_ini = __commonJS({
         end: /\]/,
         contains: [
           COMMENTS,
-          LITERALS,
+          LITERALS5,
           VARIABLES,
           STRINGS,
           NUMBERS,
@@ -5562,7 +5562,7 @@ var require_ini = __commonJS({
               contains: [
                 COMMENTS,
                 ARRAY,
-                LITERALS,
+                LITERALS5,
                 VARIABLES,
                 STRINGS,
                 NUMBERS
@@ -5572,32 +5572,32 @@ var require_ini = __commonJS({
         ]
       };
     }
-    module.exports = ini;
+    module.exports = ini2;
   }
 });
 
 // lib/languages/java.js
 var require_java = __commonJS({
   "lib/languages/java.js"(exports, module) {
-    var decimalDigits2 = "[0-9](_*[0-9])*";
-    var frac2 = `\\.(${decimalDigits2})`;
-    var hexDigits2 = "[0-9a-fA-F](_*[0-9a-fA-F])*";
-    var NUMERIC2 = {
+    var decimalDigits4 = "[0-9](_*[0-9])*";
+    var frac4 = `\\.(${decimalDigits4})`;
+    var hexDigits4 = "[0-9a-fA-F](_*[0-9a-fA-F])*";
+    var NUMERIC4 = {
       className: "number",
       variants: [
         // DecimalFloatingPointLiteral
         // including ExponentPart
-        { begin: `(\\b(${decimalDigits2})((${frac2})|\\.)?|(${frac2}))[eE][+-]?(${decimalDigits2})[fFdD]?\\b` },
+        { begin: `(\\b(${decimalDigits4})((${frac4})|\\.)?|(${frac4}))[eE][+-]?(${decimalDigits4})[fFdD]?\\b` },
         // excluding ExponentPart
-        { begin: `\\b(${decimalDigits2})((${frac2})[fFdD]?\\b|\\.([fFdD]\\b)?)` },
-        { begin: `(${frac2})[fFdD]?\\b` },
-        { begin: `\\b(${decimalDigits2})[fFdD]\\b` },
+        { begin: `\\b(${decimalDigits4})((${frac4})[fFdD]?\\b|\\.([fFdD]\\b)?)` },
+        { begin: `(${frac4})[fFdD]?\\b` },
+        { begin: `\\b(${decimalDigits4})[fFdD]\\b` },
         // HexadecimalFloatingPointLiteral
-        { begin: `\\b0[xX]((${hexDigits2})\\.?|(${hexDigits2})?\\.(${hexDigits2}))[pP][+-]?(${decimalDigits2})[fFdD]?\\b` },
+        { begin: `\\b0[xX]((${hexDigits4})\\.?|(${hexDigits4})?\\.(${hexDigits4}))[pP][+-]?(${decimalDigits4})[fFdD]?\\b` },
         // DecimalIntegerLiteral
         { begin: "\\b(0|[1-9](_*[0-9])*)[lL]?\\b" },
         // HexIntegerLiteral
-        { begin: `\\b0[xX](${hexDigits2})[lL]?\\b` },
+        { begin: `\\b0[xX](${hexDigits4})[lL]?\\b` },
         // OctalIntegerLiteral
         { begin: "\\b0(_*[0-7])*[lL]?\\b" },
         // BinaryIntegerLiteral
@@ -5605,20 +5605,20 @@ var require_java = __commonJS({
       ],
       relevance: 0
     };
-    function recurRegex(re, substitution, depth) {
+    function recurRegex2(re, substitution, depth) {
       if (depth === -1) return "";
       return re.replace(substitution, (_) => {
-        return recurRegex(re, substitution, depth - 1);
+        return recurRegex2(re, substitution, depth - 1);
       });
     }
-    function java(hljs) {
+    function java2(hljs) {
       const regex = hljs.regex;
       const JAVA_IDENT_RE = "[\xC0-\u02B8a-zA-Z_$][\xC0-\u02B8a-zA-Z_$0-9]*";
       const ARRAY_BRACKETS_OPTIONAL_RE = "(?:(?:\\s*\\[\\s*])+)?";
       const SIMPLE_TYPE_RE = JAVA_IDENT_RE + "<@@@>" + ARRAY_BRACKETS_OPTIONAL_RE;
       const WILDCARD_TYPE_RE = "\\?(?:\\s+(?:extends|super)\\s+" + SIMPLE_TYPE_RE + ")?";
       const TYPE_ARG_RE = "(?:" + WILDCARD_TYPE_RE + "|" + SIMPLE_TYPE_RE + ")";
-      const TYPE_ARGS_OPTIONAL_RE = recurRegex(
+      const TYPE_ARGS_OPTIONAL_RE = recurRegex2(
         "(?:\\s*<\\s*" + TYPE_ARG_RE + "(?:\\s*,\\s*" + TYPE_ARG_RE + ")*\\s*>)?",
         /<@@@>/g,
         2
@@ -5669,16 +5669,16 @@ var require_java = __commonJS({
         "goto",
         "when"
       ];
-      const BUILT_INS = [
+      const BUILT_INS5 = [
         "super",
         "this"
       ];
-      const LITERALS = [
+      const LITERALS5 = [
         "false",
         "true",
         "null"
       ];
-      const TYPES = [
+      const TYPES5 = [
         "char",
         "boolean",
         "long",
@@ -5688,11 +5688,11 @@ var require_java = __commonJS({
         "short",
         "double"
       ];
-      const KEYWORDS = {
+      const KEYWORDS5 = {
         keyword: MAIN_KEYWORDS,
-        literal: LITERALS,
-        type: TYPES,
-        built_in: BUILT_INS
+        literal: LITERALS5,
+        type: TYPES5,
+        built_in: BUILT_INS5
       };
       const ANNOTATION = {
         className: "meta",
@@ -5710,7 +5710,7 @@ var require_java = __commonJS({
         className: "params",
         begin: /\(/,
         end: /\)/,
-        keywords: KEYWORDS,
+        keywords: KEYWORDS5,
         relevance: 0,
         contains: [hljs.C_BLOCK_COMMENT_MODE],
         endsParent: true
@@ -5718,7 +5718,7 @@ var require_java = __commonJS({
       return {
         name: "Java",
         aliases: ["jsp"],
-        keywords: KEYWORDS,
+        keywords: KEYWORDS5,
         illegal: /<\/|#/,
         contains: [
           hljs.COMMENT(
@@ -5819,19 +5819,19 @@ var require_java = __commonJS({
               1: "type",
               3: "title.function"
             },
-            keywords: KEYWORDS,
+            keywords: KEYWORDS5,
             contains: [
               {
                 className: "params",
                 begin: /\(/,
                 end: /\)/,
-                keywords: KEYWORDS,
+                keywords: KEYWORDS5,
                 relevance: 0,
                 contains: [
                   ANNOTATION,
                   hljs.APOS_STRING_MODE,
                   hljs.QUOTE_STRING_MODE,
-                  NUMERIC2,
+                  NUMERIC4,
                   hljs.C_BLOCK_COMMENT_MODE
                 ]
               },
@@ -5839,20 +5839,20 @@ var require_java = __commonJS({
               hljs.C_BLOCK_COMMENT_MODE
             ]
           },
-          NUMERIC2,
+          NUMERIC4,
           ANNOTATION
         ]
       };
     }
-    module.exports = java;
+    module.exports = java2;
   }
 });
 
 // lib/languages/javascript.js
 var require_javascript = __commonJS({
   "lib/languages/javascript.js"(exports, module) {
-    var IDENT_RE = "[A-Za-z$_][0-9A-Za-z$_]*";
-    var KEYWORDS = [
+    var IDENT_RE3 = "[A-Za-z$_][0-9A-Za-z$_]*";
+    var KEYWORDS5 = [
       "as",
       // for exports
       "in",
@@ -5898,7 +5898,7 @@ var require_javascript = __commonJS({
       // It's reached stage 3, which is "recommended for implementation":
       "using"
     ];
-    var LITERALS = [
+    var LITERALS5 = [
       "true",
       "false",
       "null",
@@ -5906,7 +5906,7 @@ var require_javascript = __commonJS({
       "NaN",
       "Infinity"
     ];
-    var TYPES = [
+    var TYPES5 = [
       // Fundamental objects
       "Object",
       "Function",
@@ -5957,7 +5957,7 @@ var require_javascript = __commonJS({
       // WebAssembly
       "WebAssembly"
     ];
-    var ERROR_TYPES = [
+    var ERROR_TYPES5 = [
       "Error",
       "EvalError",
       "InternalError",
@@ -5967,7 +5967,7 @@ var require_javascript = __commonJS({
       "TypeError",
       "URIError"
     ];
-    var BUILT_IN_GLOBALS = [
+    var BUILT_IN_GLOBALS5 = [
       "setInterval",
       "setTimeout",
       "clearInterval",
@@ -5986,7 +5986,7 @@ var require_javascript = __commonJS({
       "escape",
       "unescape"
     ];
-    var BUILT_IN_VARIABLES = [
+    var BUILT_IN_VARIABLES3 = [
       "arguments",
       "this",
       "super",
@@ -6000,19 +6000,19 @@ var require_javascript = __commonJS({
       "global"
       // Node.js
     ];
-    var BUILT_INS = [].concat(
-      BUILT_IN_GLOBALS,
-      TYPES,
-      ERROR_TYPES
+    var BUILT_INS5 = [].concat(
+      BUILT_IN_GLOBALS5,
+      TYPES5,
+      ERROR_TYPES5
     );
-    function javascript(hljs) {
+    function javascript3(hljs) {
       const regex = hljs.regex;
       const hasClosingTag = (match, { after }) => {
         const tag = "</" + match[0].slice(1);
         const pos = match.input.indexOf(tag, after);
         return pos !== -1;
       };
-      const IDENT_RE$1 = IDENT_RE;
+      const IDENT_RE$1 = IDENT_RE3;
       const FRAGMENT = {
         begin: "<>",
         end: "</>"
@@ -6059,21 +6059,21 @@ var require_javascript = __commonJS({
         }
       };
       const KEYWORDS$1 = {
-        $pattern: IDENT_RE,
-        keyword: KEYWORDS,
-        literal: LITERALS,
-        built_in: BUILT_INS,
-        "variable.language": BUILT_IN_VARIABLES
+        $pattern: IDENT_RE3,
+        keyword: KEYWORDS5,
+        literal: LITERALS5,
+        built_in: BUILT_INS5,
+        "variable.language": BUILT_IN_VARIABLES3
       };
-      const decimalDigits2 = "[0-9](_?[0-9])*";
-      const frac2 = `\\.(${decimalDigits2})`;
+      const decimalDigits4 = "[0-9](_?[0-9])*";
+      const frac4 = `\\.(${decimalDigits4})`;
       const decimalInteger = `0|[1-9](_?[0-9])*|0[0-7]*[89][0-9]*`;
       const NUMBER = {
         className: "number",
         variants: [
           // DecimalLiteral
-          { begin: `(\\b(${decimalInteger})((${frac2})|\\.)?|(${frac2}))[eE][+-]?(${decimalDigits2})\\b` },
-          { begin: `\\b(${decimalInteger})\\b((${frac2})\\b|\\.)?|(${frac2})\\b` },
+          { begin: `(\\b(${decimalInteger})((${frac4})|\\.)?|(${frac4}))[eE][+-]?(${decimalDigits4})\\b` },
+          { begin: `\\b(${decimalInteger})\\b((${frac4})\\b|\\.)?|(${frac4})\\b` },
           // DecimalBigIntegerLiteral
           { begin: `\\b(0|[1-9](_?[0-9])*)n\\b` },
           // NonDecimalIntegerLiteral
@@ -6288,8 +6288,8 @@ var require_javascript = __commonJS({
         keywords: {
           _: [
             // se we still get relevance credit for JS library classes
-            ...TYPES,
-            ...ERROR_TYPES
+            ...TYPES5,
+            ...ERROR_TYPES5
           ]
         }
       };
@@ -6337,7 +6337,7 @@ var require_javascript = __commonJS({
         match: regex.concat(
           /\b/,
           noneOf([
-            ...BUILT_IN_GLOBALS,
+            ...BUILT_IN_GLOBALS5,
             "super",
             "import",
             "await"
@@ -6552,20 +6552,20 @@ var require_javascript = __commonJS({
         ]
       };
     }
-    module.exports = javascript;
+    module.exports = javascript3;
   }
 });
 
 // lib/languages/json.js
 var require_json = __commonJS({
   "lib/languages/json.js"(exports, module) {
-    var EXTENDED_NUMBER_RE = "([-+]?)(\\b0[xX][a-fA-F0-9]+|(\\b\\d+(\\.\\d*)?|\\.\\d+)([eE][-+]?\\d+)?)|NaN|[-+]?Infinity";
-    var EXTENDED_NUMBER_MODE = {
+    var EXTENDED_NUMBER_RE2 = "([-+]?)(\\b0[xX][a-fA-F0-9]+|(\\b\\d+(\\.\\d*)?|\\.\\d+)([eE][-+]?\\d+)?)|NaN|[-+]?Infinity";
+    var EXTENDED_NUMBER_MODE2 = {
       scope: "number",
-      match: EXTENDED_NUMBER_RE,
+      match: EXTENDED_NUMBER_RE2,
       relevance: 0
     };
-    function json(hljs) {
+    function json2(hljs) {
       const ATTRIBUTE = {
         className: "attr",
         begin: /(("(\\.|[^\\"\r\n])*")|('(\\.|[^\\'\r\n])*'))(?=\s*:)/,
@@ -6576,20 +6576,20 @@ var require_json = __commonJS({
         className: "punctuation",
         relevance: 0
       };
-      const LITERALS = [
+      const LITERALS5 = [
         "true",
         "false",
         "null"
       ];
       const LITERALS_MODE = {
         scope: "literal",
-        beginKeywords: LITERALS.join(" ")
+        beginKeywords: LITERALS5.join(" ")
       };
       return {
         name: "JSON",
         aliases: ["jsonc", "json5"],
         keywords: {
-          literal: LITERALS
+          literal: LITERALS5
         },
         contains: [
           ATTRIBUTE,
@@ -6597,39 +6597,39 @@ var require_json = __commonJS({
           hljs.APOS_STRING_MODE,
           hljs.QUOTE_STRING_MODE,
           LITERALS_MODE,
-          EXTENDED_NUMBER_MODE,
+          EXTENDED_NUMBER_MODE2,
           hljs.C_LINE_COMMENT_MODE,
           hljs.C_BLOCK_COMMENT_MODE
         ],
         illegal: "\\S"
       };
     }
-    module.exports = json;
+    module.exports = json2;
   }
 });
 
 // lib/languages/kotlin.js
 var require_kotlin = __commonJS({
   "lib/languages/kotlin.js"(exports, module) {
-    var decimalDigits2 = "[0-9](_*[0-9])*";
-    var frac2 = `\\.(${decimalDigits2})`;
-    var hexDigits2 = "[0-9a-fA-F](_*[0-9a-fA-F])*";
-    var NUMERIC2 = {
+    var decimalDigits4 = "[0-9](_*[0-9])*";
+    var frac4 = `\\.(${decimalDigits4})`;
+    var hexDigits4 = "[0-9a-fA-F](_*[0-9a-fA-F])*";
+    var NUMERIC4 = {
       className: "number",
       variants: [
         // DecimalFloatingPointLiteral
         // including ExponentPart
-        { begin: `(\\b(${decimalDigits2})((${frac2})|\\.)?|(${frac2}))[eE][+-]?(${decimalDigits2})[fFdD]?\\b` },
+        { begin: `(\\b(${decimalDigits4})((${frac4})|\\.)?|(${frac4}))[eE][+-]?(${decimalDigits4})[fFdD]?\\b` },
         // excluding ExponentPart
-        { begin: `\\b(${decimalDigits2})((${frac2})[fFdD]?\\b|\\.([fFdD]\\b)?)` },
-        { begin: `(${frac2})[fFdD]?\\b` },
-        { begin: `\\b(${decimalDigits2})[fFdD]\\b` },
+        { begin: `\\b(${decimalDigits4})((${frac4})[fFdD]?\\b|\\.([fFdD]\\b)?)` },
+        { begin: `(${frac4})[fFdD]?\\b` },
+        { begin: `\\b(${decimalDigits4})[fFdD]\\b` },
         // HexadecimalFloatingPointLiteral
-        { begin: `\\b0[xX]((${hexDigits2})\\.?|(${hexDigits2})?\\.(${hexDigits2}))[pP][+-]?(${decimalDigits2})[fFdD]?\\b` },
+        { begin: `\\b0[xX]((${hexDigits4})\\.?|(${hexDigits4})?\\.(${hexDigits4}))[pP][+-]?(${decimalDigits4})[fFdD]?\\b` },
         // DecimalIntegerLiteral
         { begin: "\\b(0|[1-9](_*[0-9])*)[lL]?\\b" },
         // HexIntegerLiteral
-        { begin: `\\b0[xX](${hexDigits2})[lL]?\\b` },
+        { begin: `\\b0[xX](${hexDigits4})[lL]?\\b` },
         // OctalIntegerLiteral
         { begin: "\\b0(_*[0-7])*[lL]?\\b" },
         // BinaryIntegerLiteral
@@ -6637,8 +6637,8 @@ var require_kotlin = __commonJS({
       ],
       relevance: 0
     };
-    function kotlin(hljs) {
-      const KEYWORDS = {
+    function kotlin2(hljs) {
+      const KEYWORDS5 = {
         keyword: "abstract as val var vararg get set class object open private protected public noinline crossinline dynamic final enum if else do while for when throw try catch finally import package is in fun override companion reified inline lateinit init interface annotation data sealed internal infix operator out by constructor super tailrec where const inner suspend typealias external expect actual",
         built_in: "Byte Short Char Int Long Boolean Float Double Void Unit Nothing",
         literal: "true false null"
@@ -6663,7 +6663,7 @@ var require_kotlin = __commonJS({
         end: /\}/,
         contains: [hljs.C_NUMBER_MODE]
       };
-      const VARIABLE = {
+      const VARIABLE2 = {
         className: "variable",
         begin: "\\$" + hljs.UNDERSCORE_IDENT_RE
       };
@@ -6674,7 +6674,7 @@ var require_kotlin = __commonJS({
             begin: '"""',
             end: '"""(?=[^"])',
             contains: [
-              VARIABLE,
+              VARIABLE2,
               SUBST
             ]
           },
@@ -6693,7 +6693,7 @@ var require_kotlin = __commonJS({
             illegal: /\n/,
             contains: [
               hljs.BACKSLASH_ESCAPE,
-              VARIABLE,
+              VARIABLE2,
               SUBST
             ]
           }
@@ -6718,7 +6718,7 @@ var require_kotlin = __commonJS({
           }
         ]
       };
-      const KOTLIN_NUMBER_MODE = NUMERIC2;
+      const KOTLIN_NUMBER_MODE = NUMERIC4;
       const KOTLIN_NESTED_COMMENT = hljs.COMMENT(
         "/\\*",
         "\\*/",
@@ -6747,7 +6747,7 @@ var require_kotlin = __commonJS({
           "ktm",
           "ktx"
         ],
-        keywords: KEYWORDS,
+        keywords: KEYWORDS5,
         contains: [
           hljs.COMMENT(
             "/\\*\\*",
@@ -6774,7 +6774,7 @@ var require_kotlin = __commonJS({
             end: "[(]|$",
             returnBegin: true,
             excludeEnd: true,
-            keywords: KEYWORDS,
+            keywords: KEYWORDS5,
             relevance: 5,
             contains: [
               {
@@ -6795,7 +6795,7 @@ var require_kotlin = __commonJS({
                 begin: /\(/,
                 end: /\)/,
                 endsParent: true,
-                keywords: KEYWORDS,
+                keywords: KEYWORDS5,
                 relevance: 0,
                 contains: [
                   {
@@ -6866,14 +6866,14 @@ var require_kotlin = __commonJS({
         ]
       };
     }
-    module.exports = kotlin;
+    module.exports = kotlin2;
   }
 });
 
 // lib/languages/less.js
 var require_less = __commonJS({
   "lib/languages/less.js"(exports, module) {
-    var MODES = (hljs) => {
+    var MODES5 = (hljs) => {
       return {
         IMPORTANT: {
           scope: "meta",
@@ -6913,7 +6913,7 @@ var require_less = __commonJS({
         }
       };
     };
-    var HTML_TAGS = [
+    var HTML_TAGS5 = [
       "a",
       "abbr",
       "address",
@@ -6992,7 +6992,7 @@ var require_less = __commonJS({
       "var",
       "video"
     ];
-    var SVG_TAGS = [
+    var SVG_TAGS5 = [
       "defs",
       "g",
       "marker",
@@ -7035,11 +7035,11 @@ var require_less = __commonJS({
       "foreignObject",
       "clipPath"
     ];
-    var TAGS = [
-      ...HTML_TAGS,
-      ...SVG_TAGS
+    var TAGS5 = [
+      ...HTML_TAGS5,
+      ...SVG_TAGS5
     ];
-    var MEDIA_FEATURES = [
+    var MEDIA_FEATURES5 = [
       "any-hover",
       "any-pointer",
       "aspect-ratio",
@@ -7075,7 +7075,7 @@ var require_less = __commonJS({
       "min-height",
       "max-height"
     ].sort().reverse();
-    var PSEUDO_CLASSES = [
+    var PSEUDO_CLASSES5 = [
       "active",
       "any-link",
       "blank",
@@ -7150,7 +7150,7 @@ var require_less = __commonJS({
       "where"
       // where()
     ].sort().reverse();
-    var PSEUDO_ELEMENTS = [
+    var PSEUDO_ELEMENTS5 = [
       "after",
       "backdrop",
       "before",
@@ -7166,7 +7166,7 @@ var require_less = __commonJS({
       "slotted",
       "spelling-error"
     ].sort().reverse();
-    var ATTRIBUTES = [
+    var ATTRIBUTES5 = [
       "accent-color",
       "align-content",
       "align-items",
@@ -7689,20 +7689,20 @@ var require_less = __commonJS({
       "z-index",
       "zoom"
     ].sort().reverse();
-    var PSEUDO_SELECTORS = PSEUDO_CLASSES.concat(PSEUDO_ELEMENTS).sort().reverse();
-    function less(hljs) {
-      const modes = MODES(hljs);
-      const PSEUDO_SELECTORS$1 = PSEUDO_SELECTORS;
+    var PSEUDO_SELECTORS2 = PSEUDO_CLASSES5.concat(PSEUDO_ELEMENTS5).sort().reverse();
+    function less2(hljs) {
+      const modes = MODES5(hljs);
+      const PSEUDO_SELECTORS$1 = PSEUDO_SELECTORS2;
       const AT_MODIFIERS = "and or not only";
-      const IDENT_RE = "[\\w-]+";
-      const INTERP_IDENT_RE = "(" + IDENT_RE + "|@\\{" + IDENT_RE + "\\})";
+      const IDENT_RE3 = "[\\w-]+";
+      const INTERP_IDENT_RE = "(" + IDENT_RE3 + "|@\\{" + IDENT_RE3 + "\\})";
       const RULES = [];
       const VALUE_MODES = [];
-      const STRING_MODE = function(c) {
+      const STRING_MODE = function(c2) {
         return {
           // Less strings are not multiline (also include '~' for more consistent coloring of "escaped" strings)
           className: "string",
-          begin: "~?" + c + ".*?" + c
+          begin: "~?" + c2 + ".*?" + c2
         };
       };
       const IDENT_MODE = function(name, begin, relevance) {
@@ -7715,7 +7715,7 @@ var require_less = __commonJS({
       const AT_KEYWORDS = {
         $pattern: /[a-z-]+/,
         keyword: AT_MODIFIERS,
-        attribute: MEDIA_FEATURES.join(" ")
+        attribute: MEDIA_FEATURES5.join(" ")
       };
       const PARENS_MODE = {
         // used only to properly balance nested parens inside mixin call, def. arg list
@@ -7743,14 +7743,14 @@ var require_less = __commonJS({
         modes.UNICODE_RANGE,
         modes.HEXCOLOR,
         PARENS_MODE,
-        IDENT_MODE("variable", "@@?" + IDENT_RE, 10),
-        IDENT_MODE("variable", "@\\{" + IDENT_RE + "\\}"),
+        IDENT_MODE("variable", "@@?" + IDENT_RE3, 10),
+        IDENT_MODE("variable", "@\\{" + IDENT_RE3 + "\\}"),
         IDENT_MODE("built_in", "~?`[^`]*?`"),
         // inline javascript (or whatever host language) *multiline* string
         {
           // @media features (it’s here to not duplicate things in AT_RULE_MODE with extra PARENS_MODE overriding):
           className: "attribute",
-          begin: IDENT_RE + "\\s*:",
+          begin: IDENT_RE3 + "\\s*:",
           end: ":",
           returnBegin: true,
           excludeEnd: true
@@ -7780,7 +7780,7 @@ var require_less = __commonJS({
           modes.CSS_VARIABLE,
           {
             className: "attribute",
-            begin: "\\b(" + ATTRIBUTES.join("|") + ")\\b",
+            begin: "\\b(" + ATTRIBUTES5.join("|") + ")\\b",
             end: /(?=:)/,
             starts: {
               endsWithParent: true,
@@ -7810,10 +7810,10 @@ var require_less = __commonJS({
           // (we’ll still often loose to the css-parser unless there's '//' comment,
           // simply because 1 variable just can't beat 99 properties :)
           {
-            begin: "@" + IDENT_RE + "\\s*:",
+            begin: "@" + IDENT_RE3 + "\\s*:",
             relevance: 15
           },
-          { begin: "@" + IDENT_RE }
+          { begin: "@" + IDENT_RE3 }
         ],
         starts: {
           end: "[;}]",
@@ -7845,10 +7845,10 @@ var require_less = __commonJS({
           hljs.C_BLOCK_COMMENT_MODE,
           MIXIN_GUARD_MODE,
           IDENT_MODE("keyword", "all\\b"),
-          IDENT_MODE("variable", "@\\{" + IDENT_RE + "\\}"),
+          IDENT_MODE("variable", "@\\{" + IDENT_RE3 + "\\}"),
           // otherwise it’s identified as tag
           {
-            begin: "\\b(" + TAGS.join("|") + ")\\b",
+            begin: "\\b(" + TAGS5.join("|") + ")\\b",
             className: "selector-tag"
           },
           modes.CSS_NUMBER_MODE,
@@ -7859,11 +7859,11 @@ var require_less = __commonJS({
           modes.ATTRIBUTE_SELECTOR_MODE,
           {
             className: "selector-pseudo",
-            begin: ":(" + PSEUDO_CLASSES.join("|") + ")"
+            begin: ":(" + PSEUDO_CLASSES5.join("|") + ")"
           },
           {
             className: "selector-pseudo",
-            begin: ":(:)?(" + PSEUDO_ELEMENTS.join("|") + ")"
+            begin: ":(:)?(" + PSEUDO_ELEMENTS5.join("|") + ")"
           },
           {
             begin: /\(/,
@@ -7878,7 +7878,7 @@ var require_less = __commonJS({
         ]
       };
       const PSEUDO_SELECTOR_MODE = {
-        begin: IDENT_RE + `:(:)?(${PSEUDO_SELECTORS$1.join("|")})`,
+        begin: IDENT_RE3 + `:(:)?(${PSEUDO_SELECTORS$1.join("|")})`,
         returnBegin: true,
         contains: [SELECTOR_MODE]
       };
@@ -7900,14 +7900,14 @@ var require_less = __commonJS({
         contains: RULES
       };
     }
-    module.exports = less;
+    module.exports = less2;
   }
 });
 
 // lib/languages/lua.js
 var require_lua = __commonJS({
   "lib/languages/lua.js"(exports, module) {
-    function lua(hljs) {
+    function lua2(hljs) {
       const OPENING_LONG_BRACKET = "\\[=*\\[";
       const CLOSING_LONG_BRACKET = "\\]=*\\]";
       const LONG_BRACKETS = {
@@ -7966,7 +7966,7 @@ var require_lua = __commonJS({
         ])
       };
     }
-    module.exports = lua;
+    module.exports = lua2;
   }
 });
 
@@ -7974,7 +7974,7 @@ var require_lua = __commonJS({
 var require_makefile = __commonJS({
   "lib/languages/makefile.js"(exports, module) {
     function makefile(hljs) {
-      const VARIABLE = {
+      const VARIABLE2 = {
         className: "variable",
         variants: [
           {
@@ -7990,7 +7990,7 @@ var require_makefile = __commonJS({
         end: /"/,
         contains: [
           hljs.BACKSLASH_ESCAPE,
-          VARIABLE
+          VARIABLE2
         ]
       };
       const FUNC = {
@@ -7999,7 +7999,7 @@ var require_makefile = __commonJS({
         end: /\)/,
         keywords: { built_in: "subst patsubst strip findstring filter filter-out sort word wordlist firstword lastword dir notdir suffix basename addsuffix addprefix join wildcard realpath abspath error warning shell origin flavor foreach if or and call eval file value" },
         contains: [
-          VARIABLE,
+          VARIABLE2,
           QUOTE_STRING
           // Added QUOTE_STRING as they can be a part of functions
         ]
@@ -8018,7 +8018,7 @@ var require_makefile = __commonJS({
         className: "section",
         begin: /^[^\s]+:/,
         end: /$/,
-        contains: [VARIABLE]
+        contains: [VARIABLE2]
       };
       return {
         name: "Makefile",
@@ -8033,7 +8033,7 @@ var require_makefile = __commonJS({
         },
         contains: [
           hljs.HASH_COMMENT_MODE,
-          VARIABLE,
+          VARIABLE2,
           QUOTE_STRING,
           FUNC,
           ASSIGNMENT,
@@ -8049,9 +8049,9 @@ var require_makefile = __commonJS({
 // lib/languages/perl.js
 var require_perl = __commonJS({
   "lib/languages/perl.js"(exports, module) {
-    function perl(hljs) {
+    function perl2(hljs) {
       const regex = hljs.regex;
-      const KEYWORDS = [
+      const KEYWORDS5 = [
         "abs",
         "accept",
         "alarm",
@@ -8289,7 +8289,7 @@ var require_perl = __commonJS({
       const REGEX_MODIFIERS = /[dualxmsipngr]{0,12}/;
       const PERL_KEYWORDS = {
         $pattern: /[\w.]+/,
-        keyword: KEYWORDS.join(" ")
+        keyword: KEYWORDS5.join(" ")
       };
       const SUBST = {
         className: "subst",
@@ -8532,20 +8532,20 @@ var require_perl = __commonJS({
         contains: PERL_DEFAULT_CONTAINS
       };
     }
-    module.exports = perl;
+    module.exports = perl2;
   }
 });
 
 // lib/languages/objectivec.js
 var require_objectivec = __commonJS({
   "lib/languages/objectivec.js"(exports, module) {
-    function objectivec(hljs) {
+    function objectivec2(hljs) {
       const API_CLASS = {
         className: "built_in",
         begin: "\\b(AV|CA|CF|CG|CI|CL|CM|CN|CT|MK|MP|MTK|MTL|NS|SCN|SK|UI|WK|XC)\\w+"
       };
       const IDENTIFIER_RE = /[a-zA-Z@][a-zA-Z0-9_]*/;
-      const TYPES = [
+      const TYPES5 = [
         "int",
         "float",
         "char",
@@ -8678,7 +8678,7 @@ var require_objectivec = __commonJS({
         "NS_VALUERETURN",
         "NS_VOIDRETURN"
       ];
-      const LITERALS = [
+      const LITERALS5 = [
         "false",
         "true",
         "FALSE",
@@ -8688,23 +8688,23 @@ var require_objectivec = __commonJS({
         "NO",
         "NULL"
       ];
-      const BUILT_INS = [
+      const BUILT_INS5 = [
         "dispatch_once_t",
         "dispatch_queue_t",
         "dispatch_sync",
         "dispatch_async",
         "dispatch_once"
       ];
-      const KEYWORDS = {
+      const KEYWORDS5 = {
         "variable.language": [
           "this",
           "super"
         ],
         $pattern: IDENTIFIER_RE,
         keyword: KWS,
-        literal: LITERALS,
-        built_in: BUILT_INS,
-        type: TYPES
+        literal: LITERALS5,
+        built_in: BUILT_INS5,
+        type: TYPES5
       };
       const CLASS_KEYWORDS = {
         $pattern: IDENTIFIER_RE,
@@ -8724,7 +8724,7 @@ var require_objectivec = __commonJS({
           "obj-c++",
           "objective-c++"
         ],
-        keywords: KEYWORDS,
+        keywords: KEYWORDS5,
         illegal: "</",
         contains: [
           API_CLASS,
@@ -8780,17 +8780,17 @@ var require_objectivec = __commonJS({
         ]
       };
     }
-    module.exports = objectivec;
+    module.exports = objectivec2;
   }
 });
 
 // lib/languages/php.js
 var require_php = __commonJS({
   "lib/languages/php.js"(exports, module) {
-    function php(hljs) {
+    function php2(hljs) {
       const regex = hljs.regex;
       const NOT_PERL_ETC = /(?![A-Za-z0-9])(?![$])/;
-      const IDENT_RE = regex.concat(
+      const IDENT_RE3 = regex.concat(
         /[a-zA-Z_\x7f-\xff][a-zA-Z0-9_\x7f-\xff]*/,
         NOT_PERL_ETC
       );
@@ -8802,9 +8802,9 @@ var require_php = __commonJS({
         /[A-Z]+/,
         NOT_PERL_ETC
       );
-      const VARIABLE = {
+      const VARIABLE2 = {
         scope: "variable",
-        match: "\\$+" + IDENT_RE
+        match: "\\$+" + IDENT_RE3
       };
       const PREPROCESSOR = {
         scope: "meta",
@@ -8872,7 +8872,7 @@ var require_php = __commonJS({
         ],
         relevance: 0
       };
-      const LITERALS = [
+      const LITERALS5 = [
         "false",
         "null",
         "true"
@@ -8978,7 +8978,7 @@ var require_php = __commonJS({
         "xor",
         "yield"
       ];
-      const BUILT_INS = [
+      const BUILT_INS5 = [
         // Standard PHP library:
         // <https://www.php.net/manual/en/book.spl.php>
         "Error|0",
@@ -9086,10 +9086,10 @@ var require_php = __commonJS({
         });
         return result;
       };
-      const KEYWORDS = {
+      const KEYWORDS5 = {
         keyword: KWS,
-        literal: dualCase(LITERALS),
-        built_in: BUILT_INS
+        literal: dualCase(LITERALS5),
+        built_in: BUILT_INS5
       };
       const normalizeKeywords = (items) => {
         return items.map((item) => {
@@ -9102,7 +9102,7 @@ var require_php = __commonJS({
             /new/,
             regex.concat(WHITESPACE, "+"),
             // to prevent built ins from being confused as the class constructor call
-            regex.concat("(?!", normalizeKeywords(BUILT_INS).join("\\b|"), "\\b)"),
+            regex.concat("(?!", normalizeKeywords(BUILT_INS5).join("\\b|"), "\\b)"),
             PASCAL_CASE_CLASS_NAME_RE
           ],
           scope: {
@@ -9111,7 +9111,7 @@ var require_php = __commonJS({
           }
         }
       ] };
-      const CONSTANT_REFERENCE = regex.concat(IDENT_RE, "\\b(?!\\()");
+      const CONSTANT_REFERENCE = regex.concat(IDENT_RE3, "\\b(?!\\()");
       const LEFT_AND_RIGHT_SIDE_OF_DOUBLE_COLON = { variants: [
         {
           match: [
@@ -9168,16 +9168,16 @@ var require_php = __commonJS({
       ] };
       const NAMED_ARGUMENT = {
         scope: "attr",
-        match: regex.concat(IDENT_RE, regex.lookahead(":"), regex.lookahead(/(?!::)/))
+        match: regex.concat(IDENT_RE3, regex.lookahead(":"), regex.lookahead(/(?!::)/))
       };
       const PARAMS_MODE = {
         relevance: 0,
         begin: /\(/,
         end: /\)/,
-        keywords: KEYWORDS,
+        keywords: KEYWORDS5,
         contains: [
           NAMED_ARGUMENT,
-          VARIABLE,
+          VARIABLE2,
           LEFT_AND_RIGHT_SIDE_OF_DOUBLE_COLON,
           hljs.C_BLOCK_COMMENT_MODE,
           hljs.C_LINE_COMMENT_MODE,
@@ -9192,8 +9192,8 @@ var require_php = __commonJS({
         match: [
           /\b/,
           // to prevent keywords from being confused as the function title
-          regex.concat("(?!fn\\b|function\\b|", normalizeKeywords(KWS).join("\\b|"), "|", normalizeKeywords(BUILT_INS).join("\\b|"), "\\b)"),
-          IDENT_RE,
+          regex.concat("(?!fn\\b|function\\b|", normalizeKeywords(KWS).join("\\b|"), "|", normalizeKeywords(BUILT_INS5).join("\\b|"), "\\b)"),
+          IDENT_RE3,
           regex.concat(WHITESPACE, "*"),
           regex.lookahead(/(?=\()/)
         ],
@@ -9211,7 +9211,7 @@ var require_php = __commonJS({
         NUMBER,
         CONSTRUCTOR_CALL
       ];
-      const ATTRIBUTES = {
+      const ATTRIBUTES5 = {
         begin: regex.concat(
           /#\[\s*\\?/,
           regex.either(
@@ -9223,7 +9223,7 @@ var require_php = __commonJS({
         end: /]/,
         endScope: "meta",
         keywords: {
-          literal: LITERALS,
+          literal: LITERALS5,
           keyword: [
             "new",
             "array"
@@ -9234,7 +9234,7 @@ var require_php = __commonJS({
             begin: /\[/,
             end: /]/,
             keywords: {
-              literal: LITERALS,
+              literal: LITERALS5,
               keyword: [
                 "new",
                 "array"
@@ -9257,9 +9257,9 @@ var require_php = __commonJS({
       };
       return {
         case_insensitive: false,
-        keywords: KEYWORDS,
+        keywords: KEYWORDS5,
         contains: [
-          ATTRIBUTES,
+          ATTRIBUTES5,
           hljs.HASH_COMMENT_MODE,
           hljs.COMMENT("//", "$"),
           hljs.COMMENT(
@@ -9292,14 +9292,14 @@ var require_php = __commonJS({
             scope: "variable.language",
             match: /\$this\b/
           },
-          VARIABLE,
+          VARIABLE2,
           FUNCTION_INVOKE,
           LEFT_AND_RIGHT_SIDE_OF_DOUBLE_COLON,
           {
             match: [
               /const/,
               /\s/,
-              IDENT_RE
+              IDENT_RE3
             ],
             scope: {
               1: "keyword",
@@ -9328,11 +9328,11 @@ var require_php = __commonJS({
                 end: "\\)",
                 excludeBegin: true,
                 excludeEnd: true,
-                keywords: KEYWORDS,
+                keywords: KEYWORDS5,
                 contains: [
                   "self",
-                  ATTRIBUTES,
-                  VARIABLE,
+                  ATTRIBUTES5,
+                  VARIABLE2,
                   LEFT_AND_RIGHT_SIDE_OF_DOUBLE_COLON,
                   hljs.C_BLOCK_COMMENT_MODE,
                   hljs.C_LINE_COMMENT_MODE,
@@ -9392,7 +9392,7 @@ var require_php = __commonJS({
         ]
       };
     }
-    module.exports = php;
+    module.exports = php2;
   }
 });
 
@@ -9467,9 +9467,9 @@ var require_plaintext = __commonJS({
 // lib/languages/python.js
 var require_python = __commonJS({
   "lib/languages/python.js"(exports, module) {
-    function python(hljs) {
+    function python2(hljs) {
       const regex = hljs.regex;
-      const IDENT_RE = /[\p{XID_Start}_]\p{XID_Continue}*/u;
+      const IDENT_RE3 = /[\p{XID_Start}_]\p{XID_Continue}*/u;
       const RESERVED_WORDS = [
         "and",
         "as",
@@ -9507,7 +9507,7 @@ var require_python = __commonJS({
         "with",
         "yield"
       ];
-      const BUILT_INS = [
+      const BUILT_INS5 = [
         "__import__",
         "abs",
         "aiter",
@@ -9582,7 +9582,7 @@ var require_python = __commonJS({
         "vars",
         "zip"
       ];
-      const LITERALS = [
+      const LITERALS5 = [
         "__debug__",
         "Ellipsis",
         "False",
@@ -9590,7 +9590,7 @@ var require_python = __commonJS({
         "NotImplemented",
         "True"
       ];
-      const TYPES = [
+      const TYPES5 = [
         "Any",
         "Callable",
         "Coroutine",
@@ -9605,12 +9605,12 @@ var require_python = __commonJS({
         "Type",
         "Union"
       ];
-      const KEYWORDS = {
+      const KEYWORDS5 = {
         $pattern: /[A-Za-z]\w+|__\w+__/,
         keyword: RESERVED_WORDS,
-        built_in: BUILT_INS,
-        literal: LITERALS,
-        type: TYPES
+        built_in: BUILT_INS5,
+        literal: LITERALS5,
+        type: TYPES5
       };
       const PROMPT = {
         className: "meta",
@@ -9620,7 +9620,7 @@ var require_python = __commonJS({
         className: "subst",
         begin: /\{/,
         end: /\}/,
-        keywords: KEYWORDS,
+        keywords: KEYWORDS5,
         illegal: /#/
       };
       const LITERAL_BRACKET = {
@@ -9711,7 +9711,7 @@ var require_python = __commonJS({
       };
       const digitpart = "[0-9](_?[0-9])*";
       const pointfloat = `(\\b(${digitpart}))?\\.(${digitpart})|\\b(${digitpart})\\.`;
-      const lookahead = `\\b|${RESERVED_WORDS.join("|")}`;
+      const lookahead3 = `\\b|${RESERVED_WORDS.join("|")}`;
       const NUMBER = {
         className: "number",
         relevance: 0,
@@ -9727,7 +9727,7 @@ var require_python = __commonJS({
           // because both MUST contain a decimal point and so cannot be confused with
           // the interior part of an identifier
           {
-            begin: `(\\b(${digitpart})|(${pointfloat}))[eE][+-]?(${digitpart})[jJ]?(?=${lookahead})`
+            begin: `(\\b(${digitpart})|(${pointfloat}))[eE][+-]?(${digitpart})[jJ]?(?=${lookahead3})`
           },
           {
             begin: `(${pointfloat})[jJ]?`
@@ -9739,21 +9739,21 @@ var require_python = __commonJS({
           // decinteger is optionally imaginary
           // https://docs.python.org/3.9/reference/lexical_analysis.html#imaginary-literals
           {
-            begin: `\\b([1-9](_?[0-9])*|0+(_?0)*)[lLjJ]?(?=${lookahead})`
+            begin: `\\b([1-9](_?[0-9])*|0+(_?0)*)[lLjJ]?(?=${lookahead3})`
           },
           {
-            begin: `\\b0[bB](_?[01])+[lL]?(?=${lookahead})`
+            begin: `\\b0[bB](_?[01])+[lL]?(?=${lookahead3})`
           },
           {
-            begin: `\\b0[oO](_?[0-7])+[lL]?(?=${lookahead})`
+            begin: `\\b0[oO](_?[0-7])+[lL]?(?=${lookahead3})`
           },
           {
-            begin: `\\b0[xX](_?[0-9a-fA-F])+[lL]?(?=${lookahead})`
+            begin: `\\b0[xX](_?[0-9a-fA-F])+[lL]?(?=${lookahead3})`
           },
           // imagnumber (digitpart-based)
           // https://docs.python.org/3.9/reference/lexical_analysis.html#imaginary-literals
           {
-            begin: `\\b(${digitpart})[jJ](?=${lookahead})`
+            begin: `\\b(${digitpart})[jJ](?=${lookahead3})`
           }
         ]
       };
@@ -9761,7 +9761,7 @@ var require_python = __commonJS({
         className: "comment",
         begin: regex.lookahead(/# type:/),
         end: /$/,
-        keywords: KEYWORDS,
+        keywords: KEYWORDS5,
         contains: [
           {
             // prevent keywords from coloring `type`
@@ -9789,7 +9789,7 @@ var require_python = __commonJS({
             end: /\)/,
             excludeBegin: true,
             excludeEnd: true,
-            keywords: KEYWORDS,
+            keywords: KEYWORDS5,
             contains: [
               "self",
               PROMPT,
@@ -9813,7 +9813,7 @@ var require_python = __commonJS({
           "ipython"
         ],
         unicodeRegex: true,
-        keywords: KEYWORDS,
+        keywords: KEYWORDS5,
         illegal: /(<\/|\?)|=>/,
         contains: [
           PROMPT,
@@ -9837,7 +9837,7 @@ var require_python = __commonJS({
             match: [
               /\bdef/,
               /\s+/,
-              IDENT_RE
+              IDENT_RE3
             ],
             scope: {
               1: "keyword",
@@ -9851,10 +9851,10 @@ var require_python = __commonJS({
                 match: [
                   /\bclass/,
                   /\s+/,
-                  IDENT_RE,
+                  IDENT_RE3,
                   /\s*/,
                   /\(\s*/,
-                  IDENT_RE,
+                  IDENT_RE3,
                   /\s*\)/
                 ]
               },
@@ -9862,7 +9862,7 @@ var require_python = __commonJS({
                 match: [
                   /\bclass/,
                   /\s+/,
-                  IDENT_RE
+                  IDENT_RE3
                 ]
               }
             ],
@@ -9885,7 +9885,7 @@ var require_python = __commonJS({
         ]
       };
     }
-    module.exports = python;
+    module.exports = python2;
   }
 });
 
@@ -9922,9 +9922,9 @@ var require_python_repl = __commonJS({
 // lib/languages/r.js
 var require_r = __commonJS({
   "lib/languages/r.js"(exports, module) {
-    function r(hljs) {
+    function r2(hljs) {
       const regex = hljs.regex;
-      const IDENT_RE = /(?:(?:[a-zA-Z]|\.[._a-zA-Z])[._a-zA-Z0-9]*)|\.(?!\d)/;
+      const IDENT_RE3 = /(?:(?:[a-zA-Z]|\.[._a-zA-Z])[._a-zA-Z0-9]*)|\.(?!\d)/;
       const NUMBER_TYPES_RE = regex.either(
         // Special case: only hexadecimal binary powers can contain fractions
         /0[xX][0-9a-fA-F]+\.[0-9a-fA-F]*[pP][+-]?\d+i?/,
@@ -9945,7 +9945,7 @@ var require_r = __commonJS({
       return {
         name: "R",
         keywords: {
-          $pattern: IDENT_RE,
+          $pattern: IDENT_RE3,
           keyword: "function if in break next repeat else for while",
           literal: "NULL NA TRUE FALSE Inf NaN NA_integer_|10 NA_real_|10 NA_character_|10 NA_complex_|10",
           built_in: (
@@ -9987,7 +9987,7 @@ var require_r = __commonJS({
                   {
                     scope: "variable",
                     variants: [
-                      { match: IDENT_RE },
+                      { match: IDENT_RE3 },
                       { match: /`(?:\\.|[^`\\])+`/ }
                     ],
                     endsParent: true
@@ -10102,7 +10102,7 @@ var require_r = __commonJS({
             // Relevance boost for the most common assignment form.
             scope: { 3: "operator" },
             match: [
-              IDENT_RE,
+              IDENT_RE3,
               /\s+/,
               /<-/,
               /\s+/
@@ -10130,30 +10130,30 @@ var require_r = __commonJS({
         ]
       };
     }
-    module.exports = r;
+    module.exports = r2;
   }
 });
 
 // lib/languages/rust.js
 var require_rust = __commonJS({
   "lib/languages/rust.js"(exports, module) {
-    function rust(hljs) {
+    function rust2(hljs) {
       const regex = hljs.regex;
       const RAW_IDENTIFIER = /(r#)?/;
       const UNDERSCORE_IDENT_RE = regex.concat(RAW_IDENTIFIER, hljs.UNDERSCORE_IDENT_RE);
-      const IDENT_RE = regex.concat(RAW_IDENTIFIER, hljs.IDENT_RE);
+      const IDENT_RE3 = regex.concat(RAW_IDENTIFIER, hljs.IDENT_RE);
       const FUNCTION_INVOKE = {
         scope: "title.function.invoke",
         relevance: 0,
         begin: regex.concat(
           /\b/,
           /(?!(?:let|for|while|if|else|match)\b)/,
-          IDENT_RE,
+          IDENT_RE3,
           regex.lookahead(/\s*\(/)
         )
       };
       const NUMBER_SUFFIX = "([ui](8|16|32|64|128|size)|f(16|32|64|128))?";
-      const KEYWORDS = [
+      const KEYWORDS5 = [
         "abstract",
         "as",
         "async",
@@ -10208,7 +10208,7 @@ var require_rust = __commonJS({
         "while",
         "yield"
       ];
-      const LITERALS = [
+      const LITERALS5 = [
         "true",
         "false",
         "Some",
@@ -10284,7 +10284,7 @@ var require_rust = __commonJS({
         "assert_ne!",
         "debug_assert_ne!"
       ];
-      const TYPES = [
+      const TYPES5 = [
         "i8",
         "i16",
         "i32",
@@ -10315,9 +10315,9 @@ var require_rust = __commonJS({
         aliases: ["rs"],
         keywords: {
           $pattern: hljs.IDENT_RE + "!?",
-          type: TYPES,
-          keyword: KEYWORDS,
-          literal: LITERALS,
+          type: TYPES5,
+          keyword: KEYWORDS5,
+          literal: LITERALS5,
           built_in: BUILTINS
         },
         illegal: "</",
@@ -10451,7 +10451,7 @@ var require_rust = __commonJS({
             keywords: {
               keyword: "Self",
               built_in: BUILTINS,
-              type: TYPES
+              type: TYPES5
             }
           },
           {
@@ -10462,14 +10462,14 @@ var require_rust = __commonJS({
         ]
       };
     }
-    module.exports = rust;
+    module.exports = rust2;
   }
 });
 
 // lib/languages/scss.js
 var require_scss = __commonJS({
   "lib/languages/scss.js"(exports, module) {
-    var MODES = (hljs) => {
+    var MODES5 = (hljs) => {
       return {
         IMPORTANT: {
           scope: "meta",
@@ -10509,7 +10509,7 @@ var require_scss = __commonJS({
         }
       };
     };
-    var HTML_TAGS = [
+    var HTML_TAGS5 = [
       "a",
       "abbr",
       "address",
@@ -10588,7 +10588,7 @@ var require_scss = __commonJS({
       "var",
       "video"
     ];
-    var SVG_TAGS = [
+    var SVG_TAGS5 = [
       "defs",
       "g",
       "marker",
@@ -10631,11 +10631,11 @@ var require_scss = __commonJS({
       "foreignObject",
       "clipPath"
     ];
-    var TAGS = [
-      ...HTML_TAGS,
-      ...SVG_TAGS
+    var TAGS5 = [
+      ...HTML_TAGS5,
+      ...SVG_TAGS5
     ];
-    var MEDIA_FEATURES = [
+    var MEDIA_FEATURES5 = [
       "any-hover",
       "any-pointer",
       "aspect-ratio",
@@ -10671,7 +10671,7 @@ var require_scss = __commonJS({
       "min-height",
       "max-height"
     ].sort().reverse();
-    var PSEUDO_CLASSES = [
+    var PSEUDO_CLASSES5 = [
       "active",
       "any-link",
       "blank",
@@ -10746,7 +10746,7 @@ var require_scss = __commonJS({
       "where"
       // where()
     ].sort().reverse();
-    var PSEUDO_ELEMENTS = [
+    var PSEUDO_ELEMENTS5 = [
       "after",
       "backdrop",
       "before",
@@ -10762,7 +10762,7 @@ var require_scss = __commonJS({
       "slotted",
       "spelling-error"
     ].sort().reverse();
-    var ATTRIBUTES = [
+    var ATTRIBUTES5 = [
       "accent-color",
       "align-content",
       "align-items",
@@ -11285,16 +11285,16 @@ var require_scss = __commonJS({
       "z-index",
       "zoom"
     ].sort().reverse();
-    function scss(hljs) {
-      const modes = MODES(hljs);
-      const PSEUDO_ELEMENTS$1 = PSEUDO_ELEMENTS;
-      const PSEUDO_CLASSES$1 = PSEUDO_CLASSES;
+    function scss2(hljs) {
+      const modes = MODES5(hljs);
+      const PSEUDO_ELEMENTS$1 = PSEUDO_ELEMENTS5;
+      const PSEUDO_CLASSES$1 = PSEUDO_CLASSES5;
       const AT_IDENTIFIER = "@[a-z-]+";
       const AT_MODIFIERS = "and or not only";
-      const IDENT_RE = "[a-zA-Z-][a-zA-Z0-9_-]*";
-      const VARIABLE = {
+      const IDENT_RE3 = "[a-zA-Z-][a-zA-Z0-9_-]*";
+      const VARIABLE2 = {
         className: "variable",
-        begin: "(\\$" + IDENT_RE + ")\\b",
+        begin: "(\\$" + IDENT_RE3 + ")\\b",
         relevance: 0
       };
       return {
@@ -11320,7 +11320,7 @@ var require_scss = __commonJS({
           modes.ATTRIBUTE_SELECTOR_MODE,
           {
             className: "selector-tag",
-            begin: "\\b(" + TAGS.join("|") + ")\\b",
+            begin: "\\b(" + TAGS5.join("|") + ")\\b",
             // was there, before, but why?
             relevance: 0
           },
@@ -11332,7 +11332,7 @@ var require_scss = __commonJS({
             className: "selector-pseudo",
             begin: ":(:)?(" + PSEUDO_ELEMENTS$1.join("|") + ")"
           },
-          VARIABLE,
+          VARIABLE2,
           {
             // pseudo-selector params
             begin: /\(/,
@@ -11342,7 +11342,7 @@ var require_scss = __commonJS({
           modes.CSS_VARIABLE,
           {
             className: "attribute",
-            begin: "\\b(" + ATTRIBUTES.join("|") + ")\\b"
+            begin: "\\b(" + ATTRIBUTES5.join("|") + ")\\b"
           },
           { begin: "\\b(whitespace|wait|w-resize|visible|vertical-text|vertical-ideographic|uppercase|upper-roman|upper-alpha|underline|transparent|top|thin|thick|text|text-top|text-bottom|tb-rl|table-header-group|table-footer-group|sw-resize|super|strict|static|square|solid|small-caps|separate|se-resize|scroll|s-resize|rtl|row-resize|ridge|right|repeat|repeat-y|repeat-x|relative|progress|pointer|overline|outside|outset|oblique|nowrap|not-allowed|normal|none|nw-resize|no-repeat|no-drop|newspaper|ne-resize|n-resize|move|middle|medium|ltr|lr-tb|lowercase|lower-roman|lower-alpha|loose|list-item|line|line-through|line-edge|lighter|left|keep-all|justify|italic|inter-word|inter-ideograph|inside|inset|inline|inline-block|inherit|inactive|ideograph-space|ideograph-parenthesis|ideograph-numeric|ideograph-alpha|horizontal|hidden|help|hand|groove|fixed|ellipsis|e-resize|double|dotted|distribute|distribute-space|distribute-letter|distribute-all-lines|disc|disabled|default|decimal|dashed|crosshair|collapse|col-resize|circle|char|center|capitalize|break-word|break-all|bottom|both|bolder|bold|block|bidi-override|below|baseline|auto|always|all-scroll|absolute|table|table-cell)\\b" },
           {
@@ -11351,7 +11351,7 @@ var require_scss = __commonJS({
             relevance: 0,
             contains: [
               modes.BLOCK_COMMENT,
-              VARIABLE,
+              VARIABLE2,
               modes.HEXCOLOR,
               modes.CSS_NUMBER_MODE,
               modes.UNICODE_RANGE,
@@ -11378,7 +11378,7 @@ var require_scss = __commonJS({
             keywords: {
               $pattern: /[a-z-]+/,
               keyword: AT_MODIFIERS,
-              attribute: MEDIA_FEATURES.join(" ")
+              attribute: MEDIA_FEATURES5.join(" ")
             },
             contains: [
               {
@@ -11389,7 +11389,7 @@ var require_scss = __commonJS({
                 begin: /[a-z-]+(?=:)/,
                 className: "attribute"
               },
-              VARIABLE,
+              VARIABLE2,
               hljs.QUOTE_STRING_MODE,
               hljs.APOS_STRING_MODE,
               modes.HEXCOLOR,
@@ -11400,14 +11400,14 @@ var require_scss = __commonJS({
         ]
       };
     }
-    module.exports = scss;
+    module.exports = scss2;
   }
 });
 
 // lib/languages/shell.js
 var require_shell = __commonJS({
   "lib/languages/shell.js"(exports, module) {
-    function shell(hljs) {
+    function shell2(hljs) {
       return {
         name: "Shell Session",
         aliases: [
@@ -11429,14 +11429,14 @@ var require_shell = __commonJS({
         ]
       };
     }
-    module.exports = shell;
+    module.exports = shell2;
   }
 });
 
 // lib/languages/sql.js
 var require_sql = __commonJS({
   "lib/languages/sql.js"(exports, module) {
-    function sql(hljs) {
+    function sql2(hljs) {
       const regex = hljs.regex;
       const COMMENT_MODE = hljs.COMMENT("--", "$");
       const STRING = {
@@ -11454,7 +11454,7 @@ var require_sql = __commonJS({
         end: /"/,
         contains: [{ match: /""/ }]
       };
-      const LITERALS = [
+      const LITERALS5 = [
         "true",
         "false",
         // Not sure it's correct to call NULL literal, and clauses like IS [NOT] NULL look strange that way.
@@ -11467,7 +11467,7 @@ var require_sql = __commonJS({
         "with timezone",
         "without timezone"
       ];
-      const TYPES = [
+      const TYPES5 = [
         "bigint",
         "binary",
         "blob",
@@ -11998,13 +11998,13 @@ var require_sql = __commonJS({
         "breadth first"
       ];
       const FUNCTIONS = RESERVED_FUNCTIONS;
-      const KEYWORDS = [
+      const KEYWORDS5 = [
         ...RESERVED_WORDS,
         ...NON_RESERVED_WORDS
       ].filter((keyword) => {
         return !RESERVED_FUNCTIONS.includes(keyword);
       });
-      const VARIABLE = {
+      const VARIABLE2 = {
         scope: "variable",
         match: /@[a-z0-9][a-z0-9_]*/
       };
@@ -12055,9 +12055,9 @@ var require_sql = __commonJS({
         illegal: /[{}]|<\//,
         keywords: {
           $pattern: /\b[\w\.]+/,
-          keyword: reduceRelevancy(KEYWORDS, { when: (x) => x.length < 3 }),
-          literal: LITERALS,
-          type: TYPES,
+          keyword: reduceRelevancy(KEYWORDS5, { when: (x) => x.length < 3 }),
+          literal: LITERALS5,
+          type: TYPES5,
           built_in: POSSIBLE_WITHOUT_PARENS
         },
         contains: [
@@ -12067,7 +12067,7 @@ var require_sql = __commonJS({
           },
           MULTI_WORD_KEYWORDS,
           FUNCTION_CALL,
-          VARIABLE,
+          VARIABLE2,
           STRING,
           QUOTED_IDENTIFIER,
           hljs.C_NUMBER_MODE,
@@ -12077,26 +12077,26 @@ var require_sql = __commonJS({
         ]
       };
     }
-    module.exports = sql;
+    module.exports = sql2;
   }
 });
 
 // lib/languages/swift.js
 var require_swift = __commonJS({
   "lib/languages/swift.js"(exports, module) {
-    function source(re) {
+    function source3(re) {
       if (!re) return null;
       if (typeof re === "string") return re;
       return re.source;
     }
-    function lookahead(re) {
-      return concat("(?=", re, ")");
+    function lookahead3(re) {
+      return concat3("(?=", re, ")");
     }
-    function concat(...args) {
-      const joined = args.map((x) => source(x)).join("");
+    function concat3(...args) {
+      const joined = args.map((x) => source3(x)).join("");
       return joined;
     }
-    function stripOptionsFromArgs(args) {
+    function stripOptionsFromArgs3(args) {
       const opts = args[args.length - 1];
       if (typeof opts === "object" && opts.constructor === Object) {
         args.splice(args.length - 1, 1);
@@ -12105,12 +12105,12 @@ var require_swift = __commonJS({
         return {};
       }
     }
-    function either(...args) {
-      const opts = stripOptionsFromArgs(args);
-      const joined = "(" + (opts.capture ? "" : "?:") + args.map((x) => source(x)).join("|") + ")";
+    function either3(...args) {
+      const opts = stripOptionsFromArgs3(args);
+      const joined = "(" + (opts.capture ? "" : "?:") + args.map((x) => source3(x)).join("|") + ")";
       return joined;
     }
-    new RegExp(either(
+    new RegExp(either3(
       /\[(?:[^\\\]]|\\.)*\]/,
       // a character class, inside which ( and \ lose their meaning
       /\(\?<(?![=!])[^>]+>/,
@@ -12124,26 +12124,26 @@ var require_swift = __commonJS({
       /\\./
       // any other escape sequence
     ));
-    var keywordWrapper = (keyword) => concat(
+    var keywordWrapper2 = (keyword) => concat3(
       /\b/,
       keyword,
       /\w$/.test(keyword) ? /\b/ : /\B/
     );
-    var dotKeywords = [
+    var dotKeywords2 = [
       "Protocol",
       // contextual
       "Type"
       // contextual
-    ].map(keywordWrapper);
-    var optionalDotKeywords = [
+    ].map(keywordWrapper2);
+    var optionalDotKeywords2 = [
       "init",
       "self"
-    ].map(keywordWrapper);
-    var keywordTypes = [
+    ].map(keywordWrapper2);
+    var keywordTypes2 = [
       "Any",
       "Self"
     ];
-    var keywords = [
+    var keywords2 = [
       // strings below will be fed into the regular `keywords` engine while regex
       // will result in additional modes being created to scan for those keywords to
       // avoid conflicts with other rules
@@ -12280,12 +12280,12 @@ var require_swift = __commonJS({
       "willSet"
       // contextual
     ];
-    var literals = [
+    var literals2 = [
       "false",
       "nil",
       "true"
     ];
-    var precedencegroupKeywords = [
+    var precedencegroupKeywords2 = [
       "assignment",
       "associativity",
       "higherThan",
@@ -12294,7 +12294,7 @@ var require_swift = __commonJS({
       "none",
       "right"
     ];
-    var numberSignKeywords = [
+    var numberSignKeywords2 = [
       "#colorLiteral",
       "#column",
       "#dsohandle",
@@ -12315,7 +12315,7 @@ var require_swift = __commonJS({
       "#sourceLocation",
       "#warning"
     ];
-    var builtIns = [
+    var builtIns2 = [
       "abs",
       "all",
       "any",
@@ -12351,7 +12351,7 @@ var require_swift = __commonJS({
       "withoutActuallyEscaping",
       "zip"
     ];
-    var operatorHead = either(
+    var operatorHead2 = either3(
       /[/=\-+!*%<>&|^~?]/,
       /[\u00A1-\u00A7]/,
       /[\u00A9\u00AB]/,
@@ -12371,8 +12371,8 @@ var require_swift = __commonJS({
       /[\u3008-\u3020]/,
       /[\u3030]/
     );
-    var operatorCharacter = either(
-      operatorHead,
+    var operatorCharacter2 = either3(
+      operatorHead2,
       /[\u0300-\u036F]/,
       /[\u1DC0-\u1DFF]/,
       /[\u20D0-\u20FF]/,
@@ -12381,8 +12381,8 @@ var require_swift = __commonJS({
       // TODO: The following characters are also allowed, but the regex isn't supported yet.
       // /[\u{E0100}-\u{E01EF}]/u
     );
-    var operator = concat(operatorHead, operatorCharacter, "*");
-    var identifierHead = either(
+    var operator2 = concat3(operatorHead2, operatorCharacter2, "*");
+    var identifierHead2 = either3(
       /[a-zA-Z_]/,
       /[\u00A8\u00AA\u00AD\u00AF\u00B2-\u00B5\u00B7-\u00BA]/,
       /[\u00BC-\u00BE\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u00FF]/,
@@ -12401,17 +12401,17 @@ var require_swift = __commonJS({
       // /[\u{90000}-\u{9FFFD}\u{A0000-\u{AFFFD}\u{B0000}-\u{BFFFD}\u{C0000}-\u{CFFFD}]/u,
       // /[\u{D0000}-\u{DFFFD}\u{E0000-\u{EFFFD}]/u
     );
-    var identifierCharacter = either(
-      identifierHead,
+    var identifierCharacter2 = either3(
+      identifierHead2,
       /\d/,
       /[\u0300-\u036F\u1DC0-\u1DFF\u20D0-\u20FF\uFE20-\uFE2F]/
     );
-    var identifier = concat(identifierHead, identifierCharacter, "*");
-    var typeIdentifier = concat(/[A-Z]/, identifierCharacter, "*");
-    var keywordAttributes = [
+    var identifier2 = concat3(identifierHead2, identifierCharacter2, "*");
+    var typeIdentifier2 = concat3(/[A-Z]/, identifierCharacter2, "*");
+    var keywordAttributes2 = [
       "attached",
       "autoclosure",
-      concat(/convention\(/, either("swift", "block", "c"), /\)/),
+      concat3(/convention\(/, either3("swift", "block", "c"), /\)/),
       "discardableResult",
       "dynamicCallable",
       "dynamicMemberLookup",
@@ -12430,7 +12430,7 @@ var require_swift = __commonJS({
       "NSApplicationMain",
       "NSCopying",
       "NSManaged",
-      concat(/objc\(/, identifier, /\)/),
+      concat3(/objc\(/, identifier2, /\)/),
       "objc",
       "objcMembers",
       "propertyWrapper",
@@ -12444,7 +12444,7 @@ var require_swift = __commonJS({
       "usableFromInline",
       "warn_unqualified_access"
     ];
-    var availabilityKeywords = [
+    var availabilityKeywords2 = [
       "iOS",
       "iOSApplicationExtension",
       "macOS",
@@ -12457,7 +12457,7 @@ var require_swift = __commonJS({
       "tvOSApplicationExtension",
       "swift"
     ];
-    function swift(hljs) {
+    function swift2(hljs) {
       const WHITESPACE = {
         match: /\s+/,
         relevance: 0
@@ -12474,32 +12474,32 @@ var require_swift = __commonJS({
       const DOT_KEYWORD = {
         match: [
           /\./,
-          either(...dotKeywords, ...optionalDotKeywords)
+          either3(...dotKeywords2, ...optionalDotKeywords2)
         ],
         className: { 2: "keyword" }
       };
       const KEYWORD_GUARD = {
         // Consume .keyword to prevent highlighting properties and methods as keywords.
-        match: concat(/\./, either(...keywords)),
+        match: concat3(/\./, either3(...keywords2)),
         relevance: 0
       };
-      const PLAIN_KEYWORDS = keywords.filter((kw) => typeof kw === "string").concat(["_|0"]);
-      const REGEX_KEYWORDS = keywords.filter((kw) => typeof kw !== "string").concat(keywordTypes).map(keywordWrapper);
+      const PLAIN_KEYWORDS = keywords2.filter((kw) => typeof kw === "string").concat(["_|0"]);
+      const REGEX_KEYWORDS = keywords2.filter((kw) => typeof kw !== "string").concat(keywordTypes2).map(keywordWrapper2);
       const KEYWORD = { variants: [
         {
           className: "keyword",
-          match: either(...REGEX_KEYWORDS, ...optionalDotKeywords)
+          match: either3(...REGEX_KEYWORDS, ...optionalDotKeywords2)
         }
       ] };
-      const KEYWORDS = {
-        $pattern: either(
+      const KEYWORDS5 = {
+        $pattern: either3(
           /\b\w+/,
           // regular keywords
           /#\w+/
           // number keywords
         ),
-        keyword: PLAIN_KEYWORDS.concat(numberSignKeywords),
-        literal: literals
+        keyword: PLAIN_KEYWORDS.concat(numberSignKeywords2),
+        literal: literals2
       };
       const KEYWORD_MODES = [
         DOT_KEYWORD,
@@ -12508,14 +12508,14 @@ var require_swift = __commonJS({
       ];
       const BUILT_IN_GUARD = {
         // Consume .built_in to prevent highlighting properties and methods.
-        match: concat(/\./, either(...builtIns)),
+        match: concat3(/\./, either3(...builtIns2)),
         relevance: 0
       };
       const BUILT_IN = {
         className: "built_in",
-        match: concat(/\b/, either(...builtIns), /(?=\()/)
+        match: concat3(/\b/, either3(...builtIns2), /(?=\()/)
       };
-      const BUILT_INS = [
+      const BUILT_INS5 = [
         BUILT_IN_GUARD,
         BUILT_IN
       ];
@@ -12528,12 +12528,12 @@ var require_swift = __commonJS({
         className: "operator",
         relevance: 0,
         variants: [
-          { match: operator },
+          { match: operator2 },
           {
             // dot-operator: only operators that start with a dot are allowed to use dots as
             // characters (..., ...<, .*, etc). So there rule here is: a dot followed by one or more
             // characters that may also include dots.
-            match: `\\.(\\.|${operatorCharacter})+`
+            match: `\\.(\\.|${operatorCharacter2})+`
           }
         ]
       };
@@ -12541,16 +12541,16 @@ var require_swift = __commonJS({
         OPERATOR_GUARD,
         OPERATOR
       ];
-      const decimalDigits2 = "([0-9]_*)+";
-      const hexDigits2 = "([0-9a-fA-F]_*)+";
+      const decimalDigits4 = "([0-9]_*)+";
+      const hexDigits4 = "([0-9a-fA-F]_*)+";
       const NUMBER = {
         className: "number",
         relevance: 0,
         variants: [
           // decimal floating-point-literal (subsumes decimal-literal)
-          { match: `\\b(${decimalDigits2})(\\.(${decimalDigits2}))?([eE][+-]?(${decimalDigits2}))?\\b` },
+          { match: `\\b(${decimalDigits4})(\\.(${decimalDigits4}))?([eE][+-]?(${decimalDigits4}))?\\b` },
           // hexadecimal floating-point-literal (subsumes hexadecimal-literal)
-          { match: `\\b0x(${hexDigits2})(\\.(${hexDigits2}))?([pP][+-]?(${decimalDigits2}))?\\b` },
+          { match: `\\b0x(${hexDigits4})(\\.(${hexDigits4}))?([pP][+-]?(${decimalDigits4}))?\\b` },
           // octal-literal
           { match: /\b0o([0-7]_*)+\b/ },
           // binary-literal
@@ -12560,23 +12560,23 @@ var require_swift = __commonJS({
       const ESCAPED_CHARACTER = (rawDelimiter = "") => ({
         className: "subst",
         variants: [
-          { match: concat(/\\/, rawDelimiter, /[0\\tnr"']/) },
-          { match: concat(/\\/, rawDelimiter, /u\{[0-9a-fA-F]{1,8}\}/) }
+          { match: concat3(/\\/, rawDelimiter, /[0\\tnr"']/) },
+          { match: concat3(/\\/, rawDelimiter, /u\{[0-9a-fA-F]{1,8}\}/) }
         ]
       });
       const ESCAPED_NEWLINE = (rawDelimiter = "") => ({
         className: "subst",
-        match: concat(/\\/, rawDelimiter, /[\t ]*(?:[\r\n]|\r\n)/)
+        match: concat3(/\\/, rawDelimiter, /[\t ]*(?:[\r\n]|\r\n)/)
       });
       const INTERPOLATION = (rawDelimiter = "") => ({
         className: "subst",
         label: "interpol",
-        begin: concat(/\\/, rawDelimiter, /\(/),
+        begin: concat3(/\\/, rawDelimiter, /\(/),
         end: /\)/
       });
       const MULTILINE_STRING = (rawDelimiter = "") => ({
-        begin: concat(rawDelimiter, /"""/),
-        end: concat(/"""/, rawDelimiter),
+        begin: concat3(rawDelimiter, /"""/),
+        end: concat3(/"""/, rawDelimiter),
         contains: [
           ESCAPED_CHARACTER(rawDelimiter),
           ESCAPED_NEWLINE(rawDelimiter),
@@ -12584,8 +12584,8 @@ var require_swift = __commonJS({
         ]
       });
       const SINGLE_LINE_STRING = (rawDelimiter = "") => ({
-        begin: concat(rawDelimiter, /"/),
-        end: concat(/"/, rawDelimiter),
+        begin: concat3(rawDelimiter, /"/),
+        end: concat3(/"/, rawDelimiter),
         contains: [
           ESCAPED_CHARACTER(rawDelimiter),
           INTERPOLATION(rawDelimiter)
@@ -12619,8 +12619,8 @@ var require_swift = __commonJS({
         contains: REGEXP_CONTENTS
       };
       const EXTENDED_REGEXP_LITERAL = (rawDelimiter) => {
-        const begin = concat(rawDelimiter, /\//);
-        const end = concat(/\//, rawDelimiter);
+        const begin = concat3(rawDelimiter, /\//);
+        const end = concat3(/\//, rawDelimiter);
         return {
           begin,
           end,
@@ -12643,14 +12643,14 @@ var require_swift = __commonJS({
           BARE_REGEXP_LITERAL
         ]
       };
-      const QUOTED_IDENTIFIER = { match: concat(/`/, identifier, /`/) };
+      const QUOTED_IDENTIFIER = { match: concat3(/`/, identifier2, /`/) };
       const IMPLICIT_PARAMETER = {
         className: "variable",
         match: /\$\d+/
       };
       const PROPERTY_WRAPPER_PROJECTION = {
         className: "variable",
-        match: `\\$${identifierCharacter}+`
+        match: `\\$${identifierCharacter2}+`
       };
       const IDENTIFIERS = [
         QUOTED_IDENTIFIER,
@@ -12664,7 +12664,7 @@ var require_swift = __commonJS({
           {
             begin: /\(/,
             end: /\)/,
-            keywords: availabilityKeywords,
+            keywords: availabilityKeywords2,
             contains: [
               ...OPERATORS,
               NUMBER,
@@ -12675,30 +12675,30 @@ var require_swift = __commonJS({
       };
       const KEYWORD_ATTRIBUTE = {
         scope: "keyword",
-        match: concat(/@/, either(...keywordAttributes), lookahead(either(/\(/, /\s+/)))
+        match: concat3(/@/, either3(...keywordAttributes2), lookahead3(either3(/\(/, /\s+/)))
       };
       const USER_DEFINED_ATTRIBUTE = {
         scope: "meta",
-        match: concat(/@/, identifier)
+        match: concat3(/@/, identifier2)
       };
-      const ATTRIBUTES = [
+      const ATTRIBUTES5 = [
         AVAILABLE_ATTRIBUTE,
         KEYWORD_ATTRIBUTE,
         USER_DEFINED_ATTRIBUTE
       ];
       const TYPE = {
-        match: lookahead(/\b[A-Z]/),
+        match: lookahead3(/\b[A-Z]/),
         relevance: 0,
         contains: [
           {
             // Common Apple frameworks, for relevance boost
             className: "type",
-            match: concat(/(AV|CA|CF|CG|CI|CL|CM|CN|CT|MK|MP|MTK|MTL|NS|SCN|SK|UI|WK|XC)/, identifierCharacter, "+")
+            match: concat3(/(AV|CA|CF|CG|CI|CL|CM|CN|CT|MK|MP|MTK|MTL|NS|SCN|SK|UI|WK|XC)/, identifierCharacter2, "+")
           },
           {
             // Type identifier
             className: "type",
-            match: typeIdentifier,
+            match: typeIdentifier2,
             relevance: 0
           },
           {
@@ -12713,7 +12713,7 @@ var require_swift = __commonJS({
           },
           {
             // Protocol composition
-            match: concat(/\s+&\s+/, lookahead(typeIdentifier)),
+            match: concat3(/\s+&\s+/, lookahead3(typeIdentifier2)),
             relevance: 0
           }
         ]
@@ -12721,18 +12721,18 @@ var require_swift = __commonJS({
       const GENERIC_ARGUMENTS = {
         begin: /</,
         end: />/,
-        keywords: KEYWORDS,
+        keywords: KEYWORDS5,
         contains: [
           ...COMMENTS,
           ...KEYWORD_MODES,
-          ...ATTRIBUTES,
+          ...ATTRIBUTES5,
           OPERATOR_GUARD,
           TYPE
         ]
       };
       TYPE.contains.push(GENERIC_ARGUMENTS);
       const TUPLE_ELEMENT_NAME = {
-        match: concat(identifier, /\s*:/),
+        match: concat3(identifier2, /\s*:/),
         keywords: "_|0",
         relevance: 0
       };
@@ -12740,19 +12740,19 @@ var require_swift = __commonJS({
         begin: /\(/,
         end: /\)/,
         relevance: 0,
-        keywords: KEYWORDS,
+        keywords: KEYWORDS5,
         contains: [
           "self",
           TUPLE_ELEMENT_NAME,
           ...COMMENTS,
           REGEXP,
           ...KEYWORD_MODES,
-          ...BUILT_INS,
+          ...BUILT_INS5,
           ...OPERATORS,
           NUMBER,
           STRING,
           ...IDENTIFIERS,
-          ...ATTRIBUTES,
+          ...ATTRIBUTES5,
           TYPE
         ]
       };
@@ -12766,9 +12766,9 @@ var require_swift = __commonJS({
         ]
       };
       const FUNCTION_PARAMETER_NAME = {
-        begin: either(
-          lookahead(concat(identifier, /\s*:/)),
-          lookahead(concat(identifier, /\s+/, identifier, /\s*:/))
+        begin: either3(
+          lookahead3(concat3(identifier2, /\s*:/)),
+          lookahead3(concat3(identifier2, /\s+/, identifier2, /\s*:/))
         ),
         end: /:/,
         relevance: 0,
@@ -12779,14 +12779,14 @@ var require_swift = __commonJS({
           },
           {
             className: "params",
-            match: identifier
+            match: identifier2
           }
         ]
       };
       const FUNCTION_PARAMETERS = {
         begin: /\(/,
         end: /\)/,
-        keywords: KEYWORDS,
+        keywords: KEYWORDS5,
         contains: [
           FUNCTION_PARAMETER_NAME,
           ...COMMENTS,
@@ -12794,7 +12794,7 @@ var require_swift = __commonJS({
           ...OPERATORS,
           NUMBER,
           STRING,
-          ...ATTRIBUTES,
+          ...ATTRIBUTES5,
           TYPE,
           TUPLE
         ],
@@ -12805,7 +12805,7 @@ var require_swift = __commonJS({
         match: [
           /(func|macro)/,
           /\s+/,
-          either(QUOTED_IDENTIFIER.match, identifier, operator)
+          either3(QUOTED_IDENTIFIER.match, identifier2, operator2)
         ],
         className: {
           1: "keyword",
@@ -12838,7 +12838,7 @@ var require_swift = __commonJS({
         match: [
           /operator/,
           /\s+/,
-          operator
+          operator2
         ],
         className: {
           1: "keyword",
@@ -12849,7 +12849,7 @@ var require_swift = __commonJS({
         begin: [
           /precedencegroup/,
           /\s+/,
-          typeIdentifier
+          typeIdentifier2
         ],
         className: {
           1: "keyword",
@@ -12857,8 +12857,8 @@ var require_swift = __commonJS({
         },
         contains: [TYPE],
         keywords: [
-          ...precedencegroupKeywords,
-          ...literals
+          ...precedencegroupKeywords2,
+          ...literals2
         ],
         end: /}/
       };
@@ -12891,25 +12891,25 @@ var require_swift = __commonJS({
         begin: [
           /(struct|protocol|class|extension|enum|actor)/,
           /\s+/,
-          identifier,
+          identifier2,
           /\s*/
         ],
         beginScope: {
           1: "keyword",
           3: "title.class"
         },
-        keywords: KEYWORDS,
+        keywords: KEYWORDS5,
         contains: [
           GENERIC_PARAMETERS,
           ...KEYWORD_MODES,
           {
             begin: /:/,
             end: /\{/,
-            keywords: KEYWORDS,
+            keywords: KEYWORDS5,
             contains: [
               {
                 scope: "title.class.inherited",
-                match: typeIdentifier
+                match: typeIdentifier2
               },
               ...KEYWORD_MODES
             ],
@@ -12919,10 +12919,10 @@ var require_swift = __commonJS({
       };
       for (const variant of STRING.variants) {
         const interpolation = variant.contains.find((mode) => mode.label === "interpol");
-        interpolation.keywords = KEYWORDS;
+        interpolation.keywords = KEYWORDS5;
         const submodes = [
           ...KEYWORD_MODES,
-          ...BUILT_INS,
+          ...BUILT_INS5,
           ...OPERATORS,
           NUMBER,
           STRING,
@@ -12942,7 +12942,7 @@ var require_swift = __commonJS({
       }
       return {
         name: "Swift",
-        keywords: KEYWORDS,
+        keywords: KEYWORDS5,
         contains: [
           ...COMMENTS,
           FUNCTION_OR_MACRO,
@@ -12960,26 +12960,26 @@ var require_swift = __commonJS({
           },
           REGEXP,
           ...KEYWORD_MODES,
-          ...BUILT_INS,
+          ...BUILT_INS5,
           ...OPERATORS,
           NUMBER,
           STRING,
           ...IDENTIFIERS,
-          ...ATTRIBUTES,
+          ...ATTRIBUTES5,
           TYPE,
           TUPLE
         ]
       };
     }
-    module.exports = swift;
+    module.exports = swift2;
   }
 });
 
 // lib/languages/yaml.js
 var require_yaml = __commonJS({
   "lib/languages/yaml.js"(exports, module) {
-    function yaml(hljs) {
-      const LITERALS = "true false yes no null";
+    function yaml2(hljs) {
+      const LITERALS5 = "true false yes no null";
       const URI_CHARACTERS = "[\\w#;/?:@&=+$,.~*'()[\\]]+";
       const KEY = {
         className: "attr",
@@ -13068,7 +13068,7 @@ var require_yaml = __commonJS({
         end: ",",
         endsWithParent: true,
         excludeEnd: true,
-        keywords: LITERALS,
+        keywords: LITERALS5,
         relevance: 0
       };
       const OBJECT = {
@@ -13085,7 +13085,7 @@ var require_yaml = __commonJS({
         illegal: "\\n",
         relevance: 0
       };
-      const MODES = [
+      const MODES5 = [
         KEY,
         {
           className: "meta",
@@ -13150,8 +13150,8 @@ var require_yaml = __commonJS({
         },
         hljs.HASH_COMMENT_MODE,
         {
-          beginKeywords: LITERALS,
-          keywords: { literal: LITERALS }
+          beginKeywords: LITERALS5,
+          keywords: { literal: LITERALS5 }
         },
         TIMESTAMP,
         // numbers are any valid C-style number that
@@ -13166,7 +13166,7 @@ var require_yaml = __commonJS({
         SINGLE_QUOTE_STRING,
         STRING
       ];
-      const VALUE_MODES = [...MODES];
+      const VALUE_MODES = [...MODES5];
       VALUE_MODES.pop();
       VALUE_MODES.push(CONTAINER_STRING);
       VALUE_CONTAINER.contains = VALUE_MODES;
@@ -13174,18 +13174,18 @@ var require_yaml = __commonJS({
         name: "YAML",
         case_insensitive: true,
         aliases: ["yml"],
-        contains: MODES
+        contains: MODES5
       };
     }
-    module.exports = yaml;
+    module.exports = yaml2;
   }
 });
 
 // lib/languages/typescript.js
 var require_typescript = __commonJS({
   "lib/languages/typescript.js"(exports, module) {
-    var IDENT_RE = "[A-Za-z$_][0-9A-Za-z$_]*";
-    var KEYWORDS = [
+    var IDENT_RE3 = "[A-Za-z$_][0-9A-Za-z$_]*";
+    var KEYWORDS5 = [
       "as",
       // for exports
       "in",
@@ -13231,7 +13231,7 @@ var require_typescript = __commonJS({
       // It's reached stage 3, which is "recommended for implementation":
       "using"
     ];
-    var LITERALS = [
+    var LITERALS5 = [
       "true",
       "false",
       "null",
@@ -13239,7 +13239,7 @@ var require_typescript = __commonJS({
       "NaN",
       "Infinity"
     ];
-    var TYPES = [
+    var TYPES5 = [
       // Fundamental objects
       "Object",
       "Function",
@@ -13290,7 +13290,7 @@ var require_typescript = __commonJS({
       // WebAssembly
       "WebAssembly"
     ];
-    var ERROR_TYPES = [
+    var ERROR_TYPES5 = [
       "Error",
       "EvalError",
       "InternalError",
@@ -13300,7 +13300,7 @@ var require_typescript = __commonJS({
       "TypeError",
       "URIError"
     ];
-    var BUILT_IN_GLOBALS = [
+    var BUILT_IN_GLOBALS5 = [
       "setInterval",
       "setTimeout",
       "clearInterval",
@@ -13319,7 +13319,7 @@ var require_typescript = __commonJS({
       "escape",
       "unescape"
     ];
-    var BUILT_IN_VARIABLES = [
+    var BUILT_IN_VARIABLES3 = [
       "arguments",
       "this",
       "super",
@@ -13333,19 +13333,19 @@ var require_typescript = __commonJS({
       "global"
       // Node.js
     ];
-    var BUILT_INS = [].concat(
-      BUILT_IN_GLOBALS,
-      TYPES,
-      ERROR_TYPES
+    var BUILT_INS5 = [].concat(
+      BUILT_IN_GLOBALS5,
+      TYPES5,
+      ERROR_TYPES5
     );
-    function javascript(hljs) {
+    function javascript3(hljs) {
       const regex = hljs.regex;
       const hasClosingTag = (match, { after }) => {
         const tag = "</" + match[0].slice(1);
         const pos = match.input.indexOf(tag, after);
         return pos !== -1;
       };
-      const IDENT_RE$1 = IDENT_RE;
+      const IDENT_RE$1 = IDENT_RE3;
       const FRAGMENT = {
         begin: "<>",
         end: "</>"
@@ -13392,21 +13392,21 @@ var require_typescript = __commonJS({
         }
       };
       const KEYWORDS$1 = {
-        $pattern: IDENT_RE,
-        keyword: KEYWORDS,
-        literal: LITERALS,
-        built_in: BUILT_INS,
-        "variable.language": BUILT_IN_VARIABLES
+        $pattern: IDENT_RE3,
+        keyword: KEYWORDS5,
+        literal: LITERALS5,
+        built_in: BUILT_INS5,
+        "variable.language": BUILT_IN_VARIABLES3
       };
-      const decimalDigits2 = "[0-9](_?[0-9])*";
-      const frac2 = `\\.(${decimalDigits2})`;
+      const decimalDigits4 = "[0-9](_?[0-9])*";
+      const frac4 = `\\.(${decimalDigits4})`;
       const decimalInteger = `0|[1-9](_?[0-9])*|0[0-7]*[89][0-9]*`;
       const NUMBER = {
         className: "number",
         variants: [
           // DecimalLiteral
-          { begin: `(\\b(${decimalInteger})((${frac2})|\\.)?|(${frac2}))[eE][+-]?(${decimalDigits2})\\b` },
-          { begin: `\\b(${decimalInteger})\\b((${frac2})\\b|\\.)?|(${frac2})\\b` },
+          { begin: `(\\b(${decimalInteger})((${frac4})|\\.)?|(${frac4}))[eE][+-]?(${decimalDigits4})\\b` },
+          { begin: `\\b(${decimalInteger})\\b((${frac4})\\b|\\.)?|(${frac4})\\b` },
           // DecimalBigIntegerLiteral
           { begin: `\\b(0|[1-9](_?[0-9])*)n\\b` },
           // NonDecimalIntegerLiteral
@@ -13621,8 +13621,8 @@ var require_typescript = __commonJS({
         keywords: {
           _: [
             // se we still get relevance credit for JS library classes
-            ...TYPES,
-            ...ERROR_TYPES
+            ...TYPES5,
+            ...ERROR_TYPES5
           ]
         }
       };
@@ -13670,7 +13670,7 @@ var require_typescript = __commonJS({
         match: regex.concat(
           /\b/,
           noneOf([
-            ...BUILT_IN_GLOBALS,
+            ...BUILT_IN_GLOBALS5,
             "super",
             "import",
             "await"
@@ -13885,11 +13885,11 @@ var require_typescript = __commonJS({
         ]
       };
     }
-    function typescript(hljs) {
+    function typescript2(hljs) {
       const regex = hljs.regex;
-      const tsLanguage = javascript(hljs);
-      const IDENT_RE$1 = IDENT_RE;
-      const TYPES2 = [
+      const tsLanguage = javascript3(hljs);
+      const IDENT_RE$1 = IDENT_RE3;
+      const TYPES6 = [
         "any",
         "void",
         "number",
@@ -13918,7 +13918,7 @@ var require_typescript = __commonJS({
         excludeEnd: true,
         keywords: {
           keyword: "interface extends",
-          built_in: TYPES2
+          built_in: TYPES6
         },
         contains: [tsLanguage.exports.CLASS_REFERENCE]
       };
@@ -13943,11 +13943,11 @@ var require_typescript = __commonJS({
         "satisfies"
       ];
       const KEYWORDS$1 = {
-        $pattern: IDENT_RE,
-        keyword: KEYWORDS.concat(TS_SPECIFIC_KEYWORDS),
-        literal: LITERALS,
-        built_in: BUILT_INS.concat(TYPES2),
-        "variable.language": BUILT_IN_VARIABLES
+        $pattern: IDENT_RE3,
+        keyword: KEYWORDS5.concat(TS_SPECIFIC_KEYWORDS),
+        literal: LITERALS5,
+        built_in: BUILT_INS5.concat(TYPES6),
+        "variable.language": BUILT_IN_VARIABLES3
       };
       const DECORATOR = {
         className: "meta",
@@ -13962,7 +13962,7 @@ var require_typescript = __commonJS({
       };
       Object.assign(tsLanguage.keywords, KEYWORDS$1);
       tsLanguage.exports.PARAMS_CONTAINS.push(DECORATOR);
-      const ATTRIBUTE_HIGHLIGHT = tsLanguage.contains.find((c) => c.scope === "attr");
+      const ATTRIBUTE_HIGHLIGHT = tsLanguage.contains.find((c2) => c2.scope === "attr");
       const OPTIONAL_KEY_OR_ARGUMENT = Object.assign(
         {},
         ATTRIBUTE_HIGHLIGHT,
@@ -13998,7 +13998,7 @@ var require_typescript = __commonJS({
       });
       return tsLanguage;
     }
-    module.exports = typescript;
+    module.exports = typescript2;
   }
 });
 
@@ -14321,7 +14321,7 @@ function clojure(hljs) {
   const SYMBOLSTART = "a-zA-Z_\\-!.?+*=<>&'";
   const SYMBOL_RE = "[#]?[" + SYMBOLSTART + "][" + SYMBOLSTART + "0-9/;:$#]*";
   const globals = "def defonce defprotocol defstruct defmulti defmethod defn- defn defmacro deftype defrecord";
-  const keywords = {
+  const keywords2 = {
     $pattern: SYMBOL_RE,
     built_in: (
       // Clojure keywords
@@ -14405,7 +14405,7 @@ function clojure(hljs) {
     relevance: 0
   };
   const NAME = {
-    keywords,
+    keywords: keywords2,
     className: "name",
     begin: SYMBOL_RE,
     relevance: 0,
@@ -14688,7 +14688,7 @@ function dart(hljs) {
     "with",
     "yield"
   ];
-  const KEYWORDS = {
+  const KEYWORDS5 = {
     keyword: BASIC_KEYWORDS,
     built_in: BUILT_IN_TYPES.concat(NULLABLE_BUILT_IN_TYPES).concat([
       // dart:core
@@ -14722,7 +14722,7 @@ function dart(hljs) {
   };
   return {
     name: "Dart",
-    keywords: KEYWORDS,
+    keywords: KEYWORDS5,
     contains: [
       STRING,
       hljs.COMMENT(
@@ -14770,7 +14770,7 @@ function dart(hljs) {
 
 // es/languages/dockerfile.js
 function dockerfile(hljs) {
-  const KEYWORDS = [
+  const KEYWORDS5 = [
     "from",
     "maintainer",
     "expose",
@@ -14784,7 +14784,7 @@ function dockerfile(hljs) {
     name: "Dockerfile",
     aliases: ["docker"],
     case_insensitive: true,
-    keywords: KEYWORDS,
+    keywords: KEYWORDS5,
     contains: [
       hljs.HASH_COMMENT_MODE,
       hljs.APOS_STRING_MODE,
@@ -14807,7 +14807,7 @@ function elixir(hljs) {
   const regex = hljs.regex;
   const ELIXIR_IDENT_RE = "[a-zA-Z_][a-zA-Z0-9_.]*(!|\\?)?";
   const ELIXIR_METHOD_RE = "[a-zA-Z_]\\w*[!?=]?|[-+~]@|<<|>>|=~|===?|<=>|[<>]=?|\\*\\*|[-/+%^&*~`|]|\\[\\]=?";
-  const KEYWORDS = [
+  const KEYWORDS5 = [
     "after",
     "alias",
     "and",
@@ -14841,15 +14841,15 @@ function elixir(hljs) {
     "when",
     "with|0"
   ];
-  const LITERALS = [
+  const LITERALS5 = [
     "false",
     "nil",
     "true"
   ];
   const KWS = {
     $pattern: ELIXIR_IDENT_RE,
-    keyword: KEYWORDS,
-    literal: LITERALS
+    keyword: KEYWORDS5,
+    literal: LITERALS5
   };
   const SUBST = {
     className: "subst",
@@ -15120,7 +15120,7 @@ function elm(hljs) {
     end: "'",
     illegal: "."
   };
-  const KEYWORDS = [
+  const KEYWORDS5 = [
     "let",
     "in",
     "if",
@@ -15145,7 +15145,7 @@ function elm(hljs) {
   ];
   return {
     name: "Elm",
-    keywords: KEYWORDS,
+    keywords: KEYWORDS5,
     contains: [
       // Top-level constructions.
       {
@@ -15428,8 +15428,8 @@ function erlang(hljs) {
 
 // es/languages/haskell.js
 function haskell(hljs) {
-  const decimalDigits2 = "([0-9]_*)+";
-  const hexDigits2 = "([0-9a-fA-F]_*)+";
+  const decimalDigits4 = "([0-9]_*)+";
+  const hexDigits4 = "([0-9a-fA-F]_*)+";
   const binaryDigits = "([01]_*)+";
   const octalDigits = "([0-7]_*)+";
   const ascSymbol = "[!#$%&*+.\\/<=>?@\\\\^~-]";
@@ -15493,9 +15493,9 @@ function haskell(hljs) {
     relevance: 0,
     variants: [
       // decimal floating-point-literal (subsumes decimal-literal)
-      { match: `\\b(${decimalDigits2})(\\.(${decimalDigits2}))?([eE][+-]?(${decimalDigits2}))?\\b` },
+      { match: `\\b(${decimalDigits4})(\\.(${decimalDigits4}))?([eE][+-]?(${decimalDigits4}))?\\b` },
       // hexadecimal floating-point-literal (subsumes hexadecimal-literal)
-      { match: `\\b0[xX]_*(${hexDigits2})(\\.(${hexDigits2}))?([pP][+-]?(${decimalDigits2}))?\\b` },
+      { match: `\\b0[xX]_*(${hexDigits4})(\\.(${hexDigits4}))?([pP][+-]?(${decimalDigits4}))?\\b` },
       // octal-literal
       { match: `\\b0[oO](${octalDigits})\\b` },
       // binary-literal
@@ -15882,14 +15882,14 @@ function julia(hljs) {
     "WeakKeyDict",
     "WeakRef"
   ];
-  const KEYWORDS = {
+  const KEYWORDS5 = {
     $pattern: VARIABLE_NAME_RE,
     keyword: KEYWORD_LIST,
     literal: LITERAL_LIST,
     built_in: BUILT_IN_LIST
   };
   const DEFAULT = {
-    keywords: KEYWORDS,
+    keywords: KEYWORDS5,
     illegal: /<\//
   };
   const NUMBER = {
@@ -15912,7 +15912,7 @@ function julia(hljs) {
     className: "subst",
     begin: /\$\(/,
     end: /\)/,
-    keywords: KEYWORDS
+    keywords: KEYWORDS5
   };
   const INTERPOLATED_VARIABLE = {
     className: "variable",
@@ -16343,7 +16343,7 @@ function nginx(hljs) {
       { begin: regex.concat(/[$@]/, hljs.UNDERSCORE_IDENT_RE) }
     ]
   };
-  const LITERALS = [
+  const LITERALS5 = [
     "on",
     "off",
     "yes",
@@ -16373,7 +16373,7 @@ function nginx(hljs) {
     endsWithParent: true,
     keywords: {
       $pattern: /[a-z_]{2,}|\/dev\/poll/,
-      literal: LITERALS
+      literal: LITERALS5
     },
     relevance: 0,
     illegal: "=>",
@@ -16477,7 +16477,7 @@ function nginx(hljs) {
 
 // es/languages/nim.js
 function nim(hljs) {
-  const TYPES = [
+  const TYPES5 = [
     "int",
     "int8",
     "int16",
@@ -16525,7 +16525,7 @@ function nim(hljs) {
     "cstringarray",
     "semistatic"
   ];
-  const KEYWORDS = [
+  const KEYWORDS5 = [
     "addr",
     "and",
     "as",
@@ -16598,23 +16598,23 @@ function nim(hljs) {
     "xor",
     "yield"
   ];
-  const BUILT_INS = [
+  const BUILT_INS5 = [
     "stdin",
     "stdout",
     "stderr",
     "result"
   ];
-  const LITERALS = [
+  const LITERALS5 = [
     "true",
     "false"
   ];
   return {
     name: "Nim",
     keywords: {
-      keyword: KEYWORDS,
-      literal: LITERALS,
-      type: TYPES,
-      built_in: BUILT_INS
+      keyword: KEYWORDS5,
+      literal: LITERALS5,
+      type: TYPES5,
+      built_in: BUILT_INS5
     },
     contains: [
       {
@@ -16659,7 +16659,7 @@ function nim(hljs) {
 // es/languages/nix.js
 function nix(hljs) {
   const regex = hljs.regex;
-  const KEYWORDS = {
+  const KEYWORDS5 = {
     keyword: [
       "assert",
       "else",
@@ -16923,7 +16923,7 @@ function nix(hljs) {
     scope: "subst",
     begin: /\$\{/,
     end: /\}/,
-    keywords: KEYWORDS
+    keywords: KEYWORDS5
   };
   const ESCAPED_DOUBLEQUOTE = {
     scope: "char.escape",
@@ -16998,7 +16998,7 @@ function nix(hljs) {
   return {
     name: "Nix",
     aliases: ["nixos"],
-    keywords: KEYWORDS,
+    keywords: KEYWORDS5,
     contains: EXPRESSIONS.concat(REPL)
   };
 }
@@ -17071,7 +17071,7 @@ function ocaml(hljs) {
 
 // es/languages/powershell.js
 function powershell(hljs) {
-  const TYPES = [
+  const TYPES5 = [
     "string",
     "char",
     "byte",
@@ -17089,7 +17089,7 @@ function powershell(hljs) {
   ];
   const VALID_VERBS = "Add|Clear|Close|Copy|Enter|Exit|Find|Format|Get|Hide|Join|Lock|Move|New|Open|Optimize|Pop|Push|Redo|Remove|Rename|Reset|Resize|Search|Select|Set|Show|Skip|Split|Step|Switch|Undo|Unlock|Watch|Backup|Checkpoint|Compare|Compress|Convert|ConvertFrom|ConvertTo|Dismount|Edit|Expand|Export|Group|Import|Initialize|Limit|Merge|Mount|Out|Publish|Restore|Save|Sync|Unpublish|Update|Approve|Assert|Build|Complete|Confirm|Deny|Deploy|Disable|Enable|Install|Invoke|Register|Request|Restart|Resume|Start|Stop|Submit|Suspend|Uninstall|Unregister|Wait|Debug|Measure|Ping|Repair|Resolve|Test|Trace|Connect|Disconnect|Read|Receive|Send|Write|Block|Grant|Protect|Revoke|Unblock|Unprotect|Use|ForEach|Sort|Tee|Where";
   const COMPARISON_OPERATORS = "-and|-as|-band|-bnot|-bor|-bxor|-casesensitive|-ccontains|-ceq|-cge|-cgt|-cle|-clike|-clt|-cmatch|-cne|-cnotcontains|-cnotlike|-cnotmatch|-contains|-creplace|-csplit|-eq|-exact|-f|-file|-ge|-gt|-icontains|-ieq|-ige|-igt|-ile|-ilike|-ilt|-imatch|-in|-ine|-inotcontains|-inotlike|-inotmatch|-ireplace|-is|-isnot|-isplit|-join|-le|-like|-lt|-match|-ne|-not|-notcontains|-notin|-notlike|-notmatch|-or|-regex|-replace|-shl|-shr|-split|-wildcard|-xor";
-  const KEYWORDS = {
+  const KEYWORDS5 = {
     $pattern: /-?[A-z\.\-]+\b/,
     keyword: "if else foreach return do while until elseif begin for trap data dynamicparam end break throw param continue finally in switch exit filter try process catch hidden static parameter",
     // "echo" relevance has been set to 0 to avoid auto-detect conflicts with shell transcripts
@@ -17258,7 +17258,7 @@ function powershell(hljs) {
       {
         className: "keyword",
         begin: "(".concat(
-          KEYWORDS.keyword.toString().replace(
+          KEYWORDS5.keyword.toString().replace(
             /\s/g,
             "|"
           ),
@@ -17294,7 +17294,7 @@ function powershell(hljs) {
       "self",
       GENTLEMANS_SET,
       {
-        begin: "(" + TYPES.join("|") + ")",
+        begin: "(" + TYPES5.join("|") + ")",
         className: "built_in",
         relevance: 0
       },
@@ -17314,7 +17314,7 @@ function powershell(hljs) {
       "ps1"
     ],
     case_insensitive: true,
-    keywords: KEYWORDS,
+    keywords: KEYWORDS5,
     contains: GENTLEMANS_SET.concat(
       PS_CLASS,
       PS_FUNCTION,
@@ -17327,7 +17327,7 @@ function powershell(hljs) {
 
 // es/languages/protobuf.js
 function protobuf(hljs) {
-  const KEYWORDS = [
+  const KEYWORDS5 = [
     "package",
     "import",
     "option",
@@ -17337,7 +17337,7 @@ function protobuf(hljs) {
     "group",
     "oneof"
   ];
-  const TYPES = [
+  const TYPES5 = [
     "double",
     "float",
     "int32",
@@ -17368,8 +17368,8 @@ function protobuf(hljs) {
     name: "Protocol Buffers",
     aliases: ["proto"],
     keywords: {
-      keyword: KEYWORDS,
-      type: TYPES,
+      keyword: KEYWORDS5,
+      type: TYPES5,
       literal: [
         "true",
         "false"
@@ -17593,7 +17593,7 @@ function scheme(hljs) {
   const SCHEME_IDENT_RE = "[^\\(\\)\\[\\]\\{\\}\",'`;#|\\\\\\s]+";
   const SCHEME_SIMPLE_NUMBER_RE = "(-|\\+)?\\d+([./]\\d+)?";
   const SCHEME_COMPLEX_NUMBER_RE = SCHEME_SIMPLE_NUMBER_RE + "[+\\-]" + SCHEME_SIMPLE_NUMBER_RE + "i";
-  const KEYWORDS = {
+  const KEYWORDS5 = {
     $pattern: SCHEME_IDENT_RE,
     built_in: "case-lambda call/cc class define-class exit-handler field import inherit init-field interface let*-values let-values let/ec mixin opt-lambda override protect provide public rename require require-for-syntax syntax syntax-case syntax-error unit/sig unless when with-syntax and begin call-with-current-continuation call-with-input-file call-with-output-file case cond define define-syntax delay do dynamic-wind else for-each if lambda let let* let-syntax letrec letrec-syntax map or syntax-rules ' * + , ,@ - ... / ; < <= = => > >= ` abs acos angle append apply asin assoc assq assv atan boolean? caar cadr call-with-input-file call-with-output-file call-with-values car cdddar cddddr cdr ceiling char->integer char-alphabetic? char-ci<=? char-ci<? char-ci=? char-ci>=? char-ci>? char-downcase char-lower-case? char-numeric? char-ready? char-upcase char-upper-case? char-whitespace? char<=? char<? char=? char>=? char>? char? close-input-port close-output-port complex? cons cos current-input-port current-output-port denominator display eof-object? eq? equal? eqv? eval even? exact->inexact exact? exp expt floor force gcd imag-part inexact->exact inexact? input-port? integer->char integer? interaction-environment lcm length list list->string list->vector list-ref list-tail list? load log magnitude make-polar make-rectangular make-string make-vector max member memq memv min modulo negative? newline not null-environment null? number->string number? numerator odd? open-input-file open-output-file output-port? pair? peek-char port? positive? procedure? quasiquote quote quotient rational? rationalize read read-char real-part real? remainder reverse round scheme-report-environment set! set-car! set-cdr! sin sqrt string string->list string->number string->symbol string-append string-ci<=? string-ci<? string-ci=? string-ci>=? string-ci>? string-copy string-fill! string-length string-ref string-set! string<=? string<? string=? string>=? string>? string? substring symbol->string symbol? tan transcript-off transcript-on truncate values vector vector->list vector-fill! vector-length vector-ref vector-set! with-input-from-file with-output-to-file write write-char zero?"
   };
@@ -17662,7 +17662,7 @@ function scheme(hljs) {
     className: "name",
     relevance: 0,
     begin: SCHEME_IDENT_RE,
-    keywords: KEYWORDS
+    keywords: KEYWORDS5
   };
   const LAMBDA = {
     begin: /lambda/,
@@ -17925,7 +17925,7 @@ function variants(variants2, obj = {}) {
 }
 function groovy(hljs) {
   const regex = hljs.regex;
-  const IDENT_RE = "[A-Za-z0-9_$]+";
+  const IDENT_RE3 = "[A-Za-z0-9_$]+";
   const COMMENT = variants([
     hljs.C_LINE_COMMENT_MODE,
     hljs.C_BLOCK_COMMENT_MODE,
@@ -17985,7 +17985,7 @@ function groovy(hljs) {
       3: "title.class"
     }
   };
-  const TYPES = [
+  const TYPES5 = [
     "byte",
     "short",
     "char",
@@ -17996,7 +17996,7 @@ function groovy(hljs) {
     "double",
     "void"
   ];
-  const KEYWORDS = [
+  const KEYWORDS5 = [
     // groovy specific keywords
     "def",
     "as",
@@ -18044,8 +18044,8 @@ function groovy(hljs) {
     keywords: {
       "variable.language": "this super",
       literal: "true false null",
-      type: TYPES,
-      keyword: KEYWORDS
+      type: TYPES5,
+      keyword: KEYWORDS5
     },
     contains: [
       hljs.SHEBANG({
@@ -18065,7 +18065,7 @@ function groovy(hljs) {
       {
         // highlight map keys and named parameters as attrs
         className: "attr",
-        begin: IDENT_RE + "[ 	]*:",
+        begin: IDENT_RE3 + "[ 	]*:",
         relevance: 0
       },
       {
@@ -18085,9 +18085,9 @@ function groovy(hljs) {
       {
         // highlight labeled statements
         className: "symbol",
-        begin: "^[ 	]*" + regex.lookahead(IDENT_RE + ":"),
+        begin: "^[ 	]*" + regex.lookahead(IDENT_RE3 + ":"),
         excludeBegin: true,
-        end: IDENT_RE + ":",
+        end: IDENT_RE3 + ":",
         relevance: 0
       }
     ],
@@ -18095,29 +18095,27305 @@ function groovy(hljs) {
   };
 }
 
+// es/languages/c.js
+function c(hljs) {
+  const regex = hljs.regex;
+  const C_LINE_COMMENT_MODE = hljs.COMMENT("//", "$", { contains: [{ begin: /\\\n/ }] });
+  const DECLTYPE_AUTO_RE = "decltype\\(auto\\)";
+  const NAMESPACE_RE = "[a-zA-Z_]\\w*::";
+  const TEMPLATE_ARGUMENT_RE = "<[^<>]+>";
+  const FUNCTION_TYPE_RE = "(" + DECLTYPE_AUTO_RE + "|" + regex.optional(NAMESPACE_RE) + "[a-zA-Z_]\\w*" + regex.optional(TEMPLATE_ARGUMENT_RE) + ")";
+  const ATOMIC_TYPES = regex.concat(/\batomic_/, regex.either(
+    "bool",
+    "char",
+    "schar",
+    "uchar",
+    "short",
+    "ushort",
+    "int",
+    "uint",
+    "long",
+    "ulong",
+    "llong",
+    "ullong",
+    "char16_t",
+    "char32_t",
+    "wchar_t",
+    "int_least8_t",
+    "uint_least8_t",
+    "int_least16_t",
+    "uint_least16_t",
+    "int_least32_t",
+    "uint_least32_t",
+    "int_least64_t",
+    "uint_least64_t",
+    "int_fast8_t",
+    "uint_fast8_t",
+    "int_fast16_t",
+    "uint_fast16_t",
+    "int_fast32_t",
+    "uint_fast32_t",
+    "int_fast64_t",
+    "uint_fast64_t",
+    "intptr_t",
+    "uintptr_t",
+    "size_t",
+    "ptrdiff_t",
+    "intmax_t",
+    "uintmax_t"
+  ), /\b/);
+  const TYPES5 = {
+    className: "type",
+    variants: [
+      { begin: "\\b[a-z\\d_]*_t\\b" },
+      { match: ATOMIC_TYPES }
+    ]
+  };
+  const CHARACTER_ESCAPES = "\\\\(x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4,8}|[0-7]{3}|\\S)";
+  const STRINGS = {
+    className: "string",
+    variants: [
+      {
+        begin: '(u8?|U|L)?"',
+        end: '"',
+        illegal: "\\n",
+        contains: [hljs.BACKSLASH_ESCAPE]
+      },
+      {
+        begin: "(u8?|U|L)?'(" + CHARACTER_ESCAPES + "|.)",
+        end: "'",
+        illegal: "."
+      },
+      // https://en.cppreference.com/w/cpp/language/string_literal
+      // a d-char-sequence never contains parentheses, backslashes or whitespace;
+      // quotes are excluded as well so the closing delimiter cannot swallow the
+      // quote that actually terminates the literal
+      hljs.END_SAME_AS_BEGIN({
+        begin: /(?:u8?|U|L)?R"([^()\\\s"]{0,16})\(/,
+        end: /\)([^()\\\s"]{0,16})"/
+      })
+    ]
+  };
+  const NUMBERS = {
+    className: "number",
+    variants: [
+      { match: /\b(0b[01']+)/ },
+      { match: /(-?)\b([\d']+(\.[\d']*)?|\.[\d']+)((ll|LL|l|L)(u|U)?|(u|U)(ll|LL|l|L)?|f|F|b|B)/ },
+      { match: /(-?)\b(0[xX][a-fA-F0-9]+(?:'[a-fA-F0-9]+)*(?:\.[a-fA-F0-9]*(?:'[a-fA-F0-9]*)*)?(?:[pP][-+]?[0-9]+)?(l|L)?(u|U)?)/ },
+      { match: /(-?)\b\d+(?:'\d+)*(?:\.\d*(?:'\d*)*)?(?:[eE][-+]?\d+)?/ }
+    ],
+    relevance: 0
+  };
+  const PREPROCESSOR_INCLUDE = {
+    scope: "meta",
+    begin: /#\s*include\b/,
+    end: /$/,
+    keywords: { keyword: "include" },
+    contains: [
+      {
+        // the `\` at the end of a line signaling continuation
+        begin: /\\\n/
+      },
+      STRINGS,
+      {
+        scope: "string",
+        begin: /<.*?>/
+      },
+      C_LINE_COMMENT_MODE,
+      hljs.C_BLOCK_COMMENT_MODE
+    ]
+  };
+  const PREPROCESSOR = {
+    className: "meta",
+    begin: /#\s*[a-z]+\b/,
+    end: /$/,
+    keywords: { keyword: "if else elif endif define undef warning error line pragma _Pragma ifdef ifndef elifdef elifndef include" },
+    contains: [
+      {
+        begin: /\\\n/,
+        relevance: 0
+      },
+      hljs.inherit(STRINGS, { className: "string" }),
+      C_LINE_COMMENT_MODE,
+      hljs.C_BLOCK_COMMENT_MODE
+    ]
+  };
+  const PREPROCESSORS = [
+    PREPROCESSOR_INCLUDE,
+    PREPROCESSOR
+  ];
+  const TITLE_MODE = {
+    className: "title",
+    begin: regex.optional(NAMESPACE_RE) + hljs.IDENT_RE,
+    relevance: 0
+  };
+  const FUNCTION_TITLE = regex.optional(NAMESPACE_RE) + hljs.IDENT_RE + "\\s*\\(";
+  const MAX_FUNCTION_TYPE_TOKENS = 12;
+  const C_KEYWORDS = [
+    "asm",
+    "auto",
+    "break",
+    "case",
+    "continue",
+    "default",
+    "do",
+    "else",
+    "enum",
+    "extern",
+    "for",
+    "fortran",
+    "goto",
+    "if",
+    "inline",
+    "register",
+    "restrict",
+    "return",
+    "sizeof",
+    "typeof",
+    "typeof_unqual",
+    "struct",
+    "switch",
+    "typedef",
+    "union",
+    "volatile",
+    "while",
+    "_Alignas",
+    "_Alignof",
+    "_Atomic",
+    "_Generic",
+    "_Noreturn",
+    "_Static_assert",
+    "_Thread_local",
+    // aliases
+    "alignas",
+    "alignof",
+    "noreturn",
+    "static_assert",
+    "thread_local",
+    // not a C keyword but is, for all intents and purposes, treated exactly like one.
+    "_Pragma"
+  ];
+  const C_TYPES = [
+    "float",
+    "double",
+    "signed",
+    "unsigned",
+    "int",
+    "short",
+    "long",
+    "char",
+    "void",
+    "_Bool",
+    "_BitInt",
+    "_Complex",
+    "_Imaginary",
+    "_Decimal32",
+    "_Decimal64",
+    "_Decimal96",
+    "_Decimal128",
+    "_Decimal64x",
+    "_Decimal128x",
+    "_Float16",
+    "_Float32",
+    "_Float64",
+    "_Float128",
+    "_Float32x",
+    "_Float64x",
+    "_Float128x",
+    // modifiers
+    "const",
+    "static",
+    "constexpr",
+    // aliases
+    "complex",
+    "bool",
+    "imaginary"
+  ];
+  const KEYWORDS5 = {
+    keyword: C_KEYWORDS,
+    type: C_TYPES,
+    literal: "true false NULL",
+    // TODO: apply hinting work similar to what was done in cpp.js
+    built_in: "std string wstring cin cout cerr clog stdin stdout stderr stringstream istringstream ostringstream auto_ptr deque list queue stack vector map set pair bitset multiset multimap unordered_set unordered_map unordered_multiset unordered_multimap priority_queue make_pair array shared_ptr abort terminate abs acos asin atan2 atan calloc ceil cosh cos exit exp fabs floor fmod fprintf fputs free frexp fscanf future isalnum isalpha iscntrl isdigit isgraph islower isprint ispunct isspace isupper isxdigit tolower toupper labs ldexp log10 log malloc realloc memchr memcmp memcpy memset modf pow printf putchar puts scanf sinh sin snprintf sprintf sqrt sscanf strcat strchr strcmp strcpy strcspn strlen strncat strncmp strncpy strpbrk strrchr strspn strstr tanh tan vfprintf vprintf vsprintf endl initializer_list unique_ptr"
+  };
+  const EXPRESSION_CONTAINS = [
+    ...PREPROCESSORS,
+    TYPES5,
+    C_LINE_COMMENT_MODE,
+    hljs.C_BLOCK_COMMENT_MODE,
+    NUMBERS,
+    STRINGS
+  ];
+  const EXPRESSION_CONTEXT = {
+    // This mode covers expression context where we can't expect a function
+    // definition and shouldn't highlight anything that looks like one:
+    // `return some()`, `else if()`, `(x*sum(1, 2))`
+    variants: [
+      {
+        begin: /=/,
+        end: /;/
+      },
+      {
+        begin: /\(/,
+        end: /\)/
+      },
+      {
+        beginKeywords: "new throw return else",
+        end: /;/
+      }
+    ],
+    keywords: KEYWORDS5,
+    contains: EXPRESSION_CONTAINS.concat([
+      {
+        begin: /\(/,
+        end: /\)/,
+        keywords: KEYWORDS5,
+        contains: EXPRESSION_CONTAINS.concat(["self"]),
+        relevance: 0
+      }
+    ]),
+    relevance: 0
+  };
+  const FUNCTION_DECLARATION = {
+    begin: "(" + FUNCTION_TYPE_RE + "[\\*&\\s]+){1," + MAX_FUNCTION_TYPE_TOKENS + "}" + FUNCTION_TITLE,
+    returnBegin: true,
+    end: /[{;=]/,
+    excludeEnd: true,
+    keywords: KEYWORDS5,
+    illegal: /[^\w\s\*&:<>.]/,
+    contains: [
+      {
+        // to prevent it from being confused as the function title
+        begin: DECLTYPE_AUTO_RE,
+        keywords: KEYWORDS5,
+        relevance: 0
+      },
+      {
+        begin: FUNCTION_TITLE,
+        returnBegin: true,
+        contains: [hljs.inherit(TITLE_MODE, { className: "title.function" })],
+        relevance: 0
+      },
+      // allow for multiple declarations, e.g.:
+      // extern void f(int), g(char);
+      {
+        relevance: 0,
+        match: /,/
+      },
+      {
+        className: "params",
+        begin: /\(/,
+        end: /\)/,
+        keywords: KEYWORDS5,
+        relevance: 0,
+        contains: [
+          C_LINE_COMMENT_MODE,
+          hljs.C_BLOCK_COMMENT_MODE,
+          STRINGS,
+          NUMBERS,
+          TYPES5,
+          // Count matching parentheses.
+          {
+            begin: /\(/,
+            end: /\)/,
+            keywords: KEYWORDS5,
+            relevance: 0,
+            contains: [
+              "self",
+              C_LINE_COMMENT_MODE,
+              hljs.C_BLOCK_COMMENT_MODE,
+              STRINGS,
+              NUMBERS,
+              TYPES5
+            ]
+          }
+        ]
+      },
+      TYPES5,
+      C_LINE_COMMENT_MODE,
+      hljs.C_BLOCK_COMMENT_MODE,
+      ...PREPROCESSORS
+    ]
+  };
+  return {
+    name: "C",
+    aliases: ["h"],
+    keywords: KEYWORDS5,
+    // Until differentiations are added between `c` and `cpp`, `c` will
+    // not be auto-detected to avoid auto-detect conflicts between C and C++
+    disableAutodetect: true,
+    illegal: "</",
+    contains: [].concat(
+      EXPRESSION_CONTEXT,
+      FUNCTION_DECLARATION,
+      EXPRESSION_CONTAINS,
+      [
+        ...PREPROCESSORS,
+        {
+          begin: hljs.IDENT_RE + "::",
+          keywords: KEYWORDS5
+        },
+        {
+          className: "class",
+          beginKeywords: "enum class struct union",
+          end: /[{;:<>=]/,
+          contains: [
+            { beginKeywords: "final class struct" },
+            hljs.TITLE_MODE
+          ]
+        }
+      ]
+    ),
+    exports: {
+      preprocessor: PREPROCESSOR,
+      strings: STRINGS,
+      keywords: KEYWORDS5
+    }
+  };
+}
+
+// es/languages/cpp.js
+function cpp(hljs) {
+  const regex = hljs.regex;
+  const C_LINE_COMMENT_MODE = hljs.COMMENT("//", "$", { contains: [{ begin: /\\\n/ }] });
+  const DECLTYPE_AUTO_RE = "decltype\\(auto\\)";
+  const NAMESPACE_RE = "[a-zA-Z_]\\w*::";
+  const TEMPLATE_ARGUMENT_RE = "<[^<>]+>";
+  const FUNCTION_TYPE_RE = "(?!struct)(" + DECLTYPE_AUTO_RE + "|" + regex.optional(NAMESPACE_RE) + "[a-zA-Z_]\\w*" + regex.optional(TEMPLATE_ARGUMENT_RE) + ")";
+  const CPP_PRIMITIVE_TYPES = {
+    className: "type",
+    begin: "\\b[a-z\\d_]*_t\\b"
+  };
+  const CHARACTER_ESCAPES = "\\\\(x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4,8}|[0-7]{3}|\\S)";
+  const STRINGS = {
+    className: "string",
+    variants: [
+      {
+        begin: '(u8?|U|L)?"',
+        end: '"',
+        illegal: "\\n",
+        contains: [hljs.BACKSLASH_ESCAPE]
+      },
+      {
+        begin: "(u8?|U|L)?'(" + CHARACTER_ESCAPES + "|.)",
+        end: "'",
+        illegal: "."
+      },
+      // https://en.cppreference.com/w/cpp/language/string_literal
+      // a d-char-sequence never contains parentheses, backslashes or whitespace;
+      // quotes are excluded as well so the closing delimiter cannot swallow the
+      // quote that actually terminates the literal
+      hljs.END_SAME_AS_BEGIN({
+        begin: /(?:u8?|U|L)?R"([^()\\\s"]{0,16})\(/,
+        end: /\)([^()\\\s"]{0,16})"/
+      })
+    ]
+  };
+  const NUMBERS = {
+    className: "number",
+    variants: [
+      // Floating-point literal.
+      {
+        begin: "[+-]?(?:(?:\\b[0-9](?:'?[0-9])*\\.(?:[0-9](?:'?[0-9])*)?|\\.[0-9](?:'?[0-9])*)(?:[Ee][+-]?[0-9](?:'?[0-9])*)?|\\b[0-9](?:'?[0-9])*[Ee][+-]?[0-9](?:'?[0-9])*|\\b0[Xx](?:[0-9A-Fa-f](?:'?[0-9A-Fa-f])*(?:\\.(?:[0-9A-Fa-f](?:'?[0-9A-Fa-f])*)?)?|\\.[0-9A-Fa-f](?:'?[0-9A-Fa-f])*)[Pp][+-]?[0-9](?:'?[0-9])*)(?:[Ff](?:16|32|64|128)?|(BF|bf)16|[Ll]|)"
+      },
+      // Integer literal.
+      {
+        begin: "[+-]?\\b(?:0[Bb][01](?:'?[01])*|0[Xx][0-9A-Fa-f](?:'?[0-9A-Fa-f])*|0(?:'?[0-7])*|[1-9](?:'?[0-9])*)(?:[Uu](?:LL?|ll?)|[Uu][Zz]?|(?:LL?|ll?)[Uu]?|[Zz][Uu]|)"
+        // Note: there are user-defined literal suffixes too, but perhaps having the custom suffix not part of the
+        // literal highlight actually makes it stand out more.
+      }
+    ],
+    relevance: 0
+  };
+  const PREPROCESSOR_INCLUDE = {
+    scope: "meta",
+    begin: /#\s*include\b/,
+    end: /$/,
+    keywords: { keyword: "include" },
+    contains: [
+      {
+        // the `\` at the end of a line signaling continuation
+        begin: /\\\n/
+      },
+      STRINGS,
+      {
+        scope: "string",
+        begin: /<.*?>/
+      },
+      C_LINE_COMMENT_MODE,
+      hljs.C_BLOCK_COMMENT_MODE
+    ]
+  };
+  const PREPROCESSOR = {
+    className: "meta",
+    begin: /#\s*[a-z]+\b/,
+    end: /$/,
+    keywords: { keyword: "if else elif endif define undef warning error line pragma _Pragma ifdef ifndef include" },
+    contains: [
+      {
+        begin: /\\\n/,
+        relevance: 0
+      },
+      hljs.inherit(STRINGS, { className: "string" }),
+      C_LINE_COMMENT_MODE,
+      hljs.C_BLOCK_COMMENT_MODE
+    ]
+  };
+  const PREPROCESSORS = [
+    PREPROCESSOR_INCLUDE,
+    PREPROCESSOR
+  ];
+  const TITLE_MODE = {
+    className: "title",
+    begin: regex.optional(NAMESPACE_RE) + hljs.IDENT_RE,
+    relevance: 0
+  };
+  const FUNCTION_TITLE = regex.optional(NAMESPACE_RE) + hljs.IDENT_RE + "\\s*\\(";
+  const MAX_FUNCTION_TYPE_TOKENS = 12;
+  const RESERVED_KEYWORDS = [
+    "alignas",
+    "alignof",
+    "and",
+    "and_eq",
+    "asm",
+    "atomic_cancel",
+    "atomic_commit",
+    "atomic_noexcept",
+    "auto",
+    "bitand",
+    "bitor",
+    "break",
+    "case",
+    "catch",
+    "class",
+    "co_await",
+    "co_return",
+    "co_yield",
+    "compl",
+    "concept",
+    "const_cast|10",
+    "consteval",
+    "constexpr",
+    "constinit",
+    "continue",
+    "decltype",
+    "default",
+    "delete",
+    "do",
+    "dynamic_cast|10",
+    "else",
+    "enum",
+    "explicit",
+    "export",
+    "extern",
+    "false",
+    "final",
+    "for",
+    "friend",
+    "goto",
+    "if",
+    "import",
+    "inline",
+    "module",
+    "mutable",
+    "namespace",
+    "new",
+    "noexcept",
+    "not",
+    "not_eq",
+    "nullptr",
+    "operator",
+    "or",
+    "or_eq",
+    "override",
+    "private",
+    "protected",
+    "public",
+    "reflexpr",
+    "register",
+    "reinterpret_cast|10",
+    "requires",
+    "return",
+    "sizeof",
+    "static_assert",
+    "static_cast|10",
+    "struct",
+    "switch",
+    "synchronized",
+    "template",
+    "this",
+    "thread_local",
+    "throw",
+    "transaction_safe",
+    "transaction_safe_dynamic",
+    "true",
+    "try",
+    "typedef",
+    "typeid",
+    "typename",
+    "union",
+    "using",
+    "virtual",
+    "volatile",
+    "while",
+    "xor",
+    "xor_eq"
+  ];
+  const RESERVED_TYPES = [
+    "bool",
+    "char",
+    "char16_t",
+    "char32_t",
+    "char8_t",
+    "double",
+    "float",
+    "int",
+    "long",
+    "short",
+    "void",
+    "wchar_t",
+    "unsigned",
+    "signed",
+    "const",
+    "static"
+  ];
+  const TYPE_HINTS = [
+    "any",
+    "auto_ptr",
+    "barrier",
+    "binary_semaphore",
+    "bitset",
+    "complex",
+    "condition_variable",
+    "condition_variable_any",
+    "counting_semaphore",
+    "deque",
+    "false_type",
+    "flat_map",
+    "flat_set",
+    "future",
+    "imaginary",
+    "initializer_list",
+    "istringstream",
+    "jthread",
+    "latch",
+    "lock_guard",
+    "multimap",
+    "multiset",
+    "mutex",
+    "optional",
+    "ostringstream",
+    "packaged_task",
+    "pair",
+    "promise",
+    "priority_queue",
+    "queue",
+    "recursive_mutex",
+    "recursive_timed_mutex",
+    "scoped_lock",
+    "set",
+    "shared_future",
+    "shared_lock",
+    "shared_mutex",
+    "shared_timed_mutex",
+    "shared_ptr",
+    "stack",
+    "string_view",
+    "stringstream",
+    "timed_mutex",
+    "thread",
+    "true_type",
+    "tuple",
+    "unique_lock",
+    "unique_ptr",
+    "unordered_map",
+    "unordered_multimap",
+    "unordered_multiset",
+    "unordered_set",
+    "variant",
+    "vector",
+    "weak_ptr",
+    "wstring",
+    "wstring_view"
+  ];
+  const FUNCTION_HINTS = [
+    "abort",
+    "abs",
+    "acos",
+    "apply",
+    "as_const",
+    "asin",
+    "atan",
+    "atan2",
+    "calloc",
+    "ceil",
+    "cerr",
+    "cin",
+    "clog",
+    "cos",
+    "cosh",
+    "cout",
+    "declval",
+    "endl",
+    "exchange",
+    "exit",
+    "exp",
+    "fabs",
+    "floor",
+    "fmod",
+    "forward",
+    "fprintf",
+    "fputs",
+    "free",
+    "frexp",
+    "fscanf",
+    "future",
+    "invoke",
+    "isalnum",
+    "isalpha",
+    "iscntrl",
+    "isdigit",
+    "isgraph",
+    "islower",
+    "isprint",
+    "ispunct",
+    "isspace",
+    "isupper",
+    "isxdigit",
+    "labs",
+    "launder",
+    "ldexp",
+    "log",
+    "log10",
+    "make_pair",
+    "make_shared",
+    "make_shared_for_overwrite",
+    "make_tuple",
+    "make_unique",
+    "malloc",
+    "memchr",
+    "memcmp",
+    "memcpy",
+    "memset",
+    "modf",
+    "move",
+    "pow",
+    "printf",
+    "putchar",
+    "puts",
+    "realloc",
+    "scanf",
+    "sin",
+    "sinh",
+    "snprintf",
+    "sprintf",
+    "sqrt",
+    "sscanf",
+    "std",
+    "stderr",
+    "stdin",
+    "stdout",
+    "strcat",
+    "strchr",
+    "strcmp",
+    "strcpy",
+    "strcspn",
+    "strlen",
+    "strncat",
+    "strncmp",
+    "strncpy",
+    "strpbrk",
+    "strrchr",
+    "strspn",
+    "strstr",
+    "swap",
+    "tan",
+    "tanh",
+    "terminate",
+    "to_underlying",
+    "tolower",
+    "toupper",
+    "vfprintf",
+    "visit",
+    "vprintf",
+    "vsprintf"
+  ];
+  const LITERALS5 = [
+    "NULL",
+    "false",
+    "nullopt",
+    "nullptr",
+    "true"
+  ];
+  const BUILT_IN = ["_Pragma"];
+  const CPP_KEYWORDS = {
+    type: RESERVED_TYPES,
+    keyword: RESERVED_KEYWORDS,
+    literal: LITERALS5,
+    built_in: BUILT_IN,
+    _type_hints: TYPE_HINTS
+  };
+  const FUNCTION_DISPATCH = {
+    className: "function.dispatch",
+    relevance: 0,
+    keywords: {
+      // Only for relevance, not highlighting.
+      _hint: FUNCTION_HINTS
+    },
+    begin: regex.concat(
+      /\b/,
+      `(?!${RESERVED_KEYWORDS.join("|")})`,
+      hljs.IDENT_RE,
+      regex.lookahead(/(<[^<>]+>|)\s*\(/)
+    )
+  };
+  const EXPRESSION_CONTAINS = [
+    FUNCTION_DISPATCH,
+    ...PREPROCESSORS,
+    CPP_PRIMITIVE_TYPES,
+    C_LINE_COMMENT_MODE,
+    hljs.C_BLOCK_COMMENT_MODE,
+    NUMBERS,
+    STRINGS
+  ];
+  const EXPRESSION_CONTEXT = {
+    // This mode covers expression context where we can't expect a function
+    // definition and shouldn't highlight anything that looks like one:
+    // `return some()`, `else if()`, `(x*sum(1, 2))`
+    variants: [
+      {
+        begin: /=/,
+        end: /;/
+      },
+      {
+        begin: /\(/,
+        end: /\)/
+      },
+      {
+        beginKeywords: "new throw return else",
+        end: /;/
+      }
+    ],
+    keywords: CPP_KEYWORDS,
+    contains: EXPRESSION_CONTAINS.concat([
+      {
+        begin: /\(/,
+        end: /\)/,
+        keywords: CPP_KEYWORDS,
+        contains: EXPRESSION_CONTAINS.concat(["self"]),
+        relevance: 0
+      }
+    ]),
+    relevance: 0
+  };
+  const FUNCTION_DECLARATION = {
+    className: "function",
+    begin: "(" + FUNCTION_TYPE_RE + "[\\*&\\s]+){1," + MAX_FUNCTION_TYPE_TOKENS + "}" + FUNCTION_TITLE,
+    returnBegin: true,
+    end: /[{;=]/,
+    excludeEnd: true,
+    keywords: CPP_KEYWORDS,
+    illegal: /[^\w\s\*&:<>.]/,
+    contains: [
+      {
+        // to prevent it from being confused as the function title
+        begin: DECLTYPE_AUTO_RE,
+        keywords: CPP_KEYWORDS,
+        relevance: 0
+      },
+      {
+        begin: FUNCTION_TITLE,
+        returnBegin: true,
+        contains: [TITLE_MODE],
+        relevance: 0
+      },
+      // needed because we do not have look-behind on the below rule
+      // to prevent it from grabbing the final : in a :: pair
+      {
+        begin: /::/,
+        relevance: 0
+      },
+      // initializers
+      {
+        begin: /:/,
+        endsWithParent: true,
+        contains: [
+          STRINGS,
+          NUMBERS
+        ]
+      },
+      // allow for multiple declarations, e.g.:
+      // extern void f(int), g(char);
+      {
+        relevance: 0,
+        match: /,/
+      },
+      {
+        className: "params",
+        begin: /\(/,
+        end: /\)/,
+        keywords: CPP_KEYWORDS,
+        relevance: 0,
+        contains: [
+          C_LINE_COMMENT_MODE,
+          hljs.C_BLOCK_COMMENT_MODE,
+          STRINGS,
+          NUMBERS,
+          CPP_PRIMITIVE_TYPES,
+          // Count matching parentheses.
+          {
+            begin: /\(/,
+            end: /\)/,
+            keywords: CPP_KEYWORDS,
+            relevance: 0,
+            contains: [
+              "self",
+              C_LINE_COMMENT_MODE,
+              hljs.C_BLOCK_COMMENT_MODE,
+              STRINGS,
+              NUMBERS,
+              CPP_PRIMITIVE_TYPES
+            ]
+          }
+        ]
+      },
+      CPP_PRIMITIVE_TYPES,
+      C_LINE_COMMENT_MODE,
+      hljs.C_BLOCK_COMMENT_MODE,
+      ...PREPROCESSORS
+    ]
+  };
+  return {
+    name: "C++",
+    aliases: [
+      "cc",
+      "c++",
+      "h++",
+      "hpp",
+      "hh",
+      "hxx",
+      "cxx"
+    ],
+    keywords: CPP_KEYWORDS,
+    illegal: "</",
+    classNameAliases: { "function.dispatch": "built_in" },
+    contains: [].concat(
+      EXPRESSION_CONTEXT,
+      FUNCTION_DECLARATION,
+      FUNCTION_DISPATCH,
+      EXPRESSION_CONTAINS,
+      [
+        ...PREPROCESSORS,
+        {
+          // containers: ie, `vector <int> rooms (9);`
+          begin: "\\b(deque|list|queue|priority_queue|pair|stack|vector|map|set|bitset|multiset|multimap|unordered_map|unordered_set|unordered_multiset|unordered_multimap|array|tuple|optional|variant|function|flat_map|flat_set)\\s*<(?!<)",
+          end: ">",
+          keywords: CPP_KEYWORDS,
+          contains: [
+            "self",
+            CPP_PRIMITIVE_TYPES
+          ]
+        },
+        {
+          begin: hljs.IDENT_RE + "::",
+          keywords: CPP_KEYWORDS
+        },
+        {
+          match: [
+            // extra complexity to deal with `enum class` and `enum struct`
+            /\b(?:enum(?:\s+(?:class|struct))?|class|struct|union)/,
+            /\s+/,
+            /\w+/
+          ],
+          className: {
+            1: "keyword",
+            3: "title.class"
+          }
+        }
+      ]
+    )
+  };
+}
+
+// es/languages/css.js
+var MODES = (hljs) => {
+  return {
+    IMPORTANT: {
+      scope: "meta",
+      begin: "!important"
+    },
+    BLOCK_COMMENT: hljs.C_BLOCK_COMMENT_MODE,
+    HEXCOLOR: {
+      scope: "number",
+      begin: /#(([0-9a-fA-F]{3,4})|(([0-9a-fA-F]{2}){3,4}))\b/
+    },
+    UNICODE_RANGE: {
+      scope: "number",
+      begin: /\b[Uu]\+[0-9A-Fa-f][0-9A-Fa-f?]{0,5}(-[0-9A-Fa-f][0-9A-Fa-f]{0,5})?/
+    },
+    FUNCTION_DISPATCH: {
+      className: "built_in",
+      begin: /[\w-]+(?=\()/
+    },
+    ATTRIBUTE_SELECTOR_MODE: {
+      scope: "selector-attr",
+      begin: /\[/,
+      end: /\]/,
+      illegal: "$",
+      contains: [
+        hljs.APOS_STRING_MODE,
+        hljs.QUOTE_STRING_MODE
+      ]
+    },
+    CSS_NUMBER_MODE: {
+      scope: "number",
+      begin: hljs.NUMBER_RE + "(%|em|ex|ch|rem|vw|vh|vmin|vmax|cm|mm|in|pt|pc|px|deg|grad|rad|turn|s|ms|Hz|kHz|dpi|dpcm|dppx)?",
+      relevance: 0
+    },
+    CSS_VARIABLE: {
+      className: "attr",
+      begin: /--[A-Za-z_][A-Za-z0-9_-]*/
+    }
+  };
+};
+var HTML_TAGS = [
+  "a",
+  "abbr",
+  "address",
+  "article",
+  "aside",
+  "audio",
+  "b",
+  "blockquote",
+  "body",
+  "button",
+  "canvas",
+  "caption",
+  "cite",
+  "code",
+  "dd",
+  "del",
+  "details",
+  "dfn",
+  "div",
+  "dl",
+  "dt",
+  "em",
+  "fieldset",
+  "figcaption",
+  "figure",
+  "footer",
+  "form",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "header",
+  "hgroup",
+  "html",
+  "i",
+  "iframe",
+  "img",
+  "input",
+  "ins",
+  "kbd",
+  "label",
+  "legend",
+  "li",
+  "main",
+  "mark",
+  "menu",
+  "nav",
+  "object",
+  "ol",
+  "optgroup",
+  "option",
+  "p",
+  "picture",
+  "q",
+  "quote",
+  "samp",
+  "section",
+  "select",
+  "source",
+  "span",
+  "strong",
+  "summary",
+  "sup",
+  "table",
+  "tbody",
+  "td",
+  "textarea",
+  "tfoot",
+  "th",
+  "thead",
+  "time",
+  "tr",
+  "ul",
+  "var",
+  "video"
+];
+var SVG_TAGS = [
+  "defs",
+  "g",
+  "marker",
+  "mask",
+  "pattern",
+  "svg",
+  "switch",
+  "symbol",
+  "feBlend",
+  "feColorMatrix",
+  "feComponentTransfer",
+  "feComposite",
+  "feConvolveMatrix",
+  "feDiffuseLighting",
+  "feDisplacementMap",
+  "feFlood",
+  "feGaussianBlur",
+  "feImage",
+  "feMerge",
+  "feMorphology",
+  "feOffset",
+  "feSpecularLighting",
+  "feTile",
+  "feTurbulence",
+  "linearGradient",
+  "radialGradient",
+  "stop",
+  "circle",
+  "ellipse",
+  "image",
+  "line",
+  "path",
+  "polygon",
+  "polyline",
+  "rect",
+  "text",
+  "use",
+  "textPath",
+  "tspan",
+  "foreignObject",
+  "clipPath"
+];
+var TAGS = [
+  ...HTML_TAGS,
+  ...SVG_TAGS
+];
+var MEDIA_FEATURES = [
+  "any-hover",
+  "any-pointer",
+  "aspect-ratio",
+  "color",
+  "color-gamut",
+  "color-index",
+  "device-aspect-ratio",
+  "device-height",
+  "device-width",
+  "display-mode",
+  "forced-colors",
+  "grid",
+  "height",
+  "hover",
+  "inverted-colors",
+  "monochrome",
+  "orientation",
+  "overflow-block",
+  "overflow-inline",
+  "pointer",
+  "prefers-color-scheme",
+  "prefers-contrast",
+  "prefers-reduced-motion",
+  "prefers-reduced-transparency",
+  "resolution",
+  "scan",
+  "scripting",
+  "update",
+  "width",
+  // TODO: find a better solution?
+  "min-width",
+  "max-width",
+  "min-height",
+  "max-height"
+].sort().reverse();
+var PSEUDO_CLASSES = [
+  "active",
+  "any-link",
+  "blank",
+  "checked",
+  "current",
+  "default",
+  "defined",
+  "dir",
+  // dir()
+  "disabled",
+  "drop",
+  "empty",
+  "enabled",
+  "first",
+  "first-child",
+  "first-of-type",
+  "fullscreen",
+  "future",
+  "focus",
+  "focus-visible",
+  "focus-within",
+  "has",
+  // has()
+  "host",
+  // host or host()
+  "host-context",
+  // host-context()
+  "hover",
+  "indeterminate",
+  "in-range",
+  "invalid",
+  "is",
+  // is()
+  "lang",
+  // lang()
+  "last-child",
+  "last-of-type",
+  "left",
+  "link",
+  "local-link",
+  "not",
+  // not()
+  "nth-child",
+  // nth-child()
+  "nth-col",
+  // nth-col()
+  "nth-last-child",
+  // nth-last-child()
+  "nth-last-col",
+  // nth-last-col()
+  "nth-last-of-type",
+  //nth-last-of-type()
+  "nth-of-type",
+  //nth-of-type()
+  "only-child",
+  "only-of-type",
+  "optional",
+  "out-of-range",
+  "past",
+  "placeholder-shown",
+  "read-only",
+  "read-write",
+  "required",
+  "right",
+  "root",
+  "scope",
+  "target",
+  "target-within",
+  "user-invalid",
+  "valid",
+  "visited",
+  "where"
+  // where()
+].sort().reverse();
+var PSEUDO_ELEMENTS = [
+  "after",
+  "backdrop",
+  "before",
+  "cue",
+  "cue-region",
+  "first-letter",
+  "first-line",
+  "grammar-error",
+  "marker",
+  "part",
+  "placeholder",
+  "selection",
+  "slotted",
+  "spelling-error"
+].sort().reverse();
+var ATTRIBUTES = [
+  "accent-color",
+  "align-content",
+  "align-items",
+  "align-self",
+  "alignment-baseline",
+  "all",
+  "anchor-name",
+  "animation",
+  "animation-composition",
+  "animation-delay",
+  "animation-direction",
+  "animation-duration",
+  "animation-fill-mode",
+  "animation-iteration-count",
+  "animation-name",
+  "animation-play-state",
+  "animation-range",
+  "animation-range-end",
+  "animation-range-start",
+  "animation-timeline",
+  "animation-timing-function",
+  "appearance",
+  "aspect-ratio",
+  "backdrop-filter",
+  "backface-visibility",
+  "background",
+  "background-attachment",
+  "background-blend-mode",
+  "background-clip",
+  "background-color",
+  "background-image",
+  "background-origin",
+  "background-position",
+  "background-position-x",
+  "background-position-y",
+  "background-repeat",
+  "background-size",
+  "baseline-shift",
+  "block-size",
+  "border",
+  "border-block",
+  "border-block-color",
+  "border-block-end",
+  "border-block-end-color",
+  "border-block-end-style",
+  "border-block-end-width",
+  "border-block-start",
+  "border-block-start-color",
+  "border-block-start-style",
+  "border-block-start-width",
+  "border-block-style",
+  "border-block-width",
+  "border-bottom",
+  "border-bottom-color",
+  "border-bottom-left-radius",
+  "border-bottom-right-radius",
+  "border-bottom-style",
+  "border-bottom-width",
+  "border-collapse",
+  "border-color",
+  "border-end-end-radius",
+  "border-end-start-radius",
+  "border-image",
+  "border-image-outset",
+  "border-image-repeat",
+  "border-image-slice",
+  "border-image-source",
+  "border-image-width",
+  "border-inline",
+  "border-inline-color",
+  "border-inline-end",
+  "border-inline-end-color",
+  "border-inline-end-style",
+  "border-inline-end-width",
+  "border-inline-start",
+  "border-inline-start-color",
+  "border-inline-start-style",
+  "border-inline-start-width",
+  "border-inline-style",
+  "border-inline-width",
+  "border-left",
+  "border-left-color",
+  "border-left-style",
+  "border-left-width",
+  "border-radius",
+  "border-right",
+  "border-right-color",
+  "border-right-style",
+  "border-right-width",
+  "border-spacing",
+  "border-start-end-radius",
+  "border-start-start-radius",
+  "border-style",
+  "border-top",
+  "border-top-color",
+  "border-top-left-radius",
+  "border-top-right-radius",
+  "border-top-style",
+  "border-top-width",
+  "border-width",
+  "bottom",
+  "box-align",
+  "box-decoration-break",
+  "box-direction",
+  "box-flex",
+  "box-flex-group",
+  "box-lines",
+  "box-ordinal-group",
+  "box-orient",
+  "box-pack",
+  "box-shadow",
+  "box-sizing",
+  "break-after",
+  "break-before",
+  "break-inside",
+  "caption-side",
+  "caret-color",
+  "clear",
+  "clip",
+  "clip-path",
+  "clip-rule",
+  "color",
+  "color-interpolation",
+  "color-interpolation-filters",
+  "color-profile",
+  "color-rendering",
+  "color-scheme",
+  "column-count",
+  "column-fill",
+  "column-gap",
+  "column-rule",
+  "column-rule-color",
+  "column-rule-style",
+  "column-rule-width",
+  "column-span",
+  "column-width",
+  "columns",
+  "contain",
+  "contain-intrinsic-block-size",
+  "contain-intrinsic-height",
+  "contain-intrinsic-inline-size",
+  "contain-intrinsic-size",
+  "contain-intrinsic-width",
+  "container",
+  "container-name",
+  "container-type",
+  "content",
+  "content-visibility",
+  "corner-bottom-left-shape",
+  "corner-bottom-right-shape",
+  "corner-shape",
+  "corner-top-left-shape",
+  "corner-top-right-shape",
+  "counter-increment",
+  "counter-reset",
+  "counter-set",
+  "cue",
+  "cue-after",
+  "cue-before",
+  "cursor",
+  "cx",
+  "cy",
+  "direction",
+  "display",
+  "dominant-baseline",
+  "empty-cells",
+  "enable-background",
+  "field-sizing",
+  "fill",
+  "fill-opacity",
+  "fill-rule",
+  "filter",
+  "flex",
+  "flex-basis",
+  "flex-direction",
+  "flex-flow",
+  "flex-grow",
+  "flex-shrink",
+  "flex-wrap",
+  "float",
+  "flood-color",
+  "flood-opacity",
+  "flow",
+  "font",
+  "font-display",
+  "font-family",
+  "font-feature-settings",
+  "font-kerning",
+  "font-language-override",
+  "font-optical-sizing",
+  "font-palette",
+  "font-size",
+  "font-size-adjust",
+  "font-smooth",
+  "font-smoothing",
+  "font-stretch",
+  "font-style",
+  "font-synthesis",
+  "font-synthesis-position",
+  "font-synthesis-small-caps",
+  "font-synthesis-style",
+  "font-synthesis-weight",
+  "font-variant",
+  "font-variant-alternates",
+  "font-variant-caps",
+  "font-variant-east-asian",
+  "font-variant-emoji",
+  "font-variant-ligatures",
+  "font-variant-numeric",
+  "font-variant-position",
+  "font-variation-settings",
+  "font-weight",
+  "forced-color-adjust",
+  "gap",
+  "glyph-orientation-horizontal",
+  "glyph-orientation-vertical",
+  "grid",
+  "grid-area",
+  "grid-auto-columns",
+  "grid-auto-flow",
+  "grid-auto-rows",
+  "grid-column",
+  "grid-column-end",
+  "grid-column-start",
+  "grid-gap",
+  "grid-row",
+  "grid-row-end",
+  "grid-row-start",
+  "grid-template",
+  "grid-template-areas",
+  "grid-template-columns",
+  "grid-template-rows",
+  "hanging-punctuation",
+  "height",
+  "hyphenate-character",
+  "hyphenate-limit-chars",
+  "hyphens",
+  "icon",
+  "image-orientation",
+  "image-rendering",
+  "image-resolution",
+  "ime-mode",
+  "initial-letter",
+  "initial-letter-align",
+  "inline-size",
+  "inset",
+  "inset-area",
+  "inset-block",
+  "inset-block-end",
+  "inset-block-start",
+  "inset-inline",
+  "inset-inline-end",
+  "inset-inline-start",
+  "isolation",
+  "justify-content",
+  "justify-items",
+  "justify-self",
+  "kerning",
+  "left",
+  "letter-spacing",
+  "lighting-color",
+  "line-break",
+  "line-height",
+  "line-height-step",
+  "list-style",
+  "list-style-image",
+  "list-style-position",
+  "list-style-type",
+  "margin",
+  "margin-block",
+  "margin-block-end",
+  "margin-block-start",
+  "margin-bottom",
+  "margin-inline",
+  "margin-inline-end",
+  "margin-inline-start",
+  "margin-left",
+  "margin-right",
+  "margin-top",
+  "margin-trim",
+  "marker",
+  "marker-end",
+  "marker-mid",
+  "marker-start",
+  "marks",
+  "mask",
+  "mask-border",
+  "mask-border-mode",
+  "mask-border-outset",
+  "mask-border-repeat",
+  "mask-border-slice",
+  "mask-border-source",
+  "mask-border-width",
+  "mask-clip",
+  "mask-composite",
+  "mask-image",
+  "mask-mode",
+  "mask-origin",
+  "mask-position",
+  "mask-repeat",
+  "mask-size",
+  "mask-type",
+  "masonry-auto-flow",
+  "math-depth",
+  "math-shift",
+  "math-style",
+  "max-block-size",
+  "max-height",
+  "max-inline-size",
+  "max-width",
+  "min-block-size",
+  "min-height",
+  "min-inline-size",
+  "min-width",
+  "mix-blend-mode",
+  "nav-down",
+  "nav-index",
+  "nav-left",
+  "nav-right",
+  "nav-up",
+  "none",
+  "normal",
+  "object-fit",
+  "object-position",
+  "offset",
+  "offset-anchor",
+  "offset-distance",
+  "offset-path",
+  "offset-position",
+  "offset-rotate",
+  "opacity",
+  "order",
+  "orphans",
+  "outline",
+  "outline-color",
+  "outline-offset",
+  "outline-style",
+  "outline-width",
+  "overflow",
+  "overflow-anchor",
+  "overflow-block",
+  "overflow-clip-margin",
+  "overflow-inline",
+  "overflow-wrap",
+  "overflow-x",
+  "overflow-y",
+  "overlay",
+  "overscroll-behavior",
+  "overscroll-behavior-block",
+  "overscroll-behavior-inline",
+  "overscroll-behavior-x",
+  "overscroll-behavior-y",
+  "padding",
+  "padding-block",
+  "padding-block-end",
+  "padding-block-start",
+  "padding-bottom",
+  "padding-inline",
+  "padding-inline-end",
+  "padding-inline-start",
+  "padding-left",
+  "padding-right",
+  "padding-top",
+  "page",
+  "page-break-after",
+  "page-break-before",
+  "page-break-inside",
+  "paint-order",
+  "pause",
+  "pause-after",
+  "pause-before",
+  "perspective",
+  "perspective-origin",
+  "place-content",
+  "place-items",
+  "place-self",
+  "pointer-events",
+  "position",
+  "position-anchor",
+  "position-visibility",
+  "print-color-adjust",
+  "quotes",
+  "r",
+  "resize",
+  "rest",
+  "rest-after",
+  "rest-before",
+  "right",
+  "rotate",
+  "row-gap",
+  "ruby-align",
+  "ruby-position",
+  "scale",
+  "scroll-behavior",
+  "scroll-margin",
+  "scroll-margin-block",
+  "scroll-margin-block-end",
+  "scroll-margin-block-start",
+  "scroll-margin-bottom",
+  "scroll-margin-inline",
+  "scroll-margin-inline-end",
+  "scroll-margin-inline-start",
+  "scroll-margin-left",
+  "scroll-margin-right",
+  "scroll-margin-top",
+  "scroll-padding",
+  "scroll-padding-block",
+  "scroll-padding-block-end",
+  "scroll-padding-block-start",
+  "scroll-padding-bottom",
+  "scroll-padding-inline",
+  "scroll-padding-inline-end",
+  "scroll-padding-inline-start",
+  "scroll-padding-left",
+  "scroll-padding-right",
+  "scroll-padding-top",
+  "scroll-snap-align",
+  "scroll-snap-stop",
+  "scroll-snap-type",
+  "scroll-timeline",
+  "scroll-timeline-axis",
+  "scroll-timeline-name",
+  "scrollbar-color",
+  "scrollbar-gutter",
+  "scrollbar-width",
+  "shape-image-threshold",
+  "shape-margin",
+  "shape-outside",
+  "shape-rendering",
+  "speak",
+  "speak-as",
+  "src",
+  // @font-face
+  "stop-color",
+  "stop-opacity",
+  "stroke",
+  "stroke-dasharray",
+  "stroke-dashoffset",
+  "stroke-linecap",
+  "stroke-linejoin",
+  "stroke-miterlimit",
+  "stroke-opacity",
+  "stroke-width",
+  "tab-size",
+  "table-layout",
+  "text-align",
+  "text-align-all",
+  "text-align-last",
+  "text-anchor",
+  "text-combine-upright",
+  "text-decoration",
+  "text-decoration-color",
+  "text-decoration-line",
+  "text-decoration-skip",
+  "text-decoration-skip-ink",
+  "text-decoration-style",
+  "text-decoration-thickness",
+  "text-emphasis",
+  "text-emphasis-color",
+  "text-emphasis-position",
+  "text-emphasis-style",
+  "text-indent",
+  "text-justify",
+  "text-orientation",
+  "text-overflow",
+  "text-rendering",
+  "text-shadow",
+  "text-size-adjust",
+  "text-transform",
+  "text-underline-offset",
+  "text-underline-position",
+  "text-wrap",
+  "text-wrap-mode",
+  "text-wrap-style",
+  "timeline-scope",
+  "top",
+  "touch-action",
+  "transform",
+  "transform-box",
+  "transform-origin",
+  "transform-style",
+  "transition",
+  "transition-behavior",
+  "transition-delay",
+  "transition-duration",
+  "transition-property",
+  "transition-timing-function",
+  "translate",
+  "unicode-bidi",
+  "unicode-range",
+  "user-modify",
+  "user-select",
+  "vector-effect",
+  "vertical-align",
+  "view-timeline",
+  "view-timeline-axis",
+  "view-timeline-inset",
+  "view-timeline-name",
+  "view-transition-name",
+  "visibility",
+  "voice-balance",
+  "voice-duration",
+  "voice-family",
+  "voice-pitch",
+  "voice-range",
+  "voice-rate",
+  "voice-stress",
+  "voice-volume",
+  "white-space",
+  "white-space-collapse",
+  "widows",
+  "width",
+  "will-change",
+  "word-break",
+  "word-spacing",
+  "word-wrap",
+  "writing-mode",
+  "x",
+  "y",
+  "z-index",
+  "zoom"
+].sort().reverse();
+function css(hljs) {
+  const regex = hljs.regex;
+  const modes = MODES(hljs);
+  const VENDOR_PREFIX = { begin: /-(webkit|moz|ms|o)-(?=[a-z])/ };
+  const AT_MODIFIERS = "and or not only";
+  const AT_PROPERTY_RE = /@-?\w[\w]*(-\w+)*/;
+  const IDENT_RE3 = "[a-zA-Z-][a-zA-Z0-9_-]*";
+  const STRINGS = [
+    hljs.APOS_STRING_MODE,
+    hljs.QUOTE_STRING_MODE
+  ];
+  return {
+    name: "CSS",
+    case_insensitive: true,
+    illegal: /[=|'\$]/,
+    keywords: { keyframePosition: "from to" },
+    classNameAliases: {
+      // for visual continuity with `tag {}` and because we
+      // don't have a great class for this?
+      keyframePosition: "selector-tag"
+    },
+    contains: [
+      modes.BLOCK_COMMENT,
+      VENDOR_PREFIX,
+      // to recognize keyframe 40% etc which are outside the scope of our
+      // attribute value mode
+      modes.CSS_NUMBER_MODE,
+      {
+        className: "selector-id",
+        begin: /#[A-Za-z0-9_-]+/,
+        relevance: 0
+      },
+      {
+        className: "selector-class",
+        begin: "\\." + IDENT_RE3,
+        relevance: 0
+      },
+      modes.ATTRIBUTE_SELECTOR_MODE,
+      {
+        className: "selector-pseudo",
+        variants: [
+          { begin: ":(" + PSEUDO_CLASSES.join("|") + ")" },
+          { begin: ":(:)?(" + PSEUDO_ELEMENTS.join("|") + ")" }
+        ]
+      },
+      // we may actually need this (12/2020)
+      // { // pseudo-selector params
+      //   begin: /\(/,
+      //   end: /\)/,
+      //   contains: [ hljs.CSS_NUMBER_MODE ]
+      // },
+      modes.CSS_VARIABLE,
+      {
+        className: "attribute",
+        begin: "\\b(" + ATTRIBUTES.join("|") + ")\\b"
+      },
+      // attribute values
+      {
+        begin: /:/,
+        end: /[;}{]/,
+        contains: [
+          modes.BLOCK_COMMENT,
+          modes.HEXCOLOR,
+          modes.IMPORTANT,
+          modes.CSS_NUMBER_MODE,
+          modes.UNICODE_RANGE,
+          ...STRINGS,
+          // needed to highlight these as strings and to avoid issues with
+          // illegal characters that might be inside urls that would trigger the
+          // languages illegal stack
+          {
+            begin: /(url|data-uri)\(/,
+            end: /\)/,
+            relevance: 0,
+            // from keywords
+            keywords: { built_in: "url data-uri" },
+            contains: [
+              ...STRINGS,
+              {
+                className: "string",
+                // any character other than `)` as in `url()` will be the start
+                // of a string, which ends with `)` (from the parent mode)
+                begin: /[^)]/,
+                endsWithParent: true,
+                excludeEnd: true
+              }
+            ]
+          },
+          modes.FUNCTION_DISPATCH
+        ]
+      },
+      {
+        begin: regex.lookahead(/@/),
+        end: "[{;]",
+        relevance: 0,
+        illegal: /:/,
+        // break on Less variables @var: ...
+        contains: [
+          {
+            className: "keyword",
+            begin: AT_PROPERTY_RE
+          },
+          {
+            begin: /\s/,
+            endsWithParent: true,
+            excludeEnd: true,
+            relevance: 0,
+            keywords: {
+              $pattern: /[a-z-]+/,
+              keyword: AT_MODIFIERS,
+              attribute: MEDIA_FEATURES.join(" ")
+            },
+            contains: [
+              {
+                begin: /[a-z-]+(?=:)/,
+                className: "attribute"
+              },
+              ...STRINGS,
+              modes.CSS_NUMBER_MODE
+            ]
+          }
+        ]
+      },
+      {
+        className: "selector-tag",
+        begin: "\\b(" + TAGS.join("|") + ")\\b"
+      }
+    ]
+  };
+}
+
+// es/languages/go.js
+function go(hljs) {
+  const LITERALS5 = [
+    "true",
+    "false",
+    "iota",
+    "nil"
+  ];
+  const BUILT_INS5 = [
+    "append",
+    "cap",
+    "close",
+    "complex",
+    "copy",
+    "imag",
+    "len",
+    "make",
+    "new",
+    "panic",
+    "print",
+    "println",
+    "real",
+    "recover",
+    "delete"
+  ];
+  const TYPES5 = [
+    "bool",
+    "byte",
+    "complex64",
+    "complex128",
+    "error",
+    "float32",
+    "float64",
+    "int8",
+    "int16",
+    "int32",
+    "int64",
+    "string",
+    "uint8",
+    "uint16",
+    "uint32",
+    "uint64",
+    "int",
+    "uint",
+    "uintptr",
+    "rune"
+  ];
+  const KWS = [
+    "break",
+    "case",
+    "chan",
+    "const",
+    "continue",
+    "default",
+    "defer",
+    "else",
+    "fallthrough",
+    "for",
+    "func",
+    "go",
+    "goto",
+    "if",
+    "import",
+    "interface",
+    "map",
+    "package",
+    "range",
+    "return",
+    "select",
+    "struct",
+    "switch",
+    "type",
+    "var"
+  ];
+  const KEYWORDS5 = {
+    keyword: KWS,
+    type: TYPES5,
+    literal: LITERALS5,
+    built_in: BUILT_INS5
+  };
+  return {
+    name: "Go",
+    aliases: ["golang"],
+    keywords: KEYWORDS5,
+    illegal: "</",
+    contains: [
+      hljs.C_LINE_COMMENT_MODE,
+      hljs.C_BLOCK_COMMENT_MODE,
+      {
+        className: "string",
+        variants: [
+          hljs.QUOTE_STRING_MODE,
+          hljs.APOS_STRING_MODE,
+          {
+            begin: "`",
+            end: "`"
+          }
+        ]
+      },
+      {
+        className: "number",
+        variants: [
+          {
+            match: /-?\b0[xX]\.[a-fA-F0-9](_?[a-fA-F0-9])*[pP][+-]?\d(_?\d)*i?/,
+            // hex without a present digit before . (making a digit afterwards required)
+            relevance: 0
+          },
+          {
+            match: /-?\b0[xX](_?[a-fA-F0-9])+((\.([a-fA-F0-9](_?[a-fA-F0-9])*)?)?[pP][+-]?\d(_?\d)*)?i?/,
+            // hex with a present digit before . (making a digit afterwards optional)
+            relevance: 0
+          },
+          {
+            match: /-?\b0[oO](_?[0-7])*i?/,
+            // leading 0o octal
+            relevance: 0
+          },
+          {
+            match: /-?\b0[bB](_?[01])*i?/,
+            // leading 0b binary
+            relevance: 0
+          },
+          {
+            match: /-?\.\d(_?\d)*([eE][+-]?\d(_?\d)*)?i?/,
+            // decimal without a present digit before . (making a digit afterwards required)
+            relevance: 0
+          },
+          {
+            match: /-?\b\d(_?\d)*(\.(\d(_?\d)*)?)?([eE][+-]?\d(_?\d)*)?i?/,
+            // decimal with a present digit before . (making a digit afterwards optional)
+            relevance: 0
+          }
+        ]
+      },
+      {
+        begin: /:=/
+        // relevance booster
+      },
+      {
+        className: "function",
+        beginKeywords: "func",
+        end: "\\s*(\\{|$)",
+        excludeEnd: true,
+        contains: [
+          hljs.TITLE_MODE,
+          {
+            className: "params",
+            begin: /\(/,
+            end: /\)/,
+            endsParent: true,
+            keywords: KEYWORDS5,
+            illegal: /["']/
+          }
+        ]
+      }
+    ]
+  };
+}
+
+// es/languages/xml.js
+function xml(hljs) {
+  const regex = hljs.regex;
+  const TAG_NAME_RE = regex.concat(/[\p{L}_]/u, regex.optional(/[\p{L}0-9_.-]*:/u), /[\p{L}0-9_.-]*/u);
+  const XML_IDENT_RE = /[\p{L}0-9._:-]+/u;
+  const XML_ENTITIES = {
+    className: "symbol",
+    begin: /&[a-z]+;|&#[0-9]+;|&#x[a-f0-9]+;/
+  };
+  const XML_META_KEYWORDS = {
+    begin: /\s/,
+    contains: [
+      {
+        className: "keyword",
+        begin: /#?[a-z_][a-z1-9_-]+/,
+        illegal: /\n/
+      }
+    ]
+  };
+  const XML_META_PAR_KEYWORDS = hljs.inherit(XML_META_KEYWORDS, {
+    begin: /\(/,
+    end: /\)/
+  });
+  const APOS_META_STRING_MODE = hljs.inherit(hljs.APOS_STRING_MODE, { className: "string" });
+  const QUOTE_META_STRING_MODE = hljs.inherit(hljs.QUOTE_STRING_MODE, { className: "string" });
+  const TAG_INTERNALS = {
+    endsWithParent: true,
+    illegal: /</,
+    relevance: 0,
+    contains: [
+      {
+        className: "attr",
+        begin: XML_IDENT_RE,
+        relevance: 0
+      },
+      {
+        begin: /=\s*/,
+        relevance: 0,
+        contains: [
+          {
+            className: "string",
+            endsParent: true,
+            variants: [
+              {
+                begin: /"/,
+                end: /"/,
+                contains: [XML_ENTITIES]
+              },
+              {
+                begin: /'/,
+                end: /'/,
+                contains: [XML_ENTITIES]
+              },
+              { begin: /[^\s"'=<>`]+/ }
+            ]
+          }
+        ]
+      }
+    ]
+  };
+  return {
+    name: "HTML, XML",
+    aliases: [
+      "html",
+      "xhtml",
+      "rss",
+      "atom",
+      "xjb",
+      "xsd",
+      "xsl",
+      "plist",
+      "wsf",
+      "svg"
+    ],
+    case_insensitive: true,
+    unicodeRegex: true,
+    contains: [
+      {
+        className: "meta",
+        begin: /<![a-z]/,
+        end: />/,
+        relevance: 10,
+        contains: [
+          XML_META_KEYWORDS,
+          QUOTE_META_STRING_MODE,
+          APOS_META_STRING_MODE,
+          XML_META_PAR_KEYWORDS,
+          {
+            begin: /\[/,
+            end: /\]/,
+            contains: [
+              {
+                className: "meta",
+                begin: /<![a-z]/,
+                end: />/,
+                contains: [
+                  XML_META_KEYWORDS,
+                  XML_META_PAR_KEYWORDS,
+                  QUOTE_META_STRING_MODE,
+                  APOS_META_STRING_MODE
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      hljs.COMMENT(
+        /<!--/,
+        /-->/,
+        { relevance: 10 }
+      ),
+      {
+        begin: /<!\[CDATA\[/,
+        end: /\]\]>/,
+        relevance: 10
+      },
+      XML_ENTITIES,
+      // xml processing instructions
+      {
+        className: "meta",
+        end: /\?>/,
+        variants: [
+          {
+            begin: /<\?xml/,
+            relevance: 10,
+            contains: [
+              QUOTE_META_STRING_MODE
+            ]
+          },
+          {
+            begin: /<\?[a-z][a-z0-9]+/
+          }
+        ]
+      },
+      {
+        className: "tag",
+        /*
+        The lookahead pattern (?=...) ensures that 'begin' only matches
+        '<style' as a single word, followed by a whitespace or an
+        ending bracket.
+        */
+        begin: /<style(?=\s|>)/,
+        end: />/,
+        keywords: { name: "style" },
+        contains: [TAG_INTERNALS],
+        starts: {
+          end: /<\/style>/,
+          returnEnd: true,
+          subLanguage: "css"
+        }
+      },
+      {
+        className: "tag",
+        // See the comment in the <style tag about the lookahead pattern
+        begin: /<script(?=\s|>)/,
+        end: />/,
+        keywords: { name: "script" },
+        contains: [TAG_INTERNALS],
+        starts: {
+          end: /<\/script>/,
+          returnEnd: true,
+          subLanguage: "javascript"
+        }
+      },
+      // we need this for now for jSX
+      {
+        className: "tag",
+        begin: /<>|<\/>/
+      },
+      // open tag
+      {
+        className: "tag",
+        begin: regex.concat(
+          /</,
+          regex.lookahead(regex.concat(
+            TAG_NAME_RE,
+            // <tag/>
+            // <tag>
+            // <tag ...
+            regex.either(/\/>/, />/, /\s/)
+          ))
+        ),
+        end: /\/?>/,
+        contains: [
+          {
+            className: "name",
+            begin: TAG_NAME_RE,
+            relevance: 0,
+            starts: TAG_INTERNALS
+          }
+        ]
+      },
+      // close tag
+      {
+        className: "tag",
+        begin: regex.concat(
+          /<\//,
+          regex.lookahead(regex.concat(
+            TAG_NAME_RE,
+            />/
+          ))
+        ),
+        contains: [
+          {
+            className: "name",
+            begin: TAG_NAME_RE,
+            relevance: 0
+          },
+          {
+            begin: />/,
+            relevance: 0,
+            endsParent: true
+          }
+        ]
+      }
+    ]
+  };
+}
+
+// es/languages/java.js
+var decimalDigits2 = "[0-9](_*[0-9])*";
+var frac2 = `\\.(${decimalDigits2})`;
+var hexDigits2 = "[0-9a-fA-F](_*[0-9a-fA-F])*";
+var NUMERIC2 = {
+  className: "number",
+  variants: [
+    // DecimalFloatingPointLiteral
+    // including ExponentPart
+    { begin: `(\\b(${decimalDigits2})((${frac2})|\\.)?|(${frac2}))[eE][+-]?(${decimalDigits2})[fFdD]?\\b` },
+    // excluding ExponentPart
+    { begin: `\\b(${decimalDigits2})((${frac2})[fFdD]?\\b|\\.([fFdD]\\b)?)` },
+    { begin: `(${frac2})[fFdD]?\\b` },
+    { begin: `\\b(${decimalDigits2})[fFdD]\\b` },
+    // HexadecimalFloatingPointLiteral
+    { begin: `\\b0[xX]((${hexDigits2})\\.?|(${hexDigits2})?\\.(${hexDigits2}))[pP][+-]?(${decimalDigits2})[fFdD]?\\b` },
+    // DecimalIntegerLiteral
+    { begin: "\\b(0|[1-9](_*[0-9])*)[lL]?\\b" },
+    // HexIntegerLiteral
+    { begin: `\\b0[xX](${hexDigits2})[lL]?\\b` },
+    // OctalIntegerLiteral
+    { begin: "\\b0(_*[0-7])*[lL]?\\b" },
+    // BinaryIntegerLiteral
+    { begin: "\\b0[bB][01](_*[01])*[lL]?\\b" }
+  ],
+  relevance: 0
+};
+function recurRegex(re, substitution, depth) {
+  if (depth === -1) return "";
+  return re.replace(substitution, (_) => {
+    return recurRegex(re, substitution, depth - 1);
+  });
+}
+function java(hljs) {
+  const regex = hljs.regex;
+  const JAVA_IDENT_RE = "[\xC0-\u02B8a-zA-Z_$][\xC0-\u02B8a-zA-Z_$0-9]*";
+  const ARRAY_BRACKETS_OPTIONAL_RE = "(?:(?:\\s*\\[\\s*])+)?";
+  const SIMPLE_TYPE_RE = JAVA_IDENT_RE + "<@@@>" + ARRAY_BRACKETS_OPTIONAL_RE;
+  const WILDCARD_TYPE_RE = "\\?(?:\\s+(?:extends|super)\\s+" + SIMPLE_TYPE_RE + ")?";
+  const TYPE_ARG_RE = "(?:" + WILDCARD_TYPE_RE + "|" + SIMPLE_TYPE_RE + ")";
+  const TYPE_ARGS_OPTIONAL_RE = recurRegex(
+    "(?:\\s*<\\s*" + TYPE_ARG_RE + "(?:\\s*,\\s*" + TYPE_ARG_RE + ")*\\s*>)?",
+    /<@@@>/g,
+    2
+  );
+  const MAIN_KEYWORDS = [
+    "synchronized",
+    "abstract",
+    "private",
+    "var",
+    "static",
+    "if",
+    "const ",
+    "for",
+    "while",
+    "strictfp",
+    "finally",
+    "protected",
+    "import",
+    "native",
+    "final",
+    "void",
+    "enum",
+    "else",
+    "break",
+    "transient",
+    "catch",
+    "instanceof",
+    "volatile",
+    "case",
+    "assert",
+    "package",
+    "default",
+    "public",
+    "try",
+    "switch",
+    "continue",
+    "throws",
+    "protected",
+    "public",
+    "private",
+    "module",
+    "requires",
+    "exports",
+    "do",
+    "sealed",
+    "yield",
+    "permits",
+    "goto",
+    "when"
+  ];
+  const BUILT_INS5 = [
+    "super",
+    "this"
+  ];
+  const LITERALS5 = [
+    "false",
+    "true",
+    "null"
+  ];
+  const TYPES5 = [
+    "char",
+    "boolean",
+    "long",
+    "float",
+    "int",
+    "byte",
+    "short",
+    "double"
+  ];
+  const KEYWORDS5 = {
+    keyword: MAIN_KEYWORDS,
+    literal: LITERALS5,
+    type: TYPES5,
+    built_in: BUILT_INS5
+  };
+  const ANNOTATION = {
+    className: "meta",
+    begin: "@" + JAVA_IDENT_RE,
+    contains: [
+      {
+        begin: /\(/,
+        end: /\)/,
+        contains: ["self"]
+        // allow nested () inside our annotation
+      }
+    ]
+  };
+  const PARAMS = {
+    className: "params",
+    begin: /\(/,
+    end: /\)/,
+    keywords: KEYWORDS5,
+    relevance: 0,
+    contains: [hljs.C_BLOCK_COMMENT_MODE],
+    endsParent: true
+  };
+  return {
+    name: "Java",
+    aliases: ["jsp"],
+    keywords: KEYWORDS5,
+    illegal: /<\/|#/,
+    contains: [
+      hljs.COMMENT(
+        "/\\*\\*",
+        "\\*/",
+        {
+          relevance: 0,
+          contains: [
+            {
+              // eat up @'s in emails to prevent them to be recognized as doctags
+              begin: /\w+@/,
+              relevance: 0
+            },
+            {
+              className: "doctag",
+              begin: "@[A-Za-z]+"
+            }
+          ]
+        }
+      ),
+      // relevance boost
+      {
+        begin: /import java\.[a-z]+\./,
+        keywords: "import",
+        relevance: 2
+      },
+      hljs.C_LINE_COMMENT_MODE,
+      hljs.C_BLOCK_COMMENT_MODE,
+      {
+        begin: /"""/,
+        end: /"""/,
+        className: "string",
+        contains: [hljs.BACKSLASH_ESCAPE]
+      },
+      hljs.APOS_STRING_MODE,
+      hljs.QUOTE_STRING_MODE,
+      {
+        match: [
+          /\b(?:class|interface|enum|extends|implements|new)/,
+          /\s+/,
+          JAVA_IDENT_RE
+        ],
+        className: {
+          1: "keyword",
+          3: "title.class"
+        }
+      },
+      {
+        // Exceptions for hyphenated keywords
+        match: /non-sealed/,
+        scope: "keyword"
+      },
+      {
+        // Expression keywords prevent keyword-led expressions from being
+        // recognized as variable or method declarations.
+        beginKeywords: "new throw return else yield assert",
+        relevance: 0
+      },
+      {
+        begin: [
+          JAVA_IDENT_RE,
+          regex.concat(TYPE_ARGS_OPTIONAL_RE, ARRAY_BRACKETS_OPTIONAL_RE, /\s+/),
+          JAVA_IDENT_RE,
+          ARRAY_BRACKETS_OPTIONAL_RE,
+          /\s*/,
+          /=(?!=)/
+        ],
+        className: {
+          1: "type",
+          3: "variable",
+          6: "operator"
+        }
+      },
+      {
+        begin: [
+          /record/,
+          /\s+/,
+          JAVA_IDENT_RE
+        ],
+        className: {
+          1: "keyword",
+          3: "title.class"
+        },
+        contains: [
+          PARAMS,
+          hljs.C_LINE_COMMENT_MODE,
+          hljs.C_BLOCK_COMMENT_MODE
+        ]
+      },
+      {
+        begin: [
+          JAVA_IDENT_RE,
+          regex.concat(TYPE_ARGS_OPTIONAL_RE, ARRAY_BRACKETS_OPTIONAL_RE, /\s+/),
+          JAVA_IDENT_RE,
+          /\s*(?=\()/
+        ],
+        className: {
+          1: "type",
+          3: "title.function"
+        },
+        keywords: KEYWORDS5,
+        contains: [
+          {
+            className: "params",
+            begin: /\(/,
+            end: /\)/,
+            keywords: KEYWORDS5,
+            relevance: 0,
+            contains: [
+              ANNOTATION,
+              hljs.APOS_STRING_MODE,
+              hljs.QUOTE_STRING_MODE,
+              NUMERIC2,
+              hljs.C_BLOCK_COMMENT_MODE
+            ]
+          },
+          hljs.C_LINE_COMMENT_MODE,
+          hljs.C_BLOCK_COMMENT_MODE
+        ]
+      },
+      NUMERIC2,
+      ANNOTATION
+    ]
+  };
+}
+
+// es/languages/javascript.js
+var IDENT_RE = "[A-Za-z$_][0-9A-Za-z$_]*";
+var KEYWORDS = [
+  "as",
+  // for exports
+  "in",
+  "of",
+  "if",
+  "for",
+  "while",
+  "finally",
+  "var",
+  "new",
+  "function",
+  "do",
+  "return",
+  "void",
+  "else",
+  "break",
+  "catch",
+  "instanceof",
+  "with",
+  "throw",
+  "case",
+  "default",
+  "try",
+  "switch",
+  "continue",
+  "typeof",
+  "delete",
+  "let",
+  "yield",
+  "const",
+  "class",
+  // JS handles these with a special rule
+  // "get",
+  // "set",
+  "debugger",
+  "async",
+  "await",
+  "static",
+  "import",
+  "from",
+  "export",
+  "extends",
+  // It's reached stage 3, which is "recommended for implementation":
+  "using"
+];
+var LITERALS = [
+  "true",
+  "false",
+  "null",
+  "undefined",
+  "NaN",
+  "Infinity"
+];
+var TYPES = [
+  // Fundamental objects
+  "Object",
+  "Function",
+  "Boolean",
+  "Symbol",
+  // numbers and dates
+  "Math",
+  "Date",
+  "Number",
+  "BigInt",
+  // text
+  "String",
+  "RegExp",
+  // Indexed collections
+  "Array",
+  "Float32Array",
+  "Float64Array",
+  "Int8Array",
+  "Uint8Array",
+  "Uint8ClampedArray",
+  "Int16Array",
+  "Int32Array",
+  "Uint16Array",
+  "Uint32Array",
+  "BigInt64Array",
+  "BigUint64Array",
+  // Keyed collections
+  "Set",
+  "Map",
+  "WeakSet",
+  "WeakMap",
+  // Structured data
+  "ArrayBuffer",
+  "SharedArrayBuffer",
+  "Atomics",
+  "DataView",
+  "JSON",
+  // Control abstraction objects
+  "Promise",
+  "Generator",
+  "GeneratorFunction",
+  "AsyncFunction",
+  // Reflection
+  "Reflect",
+  "Proxy",
+  // Internationalization
+  "Intl",
+  // WebAssembly
+  "WebAssembly"
+];
+var ERROR_TYPES = [
+  "Error",
+  "EvalError",
+  "InternalError",
+  "RangeError",
+  "ReferenceError",
+  "SyntaxError",
+  "TypeError",
+  "URIError"
+];
+var BUILT_IN_GLOBALS = [
+  "setInterval",
+  "setTimeout",
+  "clearInterval",
+  "clearTimeout",
+  "require",
+  "exports",
+  "eval",
+  "isFinite",
+  "isNaN",
+  "parseFloat",
+  "parseInt",
+  "decodeURI",
+  "decodeURIComponent",
+  "encodeURI",
+  "encodeURIComponent",
+  "escape",
+  "unescape"
+];
+var BUILT_IN_VARIABLES = [
+  "arguments",
+  "this",
+  "super",
+  "console",
+  "window",
+  "document",
+  "localStorage",
+  "sessionStorage",
+  "module",
+  "self",
+  "global"
+  // Node.js
+];
+var BUILT_INS = [].concat(
+  BUILT_IN_GLOBALS,
+  TYPES,
+  ERROR_TYPES
+);
+function javascript(hljs) {
+  const regex = hljs.regex;
+  const hasClosingTag = (match, { after }) => {
+    const tag = "</" + match[0].slice(1);
+    const pos = match.input.indexOf(tag, after);
+    return pos !== -1;
+  };
+  const IDENT_RE$1 = IDENT_RE;
+  const FRAGMENT = {
+    begin: "<>",
+    end: "</>"
+  };
+  const XML_SELF_CLOSING = /<[A-Za-z0-9\\._:-]+\s*\/>/;
+  const XML_TAG = {
+    begin: /<[A-Za-z0-9\\._:-]+/,
+    end: /\/[A-Za-z0-9\\._:-]+>|\/>/,
+    /**
+     * @param {RegExpMatchArray} match
+     * @param {CallbackResponse} response
+     */
+    isTrulyOpeningTag: (match, response) => {
+      const afterMatchIndex = match[0].length + match.index;
+      const nextChar = match.input[afterMatchIndex];
+      if (
+        // HTML should not include another raw `<` inside a tag
+        // nested type?
+        // `<Array<Array<number>>`, etc.
+        nextChar === "<" || // the , gives away that this is not HTML
+        // `<T, A extends keyof T, V>`
+        nextChar === ","
+      ) {
+        response.ignoreMatch();
+        return;
+      }
+      if (nextChar === ">") {
+        if (!hasClosingTag(match, { after: afterMatchIndex })) {
+          response.ignoreMatch();
+        }
+      }
+      let m;
+      const afterMatch = match.input.substring(afterMatchIndex);
+      if (m = afterMatch.match(/^\s*=/)) {
+        response.ignoreMatch();
+        return;
+      }
+      if (m = afterMatch.match(/^\s+extends\s+/)) {
+        if (m.index === 0) {
+          response.ignoreMatch();
+          return;
+        }
+      }
+    }
+  };
+  const KEYWORDS$1 = {
+    $pattern: IDENT_RE,
+    keyword: KEYWORDS,
+    literal: LITERALS,
+    built_in: BUILT_INS,
+    "variable.language": BUILT_IN_VARIABLES
+  };
+  const decimalDigits4 = "[0-9](_?[0-9])*";
+  const frac4 = `\\.(${decimalDigits4})`;
+  const decimalInteger = `0|[1-9](_?[0-9])*|0[0-7]*[89][0-9]*`;
+  const NUMBER = {
+    className: "number",
+    variants: [
+      // DecimalLiteral
+      { begin: `(\\b(${decimalInteger})((${frac4})|\\.)?|(${frac4}))[eE][+-]?(${decimalDigits4})\\b` },
+      { begin: `\\b(${decimalInteger})\\b((${frac4})\\b|\\.)?|(${frac4})\\b` },
+      // DecimalBigIntegerLiteral
+      { begin: `\\b(0|[1-9](_?[0-9])*)n\\b` },
+      // NonDecimalIntegerLiteral
+      { begin: "\\b0[xX][0-9a-fA-F](_?[0-9a-fA-F])*n?\\b" },
+      { begin: "\\b0[bB][0-1](_?[0-1])*n?\\b" },
+      { begin: "\\b0[oO][0-7](_?[0-7])*n?\\b" },
+      // LegacyOctalIntegerLiteral (does not include underscore separators)
+      // https://tc39.es/ecma262/#sec-additional-syntax-numeric-literals
+      { begin: "\\b0[0-7]+n?\\b" }
+    ],
+    relevance: 0
+  };
+  const SUBST = {
+    className: "subst",
+    begin: "\\$\\{",
+    end: "\\}",
+    keywords: KEYWORDS$1,
+    contains: []
+    // defined later
+  };
+  const HTML_TEMPLATE = {
+    begin: ".?html`",
+    end: "",
+    starts: {
+      end: "`",
+      returnEnd: false,
+      contains: [
+        hljs.BACKSLASH_ESCAPE,
+        SUBST
+      ],
+      subLanguage: "xml"
+    }
+  };
+  const CSS_TEMPLATE = {
+    begin: ".?css`",
+    end: "",
+    starts: {
+      end: "`",
+      returnEnd: false,
+      contains: [
+        hljs.BACKSLASH_ESCAPE,
+        SUBST
+      ],
+      subLanguage: "css"
+    }
+  };
+  const GRAPHQL_TEMPLATE = {
+    begin: ".?gql`",
+    end: "",
+    starts: {
+      end: "`",
+      returnEnd: false,
+      contains: [
+        hljs.BACKSLASH_ESCAPE,
+        SUBST
+      ],
+      subLanguage: "graphql"
+    }
+  };
+  const TEMPLATE_STRING = {
+    className: "string",
+    begin: "`",
+    end: "`",
+    contains: [
+      hljs.BACKSLASH_ESCAPE,
+      SUBST
+    ]
+  };
+  const JSDOC_COMMENT = hljs.COMMENT(
+    /\/\*\*(?!\/)/,
+    "\\*/",
+    {
+      relevance: 0,
+      contains: [
+        {
+          begin: "(?=@[A-Za-z]+)",
+          relevance: 0,
+          contains: [
+            {
+              className: "doctag",
+              begin: "@[A-Za-z]+"
+            },
+            {
+              className: "type",
+              begin: "\\{",
+              end: "\\}",
+              excludeEnd: true,
+              excludeBegin: true,
+              relevance: 0
+            },
+            {
+              className: "variable",
+              begin: IDENT_RE$1 + "(?=\\s*(-)|$)",
+              endsParent: true,
+              relevance: 0
+            },
+            // eat spaces (not newlines) so we can find
+            // types or variables
+            {
+              begin: /(?=[^\n])\s/,
+              relevance: 0
+            }
+          ]
+        }
+      ]
+    }
+  );
+  const COMMENT = {
+    className: "comment",
+    variants: [
+      JSDOC_COMMENT,
+      hljs.C_BLOCK_COMMENT_MODE,
+      hljs.C_LINE_COMMENT_MODE
+    ]
+  };
+  const SUBST_INTERNALS = [
+    hljs.APOS_STRING_MODE,
+    hljs.QUOTE_STRING_MODE,
+    HTML_TEMPLATE,
+    CSS_TEMPLATE,
+    GRAPHQL_TEMPLATE,
+    TEMPLATE_STRING,
+    // Skip numbers when they are part of a variable name
+    { match: /\$\d+/ },
+    NUMBER
+    // This is intentional:
+    // See https://github.com/highlightjs/highlight.js/issues/3288
+    // hljs.REGEXP_MODE
+  ];
+  SUBST.contains = SUBST_INTERNALS.concat({
+    // we need to pair up {} inside our subst to prevent
+    // it from ending too early by matching another }
+    begin: /\{/,
+    end: /\}/,
+    keywords: KEYWORDS$1,
+    contains: [
+      "self"
+    ].concat(SUBST_INTERNALS)
+  });
+  const SUBST_AND_COMMENTS = [].concat(COMMENT, SUBST.contains);
+  const PARAMS_CONTAINS = SUBST_AND_COMMENTS.concat([
+    // eat recursive parens in sub expressions
+    {
+      begin: /(\s*)\(/,
+      end: /\)/,
+      keywords: KEYWORDS$1,
+      contains: ["self"].concat(SUBST_AND_COMMENTS)
+    }
+  ]);
+  const PARAMS = {
+    className: "params",
+    // convert this to negative lookbehind in v12
+    begin: /(\s*)\(/,
+    // to match the parms with
+    end: /\)/,
+    excludeBegin: true,
+    excludeEnd: true,
+    keywords: KEYWORDS$1,
+    contains: PARAMS_CONTAINS
+  };
+  const CLASS_OR_EXTENDS = {
+    variants: [
+      // class Car extends vehicle
+      {
+        match: [
+          /class/,
+          /\s+/,
+          IDENT_RE$1,
+          /\s+/,
+          /extends/,
+          /\s+/,
+          regex.concat(IDENT_RE$1, "(", regex.concat(/\./, IDENT_RE$1), ")*")
+        ],
+        scope: {
+          1: "keyword",
+          3: "title.class",
+          5: "keyword",
+          7: "title.class.inherited"
+        }
+      },
+      // class Car
+      {
+        match: [
+          /class/,
+          /\s+/,
+          IDENT_RE$1
+        ],
+        scope: {
+          1: "keyword",
+          3: "title.class"
+        }
+      }
+    ]
+  };
+  const CLASS_REFERENCE = {
+    relevance: 0,
+    match: regex.either(
+      // Hard coded exceptions
+      /\bJSON/,
+      // Float32Array, OutT
+      /\b[A-Z][a-z]+([A-Z][a-z]*|\d)*/,
+      // CSSFactory, CSSFactoryT
+      /\b[A-Z]{2,}([A-Z][a-z]+|\d)+([A-Z][a-z]*)*/,
+      // FPs, FPsT
+      /\b[A-Z]{2,}[a-z]+([A-Z][a-z]+|\d)*([A-Z][a-z]*)*/
+      // P
+      // single letters are not highlighted
+      // BLAH
+      // this will be flagged as a UPPER_CASE_CONSTANT instead
+    ),
+    className: "title.class",
+    keywords: {
+      _: [
+        // se we still get relevance credit for JS library classes
+        ...TYPES,
+        ...ERROR_TYPES
+      ]
+    }
+  };
+  const USE_STRICT = {
+    label: "use_strict",
+    className: "meta",
+    relevance: 10,
+    begin: /^\s*['"]use (strict|asm)['"]/
+  };
+  const FUNCTION_DEFINITION = {
+    variants: [
+      {
+        match: [
+          /function/,
+          /\s+/,
+          IDENT_RE$1,
+          /(?=\s*\()/
+        ]
+      },
+      // anonymous function
+      {
+        match: [
+          /function/,
+          /\s*(?=\()/
+        ]
+      }
+    ],
+    className: {
+      1: "keyword",
+      3: "title.function"
+    },
+    label: "func.def",
+    contains: [PARAMS],
+    illegal: /%/
+  };
+  const UPPER_CASE_CONSTANT = {
+    relevance: 0,
+    match: /\b[A-Z][A-Z_0-9]+\b/,
+    className: "variable.constant"
+  };
+  function noneOf(list) {
+    return regex.concat("(?!", list.join("|"), ")");
+  }
+  const FUNCTION_CALL = {
+    match: regex.concat(
+      /\b/,
+      noneOf([
+        ...BUILT_IN_GLOBALS,
+        "super",
+        "import",
+        "await"
+      ].map((x) => `${x}\\s*\\(`)),
+      IDENT_RE$1,
+      regex.lookahead(/\s*\(/)
+    ),
+    className: "title.function",
+    relevance: 0
+  };
+  const PROPERTY_ACCESS = {
+    begin: regex.concat(/\./, regex.lookahead(
+      regex.concat(IDENT_RE$1, /(?![0-9A-Za-z$_(])/)
+    )),
+    end: IDENT_RE$1,
+    excludeBegin: true,
+    keywords: "prototype",
+    className: "property",
+    relevance: 0
+  };
+  const GETTER_OR_SETTER = {
+    match: [
+      /get|set/,
+      /\s+/,
+      IDENT_RE$1,
+      /(?=\()/
+    ],
+    className: {
+      1: "keyword",
+      3: "title.function"
+    },
+    contains: [
+      {
+        // eat to avoid empty params
+        begin: /\(\)/
+      },
+      PARAMS
+    ]
+  };
+  const FUNC_LEAD_IN_RE = "(\\([^()]*(\\([^()]*(\\([^()]*\\)[^()]*)*\\)[^()]*)*\\)|" + hljs.UNDERSCORE_IDENT_RE + ")\\s*=>";
+  const FUNCTION_VARIABLE = {
+    match: [
+      /const|var|let/,
+      /\s+/,
+      IDENT_RE$1,
+      /\s*/,
+      /=\s*/,
+      /(async\s*)?/,
+      // async is optional
+      regex.lookahead(FUNC_LEAD_IN_RE)
+    ],
+    keywords: "async",
+    className: {
+      1: "keyword",
+      3: "title.function"
+    },
+    contains: [
+      PARAMS
+    ]
+  };
+  return {
+    name: "JavaScript",
+    aliases: ["js", "jsx", "mjs", "cjs"],
+    keywords: KEYWORDS$1,
+    // this will be extended by TypeScript
+    exports: { PARAMS_CONTAINS, CLASS_REFERENCE },
+    illegal: /#(?![$_A-Za-z])/,
+    contains: [
+      hljs.SHEBANG({
+        label: "shebang",
+        binary: "node",
+        relevance: 5
+      }),
+      USE_STRICT,
+      hljs.APOS_STRING_MODE,
+      hljs.QUOTE_STRING_MODE,
+      HTML_TEMPLATE,
+      CSS_TEMPLATE,
+      GRAPHQL_TEMPLATE,
+      TEMPLATE_STRING,
+      COMMENT,
+      // Skip numbers when they are part of a variable name
+      { match: /\$\d+/ },
+      NUMBER,
+      CLASS_REFERENCE,
+      {
+        scope: "attr",
+        match: IDENT_RE$1 + regex.lookahead(":"),
+        relevance: 0
+      },
+      FUNCTION_VARIABLE,
+      {
+        // "value" container
+        begin: "(" + hljs.RE_STARTERS_RE + "|\\b(case|return|throw)\\b)\\s*",
+        keywords: "return throw case",
+        relevance: 0,
+        contains: [
+          COMMENT,
+          hljs.REGEXP_MODE,
+          {
+            className: "function",
+            // we have to count the parens to make sure we actually have the
+            // correct bounding ( ) before the =>.  There could be any number of
+            // sub-expressions inside also surrounded by parens.
+            begin: FUNC_LEAD_IN_RE,
+            returnBegin: true,
+            end: "\\s*=>",
+            contains: [
+              {
+                className: "params",
+                variants: [
+                  {
+                    begin: hljs.UNDERSCORE_IDENT_RE,
+                    relevance: 0
+                  },
+                  {
+                    className: null,
+                    begin: /\(\s*\)/,
+                    skip: true
+                  },
+                  {
+                    begin: /(\s*)\(/,
+                    end: /\)/,
+                    excludeBegin: true,
+                    excludeEnd: true,
+                    keywords: KEYWORDS$1,
+                    contains: PARAMS_CONTAINS
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            // could be a comma delimited list of params to a function call
+            begin: /,/,
+            relevance: 0
+          },
+          {
+            match: /\s+/,
+            relevance: 0
+          },
+          {
+            // JSX
+            variants: [
+              { begin: FRAGMENT.begin, end: FRAGMENT.end },
+              { match: XML_SELF_CLOSING },
+              {
+                begin: XML_TAG.begin,
+                // we carefully check the opening tag to see if it truly
+                // is a tag and not a false positive
+                "on:begin": XML_TAG.isTrulyOpeningTag,
+                end: XML_TAG.end
+              }
+            ],
+            subLanguage: "xml",
+            contains: [
+              {
+                begin: XML_TAG.begin,
+                end: XML_TAG.end,
+                skip: true,
+                contains: ["self"]
+              }
+            ]
+          }
+        ]
+      },
+      FUNCTION_DEFINITION,
+      {
+        // prevent this from getting swallowed up by function
+        // since they appear "function like"
+        beginKeywords: "while if switch catch for"
+      },
+      {
+        // we have to count the parens to make sure we actually have the correct
+        // bounding ( ).  There could be any number of sub-expressions inside
+        // also surrounded by parens.
+        begin: "\\b(?!function)" + hljs.UNDERSCORE_IDENT_RE + "\\([^()]*(\\([^()]*(\\([^()]*\\)[^()]*)*\\)[^()]*)*\\)\\s*\\{",
+        // end parens
+        returnBegin: true,
+        label: "func.def",
+        contains: [
+          PARAMS,
+          hljs.inherit(hljs.TITLE_MODE, { begin: IDENT_RE$1, className: "title.function" })
+        ]
+      },
+      // catch ... so it won't trigger the property rule below
+      {
+        match: /\.\.\./,
+        relevance: 0
+      },
+      PROPERTY_ACCESS,
+      // hack: prevents detection of keywords in some circumstances
+      // .keyword()
+      // $keyword = x
+      {
+        match: "\\$" + IDENT_RE$1,
+        relevance: 0
+      },
+      {
+        match: [/\bconstructor(?=\s*\()/],
+        className: { 1: "title.function" },
+        contains: [PARAMS]
+      },
+      FUNCTION_CALL,
+      UPPER_CASE_CONSTANT,
+      CLASS_OR_EXTENDS,
+      GETTER_OR_SETTER,
+      {
+        match: /\$[(.]/
+        // relevance booster for a pattern common to JS libs: `$(something)` and `$.something`
+      }
+    ]
+  };
+}
+
+// es/languages/django.js
+function django(hljs) {
+  const FILTER = {
+    begin: /\|[A-Za-z]+:?/,
+    keywords: { name: "truncatewords removetags linebreaksbr yesno get_digit timesince random striptags filesizeformat escape linebreaks length_is ljust rjust cut urlize fix_ampersands title floatformat capfirst pprint divisibleby add make_list unordered_list urlencode timeuntil urlizetrunc wordcount stringformat linenumbers slice date dictsort dictsortreversed default_if_none pluralize lower join center default truncatewords_html upper length phone2numeric wordwrap time addslashes slugify first escapejs force_escape iriencode last safe safeseq truncatechars localize unlocalize localtime utc timezone" },
+    contains: [
+      hljs.QUOTE_STRING_MODE,
+      hljs.APOS_STRING_MODE
+    ]
+  };
+  return {
+    name: "Django",
+    aliases: ["jinja"],
+    case_insensitive: true,
+    subLanguage: "xml",
+    contains: [
+      hljs.COMMENT(/\{%\s*comment\s*%\}/, /\{%\s*endcomment\s*%\}/),
+      hljs.COMMENT(/\{#/, /#\}/),
+      {
+        className: "template-tag",
+        begin: /\{%/,
+        end: /%\}/,
+        contains: [
+          {
+            className: "name",
+            begin: /\w+/,
+            keywords: { name: "comment endcomment load templatetag ifchanged endifchanged if endif firstof for endfor ifnotequal endifnotequal widthratio extends include spaceless endspaceless regroup ifequal endifequal ssi now with cycle url filter endfilter debug block endblock else autoescape endautoescape csrf_token empty elif endwith static trans blocktrans endblocktrans get_static_prefix get_media_prefix plural get_current_language language get_available_languages get_current_language_bidi get_language_info get_language_info_list localize endlocalize localtime endlocaltime timezone endtimezone get_current_timezone verbatim" },
+            starts: {
+              endsWithParent: true,
+              keywords: "in by as",
+              contains: [FILTER],
+              relevance: 0
+            }
+          }
+        ]
+      },
+      {
+        className: "template-variable",
+        begin: /\{\{/,
+        end: /\}\}/,
+        contains: [FILTER]
+      }
+    ]
+  };
+}
+
+// es/languages/json.js
+var EXTENDED_NUMBER_RE = "([-+]?)(\\b0[xX][a-fA-F0-9]+|(\\b\\d+(\\.\\d*)?|\\.\\d+)([eE][-+]?\\d+)?)|NaN|[-+]?Infinity";
+var EXTENDED_NUMBER_MODE = {
+  scope: "number",
+  match: EXTENDED_NUMBER_RE,
+  relevance: 0
+};
+function json(hljs) {
+  const ATTRIBUTE = {
+    className: "attr",
+    begin: /(("(\\.|[^\\"\r\n])*")|('(\\.|[^\\'\r\n])*'))(?=\s*:)/,
+    relevance: 1.01
+  };
+  const PUNCTUATION = {
+    match: /[{}[\],:]/,
+    className: "punctuation",
+    relevance: 0
+  };
+  const LITERALS5 = [
+    "true",
+    "false",
+    "null"
+  ];
+  const LITERALS_MODE = {
+    scope: "literal",
+    beginKeywords: LITERALS5.join(" ")
+  };
+  return {
+    name: "JSON",
+    aliases: ["jsonc", "json5"],
+    keywords: {
+      literal: LITERALS5
+    },
+    contains: [
+      ATTRIBUTE,
+      PUNCTUATION,
+      hljs.APOS_STRING_MODE,
+      hljs.QUOTE_STRING_MODE,
+      LITERALS_MODE,
+      EXTENDED_NUMBER_MODE,
+      hljs.C_LINE_COMMENT_MODE,
+      hljs.C_BLOCK_COMMENT_MODE
+    ],
+    illegal: "\\S"
+  };
+}
+
+// es/languages/less.js
+var MODES2 = (hljs) => {
+  return {
+    IMPORTANT: {
+      scope: "meta",
+      begin: "!important"
+    },
+    BLOCK_COMMENT: hljs.C_BLOCK_COMMENT_MODE,
+    HEXCOLOR: {
+      scope: "number",
+      begin: /#(([0-9a-fA-F]{3,4})|(([0-9a-fA-F]{2}){3,4}))\b/
+    },
+    UNICODE_RANGE: {
+      scope: "number",
+      begin: /\b[Uu]\+[0-9A-Fa-f][0-9A-Fa-f?]{0,5}(-[0-9A-Fa-f][0-9A-Fa-f]{0,5})?/
+    },
+    FUNCTION_DISPATCH: {
+      className: "built_in",
+      begin: /[\w-]+(?=\()/
+    },
+    ATTRIBUTE_SELECTOR_MODE: {
+      scope: "selector-attr",
+      begin: /\[/,
+      end: /\]/,
+      illegal: "$",
+      contains: [
+        hljs.APOS_STRING_MODE,
+        hljs.QUOTE_STRING_MODE
+      ]
+    },
+    CSS_NUMBER_MODE: {
+      scope: "number",
+      begin: hljs.NUMBER_RE + "(%|em|ex|ch|rem|vw|vh|vmin|vmax|cm|mm|in|pt|pc|px|deg|grad|rad|turn|s|ms|Hz|kHz|dpi|dpcm|dppx)?",
+      relevance: 0
+    },
+    CSS_VARIABLE: {
+      className: "attr",
+      begin: /--[A-Za-z_][A-Za-z0-9_-]*/
+    }
+  };
+};
+var HTML_TAGS2 = [
+  "a",
+  "abbr",
+  "address",
+  "article",
+  "aside",
+  "audio",
+  "b",
+  "blockquote",
+  "body",
+  "button",
+  "canvas",
+  "caption",
+  "cite",
+  "code",
+  "dd",
+  "del",
+  "details",
+  "dfn",
+  "div",
+  "dl",
+  "dt",
+  "em",
+  "fieldset",
+  "figcaption",
+  "figure",
+  "footer",
+  "form",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "header",
+  "hgroup",
+  "html",
+  "i",
+  "iframe",
+  "img",
+  "input",
+  "ins",
+  "kbd",
+  "label",
+  "legend",
+  "li",
+  "main",
+  "mark",
+  "menu",
+  "nav",
+  "object",
+  "ol",
+  "optgroup",
+  "option",
+  "p",
+  "picture",
+  "q",
+  "quote",
+  "samp",
+  "section",
+  "select",
+  "source",
+  "span",
+  "strong",
+  "summary",
+  "sup",
+  "table",
+  "tbody",
+  "td",
+  "textarea",
+  "tfoot",
+  "th",
+  "thead",
+  "time",
+  "tr",
+  "ul",
+  "var",
+  "video"
+];
+var SVG_TAGS2 = [
+  "defs",
+  "g",
+  "marker",
+  "mask",
+  "pattern",
+  "svg",
+  "switch",
+  "symbol",
+  "feBlend",
+  "feColorMatrix",
+  "feComponentTransfer",
+  "feComposite",
+  "feConvolveMatrix",
+  "feDiffuseLighting",
+  "feDisplacementMap",
+  "feFlood",
+  "feGaussianBlur",
+  "feImage",
+  "feMerge",
+  "feMorphology",
+  "feOffset",
+  "feSpecularLighting",
+  "feTile",
+  "feTurbulence",
+  "linearGradient",
+  "radialGradient",
+  "stop",
+  "circle",
+  "ellipse",
+  "image",
+  "line",
+  "path",
+  "polygon",
+  "polyline",
+  "rect",
+  "text",
+  "use",
+  "textPath",
+  "tspan",
+  "foreignObject",
+  "clipPath"
+];
+var TAGS2 = [
+  ...HTML_TAGS2,
+  ...SVG_TAGS2
+];
+var MEDIA_FEATURES2 = [
+  "any-hover",
+  "any-pointer",
+  "aspect-ratio",
+  "color",
+  "color-gamut",
+  "color-index",
+  "device-aspect-ratio",
+  "device-height",
+  "device-width",
+  "display-mode",
+  "forced-colors",
+  "grid",
+  "height",
+  "hover",
+  "inverted-colors",
+  "monochrome",
+  "orientation",
+  "overflow-block",
+  "overflow-inline",
+  "pointer",
+  "prefers-color-scheme",
+  "prefers-contrast",
+  "prefers-reduced-motion",
+  "prefers-reduced-transparency",
+  "resolution",
+  "scan",
+  "scripting",
+  "update",
+  "width",
+  // TODO: find a better solution?
+  "min-width",
+  "max-width",
+  "min-height",
+  "max-height"
+].sort().reverse();
+var PSEUDO_CLASSES2 = [
+  "active",
+  "any-link",
+  "blank",
+  "checked",
+  "current",
+  "default",
+  "defined",
+  "dir",
+  // dir()
+  "disabled",
+  "drop",
+  "empty",
+  "enabled",
+  "first",
+  "first-child",
+  "first-of-type",
+  "fullscreen",
+  "future",
+  "focus",
+  "focus-visible",
+  "focus-within",
+  "has",
+  // has()
+  "host",
+  // host or host()
+  "host-context",
+  // host-context()
+  "hover",
+  "indeterminate",
+  "in-range",
+  "invalid",
+  "is",
+  // is()
+  "lang",
+  // lang()
+  "last-child",
+  "last-of-type",
+  "left",
+  "link",
+  "local-link",
+  "not",
+  // not()
+  "nth-child",
+  // nth-child()
+  "nth-col",
+  // nth-col()
+  "nth-last-child",
+  // nth-last-child()
+  "nth-last-col",
+  // nth-last-col()
+  "nth-last-of-type",
+  //nth-last-of-type()
+  "nth-of-type",
+  //nth-of-type()
+  "only-child",
+  "only-of-type",
+  "optional",
+  "out-of-range",
+  "past",
+  "placeholder-shown",
+  "read-only",
+  "read-write",
+  "required",
+  "right",
+  "root",
+  "scope",
+  "target",
+  "target-within",
+  "user-invalid",
+  "valid",
+  "visited",
+  "where"
+  // where()
+].sort().reverse();
+var PSEUDO_ELEMENTS2 = [
+  "after",
+  "backdrop",
+  "before",
+  "cue",
+  "cue-region",
+  "first-letter",
+  "first-line",
+  "grammar-error",
+  "marker",
+  "part",
+  "placeholder",
+  "selection",
+  "slotted",
+  "spelling-error"
+].sort().reverse();
+var ATTRIBUTES2 = [
+  "accent-color",
+  "align-content",
+  "align-items",
+  "align-self",
+  "alignment-baseline",
+  "all",
+  "anchor-name",
+  "animation",
+  "animation-composition",
+  "animation-delay",
+  "animation-direction",
+  "animation-duration",
+  "animation-fill-mode",
+  "animation-iteration-count",
+  "animation-name",
+  "animation-play-state",
+  "animation-range",
+  "animation-range-end",
+  "animation-range-start",
+  "animation-timeline",
+  "animation-timing-function",
+  "appearance",
+  "aspect-ratio",
+  "backdrop-filter",
+  "backface-visibility",
+  "background",
+  "background-attachment",
+  "background-blend-mode",
+  "background-clip",
+  "background-color",
+  "background-image",
+  "background-origin",
+  "background-position",
+  "background-position-x",
+  "background-position-y",
+  "background-repeat",
+  "background-size",
+  "baseline-shift",
+  "block-size",
+  "border",
+  "border-block",
+  "border-block-color",
+  "border-block-end",
+  "border-block-end-color",
+  "border-block-end-style",
+  "border-block-end-width",
+  "border-block-start",
+  "border-block-start-color",
+  "border-block-start-style",
+  "border-block-start-width",
+  "border-block-style",
+  "border-block-width",
+  "border-bottom",
+  "border-bottom-color",
+  "border-bottom-left-radius",
+  "border-bottom-right-radius",
+  "border-bottom-style",
+  "border-bottom-width",
+  "border-collapse",
+  "border-color",
+  "border-end-end-radius",
+  "border-end-start-radius",
+  "border-image",
+  "border-image-outset",
+  "border-image-repeat",
+  "border-image-slice",
+  "border-image-source",
+  "border-image-width",
+  "border-inline",
+  "border-inline-color",
+  "border-inline-end",
+  "border-inline-end-color",
+  "border-inline-end-style",
+  "border-inline-end-width",
+  "border-inline-start",
+  "border-inline-start-color",
+  "border-inline-start-style",
+  "border-inline-start-width",
+  "border-inline-style",
+  "border-inline-width",
+  "border-left",
+  "border-left-color",
+  "border-left-style",
+  "border-left-width",
+  "border-radius",
+  "border-right",
+  "border-right-color",
+  "border-right-style",
+  "border-right-width",
+  "border-spacing",
+  "border-start-end-radius",
+  "border-start-start-radius",
+  "border-style",
+  "border-top",
+  "border-top-color",
+  "border-top-left-radius",
+  "border-top-right-radius",
+  "border-top-style",
+  "border-top-width",
+  "border-width",
+  "bottom",
+  "box-align",
+  "box-decoration-break",
+  "box-direction",
+  "box-flex",
+  "box-flex-group",
+  "box-lines",
+  "box-ordinal-group",
+  "box-orient",
+  "box-pack",
+  "box-shadow",
+  "box-sizing",
+  "break-after",
+  "break-before",
+  "break-inside",
+  "caption-side",
+  "caret-color",
+  "clear",
+  "clip",
+  "clip-path",
+  "clip-rule",
+  "color",
+  "color-interpolation",
+  "color-interpolation-filters",
+  "color-profile",
+  "color-rendering",
+  "color-scheme",
+  "column-count",
+  "column-fill",
+  "column-gap",
+  "column-rule",
+  "column-rule-color",
+  "column-rule-style",
+  "column-rule-width",
+  "column-span",
+  "column-width",
+  "columns",
+  "contain",
+  "contain-intrinsic-block-size",
+  "contain-intrinsic-height",
+  "contain-intrinsic-inline-size",
+  "contain-intrinsic-size",
+  "contain-intrinsic-width",
+  "container",
+  "container-name",
+  "container-type",
+  "content",
+  "content-visibility",
+  "corner-bottom-left-shape",
+  "corner-bottom-right-shape",
+  "corner-shape",
+  "corner-top-left-shape",
+  "corner-top-right-shape",
+  "counter-increment",
+  "counter-reset",
+  "counter-set",
+  "cue",
+  "cue-after",
+  "cue-before",
+  "cursor",
+  "cx",
+  "cy",
+  "direction",
+  "display",
+  "dominant-baseline",
+  "empty-cells",
+  "enable-background",
+  "field-sizing",
+  "fill",
+  "fill-opacity",
+  "fill-rule",
+  "filter",
+  "flex",
+  "flex-basis",
+  "flex-direction",
+  "flex-flow",
+  "flex-grow",
+  "flex-shrink",
+  "flex-wrap",
+  "float",
+  "flood-color",
+  "flood-opacity",
+  "flow",
+  "font",
+  "font-display",
+  "font-family",
+  "font-feature-settings",
+  "font-kerning",
+  "font-language-override",
+  "font-optical-sizing",
+  "font-palette",
+  "font-size",
+  "font-size-adjust",
+  "font-smooth",
+  "font-smoothing",
+  "font-stretch",
+  "font-style",
+  "font-synthesis",
+  "font-synthesis-position",
+  "font-synthesis-small-caps",
+  "font-synthesis-style",
+  "font-synthesis-weight",
+  "font-variant",
+  "font-variant-alternates",
+  "font-variant-caps",
+  "font-variant-east-asian",
+  "font-variant-emoji",
+  "font-variant-ligatures",
+  "font-variant-numeric",
+  "font-variant-position",
+  "font-variation-settings",
+  "font-weight",
+  "forced-color-adjust",
+  "gap",
+  "glyph-orientation-horizontal",
+  "glyph-orientation-vertical",
+  "grid",
+  "grid-area",
+  "grid-auto-columns",
+  "grid-auto-flow",
+  "grid-auto-rows",
+  "grid-column",
+  "grid-column-end",
+  "grid-column-start",
+  "grid-gap",
+  "grid-row",
+  "grid-row-end",
+  "grid-row-start",
+  "grid-template",
+  "grid-template-areas",
+  "grid-template-columns",
+  "grid-template-rows",
+  "hanging-punctuation",
+  "height",
+  "hyphenate-character",
+  "hyphenate-limit-chars",
+  "hyphens",
+  "icon",
+  "image-orientation",
+  "image-rendering",
+  "image-resolution",
+  "ime-mode",
+  "initial-letter",
+  "initial-letter-align",
+  "inline-size",
+  "inset",
+  "inset-area",
+  "inset-block",
+  "inset-block-end",
+  "inset-block-start",
+  "inset-inline",
+  "inset-inline-end",
+  "inset-inline-start",
+  "isolation",
+  "justify-content",
+  "justify-items",
+  "justify-self",
+  "kerning",
+  "left",
+  "letter-spacing",
+  "lighting-color",
+  "line-break",
+  "line-height",
+  "line-height-step",
+  "list-style",
+  "list-style-image",
+  "list-style-position",
+  "list-style-type",
+  "margin",
+  "margin-block",
+  "margin-block-end",
+  "margin-block-start",
+  "margin-bottom",
+  "margin-inline",
+  "margin-inline-end",
+  "margin-inline-start",
+  "margin-left",
+  "margin-right",
+  "margin-top",
+  "margin-trim",
+  "marker",
+  "marker-end",
+  "marker-mid",
+  "marker-start",
+  "marks",
+  "mask",
+  "mask-border",
+  "mask-border-mode",
+  "mask-border-outset",
+  "mask-border-repeat",
+  "mask-border-slice",
+  "mask-border-source",
+  "mask-border-width",
+  "mask-clip",
+  "mask-composite",
+  "mask-image",
+  "mask-mode",
+  "mask-origin",
+  "mask-position",
+  "mask-repeat",
+  "mask-size",
+  "mask-type",
+  "masonry-auto-flow",
+  "math-depth",
+  "math-shift",
+  "math-style",
+  "max-block-size",
+  "max-height",
+  "max-inline-size",
+  "max-width",
+  "min-block-size",
+  "min-height",
+  "min-inline-size",
+  "min-width",
+  "mix-blend-mode",
+  "nav-down",
+  "nav-index",
+  "nav-left",
+  "nav-right",
+  "nav-up",
+  "none",
+  "normal",
+  "object-fit",
+  "object-position",
+  "offset",
+  "offset-anchor",
+  "offset-distance",
+  "offset-path",
+  "offset-position",
+  "offset-rotate",
+  "opacity",
+  "order",
+  "orphans",
+  "outline",
+  "outline-color",
+  "outline-offset",
+  "outline-style",
+  "outline-width",
+  "overflow",
+  "overflow-anchor",
+  "overflow-block",
+  "overflow-clip-margin",
+  "overflow-inline",
+  "overflow-wrap",
+  "overflow-x",
+  "overflow-y",
+  "overlay",
+  "overscroll-behavior",
+  "overscroll-behavior-block",
+  "overscroll-behavior-inline",
+  "overscroll-behavior-x",
+  "overscroll-behavior-y",
+  "padding",
+  "padding-block",
+  "padding-block-end",
+  "padding-block-start",
+  "padding-bottom",
+  "padding-inline",
+  "padding-inline-end",
+  "padding-inline-start",
+  "padding-left",
+  "padding-right",
+  "padding-top",
+  "page",
+  "page-break-after",
+  "page-break-before",
+  "page-break-inside",
+  "paint-order",
+  "pause",
+  "pause-after",
+  "pause-before",
+  "perspective",
+  "perspective-origin",
+  "place-content",
+  "place-items",
+  "place-self",
+  "pointer-events",
+  "position",
+  "position-anchor",
+  "position-visibility",
+  "print-color-adjust",
+  "quotes",
+  "r",
+  "resize",
+  "rest",
+  "rest-after",
+  "rest-before",
+  "right",
+  "rotate",
+  "row-gap",
+  "ruby-align",
+  "ruby-position",
+  "scale",
+  "scroll-behavior",
+  "scroll-margin",
+  "scroll-margin-block",
+  "scroll-margin-block-end",
+  "scroll-margin-block-start",
+  "scroll-margin-bottom",
+  "scroll-margin-inline",
+  "scroll-margin-inline-end",
+  "scroll-margin-inline-start",
+  "scroll-margin-left",
+  "scroll-margin-right",
+  "scroll-margin-top",
+  "scroll-padding",
+  "scroll-padding-block",
+  "scroll-padding-block-end",
+  "scroll-padding-block-start",
+  "scroll-padding-bottom",
+  "scroll-padding-inline",
+  "scroll-padding-inline-end",
+  "scroll-padding-inline-start",
+  "scroll-padding-left",
+  "scroll-padding-right",
+  "scroll-padding-top",
+  "scroll-snap-align",
+  "scroll-snap-stop",
+  "scroll-snap-type",
+  "scroll-timeline",
+  "scroll-timeline-axis",
+  "scroll-timeline-name",
+  "scrollbar-color",
+  "scrollbar-gutter",
+  "scrollbar-width",
+  "shape-image-threshold",
+  "shape-margin",
+  "shape-outside",
+  "shape-rendering",
+  "speak",
+  "speak-as",
+  "src",
+  // @font-face
+  "stop-color",
+  "stop-opacity",
+  "stroke",
+  "stroke-dasharray",
+  "stroke-dashoffset",
+  "stroke-linecap",
+  "stroke-linejoin",
+  "stroke-miterlimit",
+  "stroke-opacity",
+  "stroke-width",
+  "tab-size",
+  "table-layout",
+  "text-align",
+  "text-align-all",
+  "text-align-last",
+  "text-anchor",
+  "text-combine-upright",
+  "text-decoration",
+  "text-decoration-color",
+  "text-decoration-line",
+  "text-decoration-skip",
+  "text-decoration-skip-ink",
+  "text-decoration-style",
+  "text-decoration-thickness",
+  "text-emphasis",
+  "text-emphasis-color",
+  "text-emphasis-position",
+  "text-emphasis-style",
+  "text-indent",
+  "text-justify",
+  "text-orientation",
+  "text-overflow",
+  "text-rendering",
+  "text-shadow",
+  "text-size-adjust",
+  "text-transform",
+  "text-underline-offset",
+  "text-underline-position",
+  "text-wrap",
+  "text-wrap-mode",
+  "text-wrap-style",
+  "timeline-scope",
+  "top",
+  "touch-action",
+  "transform",
+  "transform-box",
+  "transform-origin",
+  "transform-style",
+  "transition",
+  "transition-behavior",
+  "transition-delay",
+  "transition-duration",
+  "transition-property",
+  "transition-timing-function",
+  "translate",
+  "unicode-bidi",
+  "unicode-range",
+  "user-modify",
+  "user-select",
+  "vector-effect",
+  "vertical-align",
+  "view-timeline",
+  "view-timeline-axis",
+  "view-timeline-inset",
+  "view-timeline-name",
+  "view-transition-name",
+  "visibility",
+  "voice-balance",
+  "voice-duration",
+  "voice-family",
+  "voice-pitch",
+  "voice-range",
+  "voice-rate",
+  "voice-stress",
+  "voice-volume",
+  "white-space",
+  "white-space-collapse",
+  "widows",
+  "width",
+  "will-change",
+  "word-break",
+  "word-spacing",
+  "word-wrap",
+  "writing-mode",
+  "x",
+  "y",
+  "z-index",
+  "zoom"
+].sort().reverse();
+var PSEUDO_SELECTORS = PSEUDO_CLASSES2.concat(PSEUDO_ELEMENTS2).sort().reverse();
+function less(hljs) {
+  const modes = MODES2(hljs);
+  const PSEUDO_SELECTORS$1 = PSEUDO_SELECTORS;
+  const AT_MODIFIERS = "and or not only";
+  const IDENT_RE3 = "[\\w-]+";
+  const INTERP_IDENT_RE = "(" + IDENT_RE3 + "|@\\{" + IDENT_RE3 + "\\})";
+  const RULES = [];
+  const VALUE_MODES = [];
+  const STRING_MODE = function(c2) {
+    return {
+      // Less strings are not multiline (also include '~' for more consistent coloring of "escaped" strings)
+      className: "string",
+      begin: "~?" + c2 + ".*?" + c2
+    };
+  };
+  const IDENT_MODE = function(name, begin, relevance) {
+    return {
+      className: name,
+      begin,
+      relevance
+    };
+  };
+  const AT_KEYWORDS = {
+    $pattern: /[a-z-]+/,
+    keyword: AT_MODIFIERS,
+    attribute: MEDIA_FEATURES2.join(" ")
+  };
+  const PARENS_MODE = {
+    // used only to properly balance nested parens inside mixin call, def. arg list
+    begin: "\\(",
+    end: "\\)",
+    contains: VALUE_MODES,
+    keywords: AT_KEYWORDS,
+    relevance: 0
+  };
+  VALUE_MODES.push(
+    hljs.C_LINE_COMMENT_MODE,
+    hljs.C_BLOCK_COMMENT_MODE,
+    STRING_MODE("'"),
+    STRING_MODE('"'),
+    modes.CSS_NUMBER_MODE,
+    // fixme: it does not include dot for numbers like .5em :(
+    {
+      begin: "(url|data-uri)\\(",
+      starts: {
+        className: "string",
+        end: "[\\)\\n]",
+        excludeEnd: true
+      }
+    },
+    modes.UNICODE_RANGE,
+    modes.HEXCOLOR,
+    PARENS_MODE,
+    IDENT_MODE("variable", "@@?" + IDENT_RE3, 10),
+    IDENT_MODE("variable", "@\\{" + IDENT_RE3 + "\\}"),
+    IDENT_MODE("built_in", "~?`[^`]*?`"),
+    // inline javascript (or whatever host language) *multiline* string
+    {
+      // @media features (it’s here to not duplicate things in AT_RULE_MODE with extra PARENS_MODE overriding):
+      className: "attribute",
+      begin: IDENT_RE3 + "\\s*:",
+      end: ":",
+      returnBegin: true,
+      excludeEnd: true
+    },
+    modes.IMPORTANT,
+    { beginKeywords: "and not" },
+    modes.FUNCTION_DISPATCH
+  );
+  const VALUE_WITH_RULESETS = VALUE_MODES.concat({
+    begin: /\{/,
+    end: /\}/,
+    contains: RULES
+  });
+  const MIXIN_GUARD_MODE = {
+    beginKeywords: "when",
+    endsWithParent: true,
+    contains: [{ beginKeywords: "and not" }].concat(VALUE_MODES)
+    // using this form to override VALUE’s 'function' match
+  };
+  const RULE_MODE = {
+    begin: INTERP_IDENT_RE + "\\s*:",
+    returnBegin: true,
+    end: /[;}]/,
+    relevance: 0,
+    contains: [
+      { begin: /-(webkit|moz|ms|o)-/ },
+      modes.CSS_VARIABLE,
+      {
+        className: "attribute",
+        begin: "\\b(" + ATTRIBUTES2.join("|") + ")\\b",
+        end: /(?=:)/,
+        starts: {
+          endsWithParent: true,
+          illegal: "[<=$]",
+          relevance: 0,
+          contains: VALUE_MODES
+        }
+      }
+    ]
+  };
+  const AT_RULE_MODE = {
+    className: "keyword",
+    begin: "@(import|media|charset|font-face|(-[a-z]+-)?keyframes|supports|document|namespace|page|viewport|host)\\b",
+    starts: {
+      end: "[;{}]",
+      keywords: AT_KEYWORDS,
+      returnEnd: true,
+      contains: VALUE_MODES,
+      relevance: 0
+    }
+  };
+  const VAR_RULE_MODE = {
+    className: "variable",
+    variants: [
+      // using more strict pattern for higher relevance to increase chances of Less detection.
+      // this is *the only* Less specific statement used in most of the sources, so...
+      // (we’ll still often loose to the css-parser unless there's '//' comment,
+      // simply because 1 variable just can't beat 99 properties :)
+      {
+        begin: "@" + IDENT_RE3 + "\\s*:",
+        relevance: 15
+      },
+      { begin: "@" + IDENT_RE3 }
+    ],
+    starts: {
+      end: "[;}]",
+      returnEnd: true,
+      contains: VALUE_WITH_RULESETS
+    }
+  };
+  const SELECTOR_MODE = {
+    // first parse unambiguous selectors (i.e. those not starting with tag)
+    // then fall into the scary lookahead-discriminator variant.
+    // this mode also handles mixin definitions and calls
+    variants: [
+      {
+        begin: "[\\.#:&\\[>]",
+        end: "[;{}]"
+        // mixin calls end with ';'
+      },
+      {
+        begin: INTERP_IDENT_RE,
+        end: /\{/
+      }
+    ],
+    returnBegin: true,
+    returnEnd: true,
+    illegal: `[<='$"]`,
+    relevance: 0,
+    contains: [
+      hljs.C_LINE_COMMENT_MODE,
+      hljs.C_BLOCK_COMMENT_MODE,
+      MIXIN_GUARD_MODE,
+      IDENT_MODE("keyword", "all\\b"),
+      IDENT_MODE("variable", "@\\{" + IDENT_RE3 + "\\}"),
+      // otherwise it’s identified as tag
+      {
+        begin: "\\b(" + TAGS2.join("|") + ")\\b",
+        className: "selector-tag"
+      },
+      modes.CSS_NUMBER_MODE,
+      IDENT_MODE("selector-tag", INTERP_IDENT_RE, 0),
+      IDENT_MODE("selector-id", "#" + INTERP_IDENT_RE),
+      IDENT_MODE("selector-class", "\\." + INTERP_IDENT_RE, 0),
+      IDENT_MODE("selector-tag", "&", 0),
+      modes.ATTRIBUTE_SELECTOR_MODE,
+      {
+        className: "selector-pseudo",
+        begin: ":(" + PSEUDO_CLASSES2.join("|") + ")"
+      },
+      {
+        className: "selector-pseudo",
+        begin: ":(:)?(" + PSEUDO_ELEMENTS2.join("|") + ")"
+      },
+      {
+        begin: /\(/,
+        end: /\)/,
+        relevance: 0,
+        contains: VALUE_WITH_RULESETS
+      },
+      // argument list of parametric mixins
+      { begin: "!important" },
+      // eat !important after mixin call or it will be colored as tag
+      modes.FUNCTION_DISPATCH
+    ]
+  };
+  const PSEUDO_SELECTOR_MODE = {
+    begin: IDENT_RE3 + `:(:)?(${PSEUDO_SELECTORS$1.join("|")})`,
+    returnBegin: true,
+    contains: [SELECTOR_MODE]
+  };
+  RULES.push(
+    hljs.C_LINE_COMMENT_MODE,
+    hljs.C_BLOCK_COMMENT_MODE,
+    AT_RULE_MODE,
+    VAR_RULE_MODE,
+    PSEUDO_SELECTOR_MODE,
+    RULE_MODE,
+    SELECTOR_MODE,
+    MIXIN_GUARD_MODE,
+    modes.FUNCTION_DISPATCH
+  );
+  return {
+    name: "Less",
+    case_insensitive: true,
+    illegal: `[=>'/<($"]`,
+    contains: RULES
+  };
+}
+
+// es/languages/markdown.js
+function markdown(hljs) {
+  const regex = hljs.regex;
+  const INLINE_HTML = {
+    begin: /<\/?[A-Za-z_]/,
+    end: ">",
+    subLanguage: "xml",
+    relevance: 0
+  };
+  const HORIZONTAL_RULE = { match: /^ {0,3}([-*_])[ \t]*(?:\1[ \t]*){2,}$/ };
+  const CODE = {
+    className: "code",
+    variants: [
+      // TODO: fix to allow these to work with sublanguage also
+      { begin: "(`{3,})[^`](.|\\n)*?\\1`*[ ]*" },
+      { begin: "(~{3,})[^~](.|\\n)*?\\1~*[ ]*" },
+      // needed to allow markdown as a sublanguage to work
+      {
+        begin: "```",
+        end: "```+[ ]*$"
+      },
+      {
+        begin: "~~~",
+        end: "~~~+[ ]*$"
+      },
+      { begin: "`.+?`" },
+      {
+        begin: "(?=^( {4}|\\t))",
+        // use contains to gobble up multiple lines to allow the block to be whatever size
+        // but only have a single open/close tag vs one per line
+        contains: [
+          {
+            begin: "^( {4}|\\t)",
+            end: "(\\n)$"
+          }
+        ],
+        relevance: 0
+      }
+    ]
+  };
+  const LIST = {
+    className: "bullet",
+    begin: "^[ 	]*([*+-]|(\\d+\\.))(?=\\s+)",
+    end: "\\s+",
+    excludeEnd: true
+  };
+  const LINK_REFERENCE = {
+    begin: /^\[[^\n]+\]:/,
+    returnBegin: true,
+    contains: [
+      {
+        className: "symbol",
+        begin: /\[/,
+        end: /\]/,
+        excludeBegin: true,
+        excludeEnd: true
+      },
+      {
+        className: "link",
+        begin: /:\s*/,
+        end: /$/,
+        excludeBegin: true
+      }
+    ]
+  };
+  const URL_SCHEME = /[A-Za-z][A-Za-z0-9+.-]*/;
+  const LINK = {
+    variants: [
+      // too much like nested array access in so many languages
+      // to have any real relevance
+      {
+        begin: /\[.+?\]\[.*?\]/,
+        relevance: 0
+      },
+      // popular internet URLs
+      {
+        begin: /\[.+?\]\(((data|javascript|mailto):|(?:http|ftp)s?:\/\/).*?\)/,
+        relevance: 2
+      },
+      {
+        begin: regex.concat(/\[.+?\]\(/, URL_SCHEME, /:\/\/.*?\)/),
+        relevance: 2
+      },
+      // relative urls
+      {
+        begin: /\[.+?\]\([./?&#].*?\)/,
+        relevance: 1
+      },
+      // whatever else, lower relevance (might not be a link at all)
+      {
+        begin: /\[.*?\]\(.*?\)/,
+        relevance: 0
+      }
+    ],
+    returnBegin: true,
+    contains: [
+      {
+        // empty strings for alt or link text
+        match: /\[(?=\])/
+      },
+      {
+        className: "string",
+        relevance: 0,
+        begin: "\\[",
+        end: "\\]",
+        excludeBegin: true,
+        returnEnd: true
+      },
+      {
+        className: "link",
+        relevance: 0,
+        begin: "\\]\\(",
+        end: "\\)",
+        excludeBegin: true,
+        excludeEnd: true
+      },
+      {
+        className: "symbol",
+        relevance: 0,
+        begin: "\\]\\[",
+        end: "\\]",
+        excludeBegin: true,
+        excludeEnd: true
+      }
+    ]
+  };
+  const BOLD = {
+    className: "strong",
+    contains: [],
+    // defined later
+    variants: [
+      {
+        begin: /_{2}(?!\s)/,
+        end: /_{2}/
+      },
+      {
+        begin: /\*{2}(?!\s)/,
+        end: /\*{2}/
+      }
+    ]
+  };
+  const ITALIC = {
+    className: "emphasis",
+    contains: [],
+    // defined later
+    variants: [
+      {
+        begin: /\*(?![*\s])/,
+        end: /\*/
+      },
+      {
+        begin: /_(?![_\s])/,
+        end: /_/,
+        relevance: 0
+      }
+    ]
+  };
+  const BOLD_WITHOUT_ITALIC = hljs.inherit(BOLD, { contains: [] });
+  const ITALIC_WITHOUT_BOLD = hljs.inherit(ITALIC, { contains: [] });
+  BOLD.contains.push(ITALIC_WITHOUT_BOLD);
+  ITALIC.contains.push(BOLD_WITHOUT_ITALIC);
+  let CONTAINABLE = [
+    INLINE_HTML,
+    LINK
+  ];
+  [
+    BOLD,
+    ITALIC,
+    BOLD_WITHOUT_ITALIC,
+    ITALIC_WITHOUT_BOLD
+  ].forEach((m) => {
+    m.contains = m.contains.concat(CONTAINABLE);
+  });
+  CONTAINABLE = CONTAINABLE.concat(BOLD, ITALIC);
+  const HEADER = {
+    className: "section",
+    variants: [
+      {
+        begin: "^#{1,6}",
+        end: "$",
+        contains: CONTAINABLE
+      },
+      {
+        begin: "(?=^.+?\\n[=-]{2,}$)",
+        contains: [
+          { begin: "^[=-]*$" },
+          {
+            begin: "^",
+            end: "\\n",
+            contains: CONTAINABLE
+          }
+        ]
+      }
+    ]
+  };
+  const BLOCKQUOTE = {
+    className: "quote",
+    begin: "^>\\s+",
+    contains: CONTAINABLE,
+    end: "$"
+  };
+  const ENTITY = {
+    //https://spec.commonmark.org/0.31.2/#entity-references
+    scope: "literal",
+    match: /&([a-zA-Z0-9]+|#[0-9]{1,7}|#[Xx][0-9a-fA-F]{1,6});/
+  };
+  return {
+    name: "Markdown",
+    aliases: [
+      "md",
+      "mkdown",
+      "mkd"
+    ],
+    contains: [
+      HEADER,
+      INLINE_HTML,
+      LIST,
+      // must come before BOLD/ITALIC so that a `***` or `___` thematic break
+      // isn't mistaken for the start of bold text
+      HORIZONTAL_RULE,
+      BOLD,
+      ITALIC,
+      BLOCKQUOTE,
+      CODE,
+      LINK,
+      LINK_REFERENCE,
+      ENTITY
+    ]
+  };
+}
+
+// es/languages/php.js
+function php(hljs) {
+  const regex = hljs.regex;
+  const NOT_PERL_ETC = /(?![A-Za-z0-9])(?![$])/;
+  const IDENT_RE3 = regex.concat(
+    /[a-zA-Z_\x7f-\xff][a-zA-Z0-9_\x7f-\xff]*/,
+    NOT_PERL_ETC
+  );
+  const PASCAL_CASE_CLASS_NAME_RE = regex.concat(
+    /(\\?[A-Z][a-z0-9_\x7f-\xff]+|\\?[A-Z]+(?=[A-Z][a-z0-9_\x7f-\xff])){1,}/,
+    NOT_PERL_ETC
+  );
+  const UPCASE_NAME_RE = regex.concat(
+    /[A-Z]+/,
+    NOT_PERL_ETC
+  );
+  const VARIABLE2 = {
+    scope: "variable",
+    match: "\\$+" + IDENT_RE3
+  };
+  const PREPROCESSOR = {
+    scope: "meta",
+    variants: [
+      { begin: /<\?php/, relevance: 10 },
+      // boost for obvious PHP
+      { begin: /<\?=/ },
+      // less relevant per PSR-1 which says not to use short-tags
+      { begin: /<\?/, relevance: 0.1 },
+      { begin: /\?>/ }
+      // end php tag
+    ]
+  };
+  const SUBST = {
+    scope: "subst",
+    variants: [
+      { begin: /\$\w+/ },
+      {
+        begin: /\{\$/,
+        end: /\}/
+      }
+    ]
+  };
+  const SINGLE_QUOTED = hljs.inherit(hljs.APOS_STRING_MODE, { illegal: null });
+  const DOUBLE_QUOTED = hljs.inherit(hljs.QUOTE_STRING_MODE, {
+    illegal: null,
+    contains: hljs.QUOTE_STRING_MODE.contains.concat(SUBST)
+  });
+  const HEREDOC = {
+    begin: /<<<[ \t]*(?:(\w+)|"(\w+)")\n/,
+    end: /[ \t]*(\w+)\b/,
+    contains: hljs.QUOTE_STRING_MODE.contains.concat(SUBST),
+    "on:begin": (m, resp) => {
+      resp.data._beginMatch = m[1] || m[2];
+    },
+    "on:end": (m, resp) => {
+      if (resp.data._beginMatch !== m[1]) resp.ignoreMatch();
+    }
+  };
+  const NOWDOC = hljs.END_SAME_AS_BEGIN({
+    begin: /<<<[ \t]*'(\w+)'\n/,
+    end: /[ \t]*(\w+)\b/
+  });
+  const WHITESPACE = "[ 	\n]";
+  const STRING = {
+    scope: "string",
+    variants: [
+      DOUBLE_QUOTED,
+      SINGLE_QUOTED,
+      HEREDOC,
+      NOWDOC
+    ]
+  };
+  const NUMBER = {
+    scope: "number",
+    variants: [
+      { begin: `\\b0[bB][01]+(?:_[01]+)*\\b` },
+      // Binary w/ underscore support
+      { begin: `\\b0[oO][0-7]+(?:_[0-7]+)*\\b` },
+      // Octals w/ underscore support
+      { begin: `\\b0[xX][\\da-fA-F]+(?:_[\\da-fA-F]+)*\\b` },
+      // Hex w/ underscore support
+      // Decimals w/ underscore support, with optional fragments and scientific exponent (e) suffix.
+      { begin: `(?:\\b\\d+(?:_\\d+)*(\\.(?:\\d+(?:_\\d+)*))?|\\B\\.\\d+)(?:[eE][+-]?\\d+)?` }
+    ],
+    relevance: 0
+  };
+  const LITERALS5 = [
+    "false",
+    "null",
+    "true"
+  ];
+  const KWS = [
+    // Magic constants:
+    // <https://www.php.net/manual/en/language.constants.predefined.php>
+    "__CLASS__",
+    "__DIR__",
+    "__FILE__",
+    "__FUNCTION__",
+    "__COMPILER_HALT_OFFSET__",
+    "__LINE__",
+    "__METHOD__",
+    "__NAMESPACE__",
+    "__TRAIT__",
+    // Function that look like language construct or language construct that look like function:
+    // List of keywords that may not require parenthesis
+    "die",
+    "echo",
+    "exit",
+    "include",
+    "include_once",
+    "print",
+    "require",
+    "require_once",
+    // These are not language construct (function) but operate on the currently-executing function and can access the current symbol table
+    // 'compact extract func_get_arg func_get_args func_num_args get_called_class get_parent_class ' +
+    // Other keywords:
+    // <https://www.php.net/manual/en/reserved.php>
+    // <https://www.php.net/manual/en/language.types.type-juggling.php>
+    "array",
+    "abstract",
+    "and",
+    "as",
+    "binary",
+    "bool",
+    "boolean",
+    "break",
+    "callable",
+    "case",
+    "catch",
+    "class",
+    "clone",
+    "const",
+    "continue",
+    "declare",
+    "default",
+    "do",
+    "double",
+    "else",
+    "elseif",
+    "empty",
+    "enddeclare",
+    "endfor",
+    "endforeach",
+    "endif",
+    "endswitch",
+    "endwhile",
+    "enum",
+    "eval",
+    "extends",
+    "final",
+    "finally",
+    "float",
+    "for",
+    "foreach",
+    "from",
+    "global",
+    "goto",
+    "if",
+    "implements",
+    "instanceof",
+    "insteadof",
+    "int",
+    "integer",
+    "interface",
+    "isset",
+    "iterable",
+    "list",
+    "match|0",
+    "mixed",
+    "new",
+    "never",
+    "object",
+    "or",
+    "private",
+    "protected",
+    "public",
+    "readonly",
+    "real",
+    "return",
+    "string",
+    "switch",
+    "throw",
+    "trait",
+    "try",
+    "unset",
+    "use",
+    "var",
+    "void",
+    "while",
+    "xor",
+    "yield"
+  ];
+  const BUILT_INS5 = [
+    // Standard PHP library:
+    // <https://www.php.net/manual/en/book.spl.php>
+    "Error|0",
+    "AppendIterator",
+    "ArgumentCountError",
+    "ArithmeticError",
+    "ArrayIterator",
+    "ArrayObject",
+    "AssertionError",
+    "BadFunctionCallException",
+    "BadMethodCallException",
+    "CachingIterator",
+    "CallbackFilterIterator",
+    "CompileError",
+    "Countable",
+    "DirectoryIterator",
+    "DivisionByZeroError",
+    "DomainException",
+    "EmptyIterator",
+    "ErrorException",
+    "Exception",
+    "FilesystemIterator",
+    "FilterIterator",
+    "GlobIterator",
+    "InfiniteIterator",
+    "InvalidArgumentException",
+    "IteratorIterator",
+    "LengthException",
+    "LimitIterator",
+    "LogicException",
+    "MultipleIterator",
+    "NoRewindIterator",
+    "OutOfBoundsException",
+    "OutOfRangeException",
+    "OuterIterator",
+    "OverflowException",
+    "ParentIterator",
+    "ParseError",
+    "RangeException",
+    "RecursiveArrayIterator",
+    "RecursiveCachingIterator",
+    "RecursiveCallbackFilterIterator",
+    "RecursiveDirectoryIterator",
+    "RecursiveFilterIterator",
+    "RecursiveIterator",
+    "RecursiveIteratorIterator",
+    "RecursiveRegexIterator",
+    "RecursiveTreeIterator",
+    "RegexIterator",
+    "RuntimeException",
+    "SeekableIterator",
+    "SplDoublyLinkedList",
+    "SplFileInfo",
+    "SplFileObject",
+    "SplFixedArray",
+    "SplHeap",
+    "SplMaxHeap",
+    "SplMinHeap",
+    "SplObjectStorage",
+    "SplObserver",
+    "SplPriorityQueue",
+    "SplQueue",
+    "SplStack",
+    "SplSubject",
+    "SplTempFileObject",
+    "TypeError",
+    "UnderflowException",
+    "UnexpectedValueException",
+    "UnhandledMatchError",
+    // Reserved interfaces:
+    // <https://www.php.net/manual/en/reserved.interfaces.php>
+    "ArrayAccess",
+    "BackedEnum",
+    "Closure",
+    "Fiber",
+    "Generator",
+    "Iterator",
+    "IteratorAggregate",
+    "Serializable",
+    "Stringable",
+    "Throwable",
+    "Traversable",
+    "UnitEnum",
+    "WeakReference",
+    "WeakMap",
+    // Reserved classes:
+    // <https://www.php.net/manual/en/reserved.classes.php>
+    "Directory",
+    "__PHP_Incomplete_Class",
+    "parent",
+    "php_user_filter",
+    "self",
+    "static",
+    "stdClass"
+  ];
+  const dualCase = (items) => {
+    const result = [];
+    items.forEach((item) => {
+      result.push(item);
+      if (item.toLowerCase() === item) {
+        result.push(item.toUpperCase());
+      } else {
+        result.push(item.toLowerCase());
+      }
+    });
+    return result;
+  };
+  const KEYWORDS5 = {
+    keyword: KWS,
+    literal: dualCase(LITERALS5),
+    built_in: BUILT_INS5
+  };
+  const normalizeKeywords = (items) => {
+    return items.map((item) => {
+      return item.replace(/\|\d+$/, "");
+    });
+  };
+  const CONSTRUCTOR_CALL = { variants: [
+    {
+      match: [
+        /new/,
+        regex.concat(WHITESPACE, "+"),
+        // to prevent built ins from being confused as the class constructor call
+        regex.concat("(?!", normalizeKeywords(BUILT_INS5).join("\\b|"), "\\b)"),
+        PASCAL_CASE_CLASS_NAME_RE
+      ],
+      scope: {
+        1: "keyword",
+        4: "title.class"
+      }
+    }
+  ] };
+  const CONSTANT_REFERENCE = regex.concat(IDENT_RE3, "\\b(?!\\()");
+  const LEFT_AND_RIGHT_SIDE_OF_DOUBLE_COLON = { variants: [
+    {
+      match: [
+        regex.concat(
+          /::/,
+          regex.lookahead(/(?!class\b)/)
+        ),
+        CONSTANT_REFERENCE
+      ],
+      scope: { 2: "variable.constant" }
+    },
+    {
+      match: [
+        /::/,
+        /class/
+      ],
+      scope: { 2: "variable.language" }
+    },
+    {
+      match: [
+        PASCAL_CASE_CLASS_NAME_RE,
+        regex.concat(
+          /::/,
+          regex.lookahead(/(?!class\b)/)
+        ),
+        CONSTANT_REFERENCE
+      ],
+      scope: {
+        1: "title.class",
+        3: "variable.constant"
+      }
+    },
+    {
+      match: [
+        PASCAL_CASE_CLASS_NAME_RE,
+        regex.concat(
+          "::",
+          regex.lookahead(/(?!class\b)/)
+        )
+      ],
+      scope: { 1: "title.class" }
+    },
+    {
+      match: [
+        PASCAL_CASE_CLASS_NAME_RE,
+        /::/,
+        /class/
+      ],
+      scope: {
+        1: "title.class",
+        3: "variable.language"
+      }
+    }
+  ] };
+  const NAMED_ARGUMENT = {
+    scope: "attr",
+    match: regex.concat(IDENT_RE3, regex.lookahead(":"), regex.lookahead(/(?!::)/))
+  };
+  const PARAMS_MODE = {
+    relevance: 0,
+    begin: /\(/,
+    end: /\)/,
+    keywords: KEYWORDS5,
+    contains: [
+      NAMED_ARGUMENT,
+      VARIABLE2,
+      LEFT_AND_RIGHT_SIDE_OF_DOUBLE_COLON,
+      hljs.C_BLOCK_COMMENT_MODE,
+      hljs.C_LINE_COMMENT_MODE,
+      hljs.HASH_COMMENT_MODE,
+      STRING,
+      NUMBER,
+      CONSTRUCTOR_CALL
+    ]
+  };
+  const FUNCTION_INVOKE = {
+    relevance: 0,
+    match: [
+      /\b/,
+      // to prevent keywords from being confused as the function title
+      regex.concat("(?!fn\\b|function\\b|", normalizeKeywords(KWS).join("\\b|"), "|", normalizeKeywords(BUILT_INS5).join("\\b|"), "\\b)"),
+      IDENT_RE3,
+      regex.concat(WHITESPACE, "*"),
+      regex.lookahead(/(?=\()/)
+    ],
+    scope: { 3: "title.function.invoke" },
+    contains: [PARAMS_MODE]
+  };
+  PARAMS_MODE.contains.push(FUNCTION_INVOKE);
+  const ATTRIBUTE_CONTAINS = [
+    NAMED_ARGUMENT,
+    LEFT_AND_RIGHT_SIDE_OF_DOUBLE_COLON,
+    hljs.C_BLOCK_COMMENT_MODE,
+    hljs.C_LINE_COMMENT_MODE,
+    hljs.HASH_COMMENT_MODE,
+    STRING,
+    NUMBER,
+    CONSTRUCTOR_CALL
+  ];
+  const ATTRIBUTES5 = {
+    begin: regex.concat(
+      /#\[\s*\\?/,
+      regex.either(
+        PASCAL_CASE_CLASS_NAME_RE,
+        UPCASE_NAME_RE
+      )
+    ),
+    beginScope: "meta",
+    end: /]/,
+    endScope: "meta",
+    keywords: {
+      literal: LITERALS5,
+      keyword: [
+        "new",
+        "array"
+      ]
+    },
+    contains: [
+      {
+        begin: /\[/,
+        end: /]/,
+        keywords: {
+          literal: LITERALS5,
+          keyword: [
+            "new",
+            "array"
+          ]
+        },
+        contains: [
+          "self",
+          ...ATTRIBUTE_CONTAINS
+        ]
+      },
+      ...ATTRIBUTE_CONTAINS,
+      {
+        scope: "meta",
+        variants: [
+          { match: PASCAL_CASE_CLASS_NAME_RE },
+          { match: UPCASE_NAME_RE }
+        ]
+      }
+    ]
+  };
+  return {
+    case_insensitive: false,
+    keywords: KEYWORDS5,
+    contains: [
+      ATTRIBUTES5,
+      hljs.HASH_COMMENT_MODE,
+      hljs.COMMENT("//", "$"),
+      hljs.COMMENT(
+        "/\\*",
+        "\\*/",
+        { contains: [
+          {
+            scope: "doctag",
+            match: "@[A-Za-z]+"
+          }
+        ] }
+      ),
+      {
+        match: /__halt_compiler\(\);/,
+        keywords: "__halt_compiler",
+        starts: {
+          scope: "comment",
+          end: hljs.MATCH_NOTHING_RE,
+          contains: [
+            {
+              match: /\?>/,
+              scope: "meta",
+              endsParent: true
+            }
+          ]
+        }
+      },
+      PREPROCESSOR,
+      {
+        scope: "variable.language",
+        match: /\$this\b/
+      },
+      VARIABLE2,
+      FUNCTION_INVOKE,
+      LEFT_AND_RIGHT_SIDE_OF_DOUBLE_COLON,
+      {
+        match: [
+          /const/,
+          /\s/,
+          IDENT_RE3
+        ],
+        scope: {
+          1: "keyword",
+          3: "variable.constant"
+        }
+      },
+      CONSTRUCTOR_CALL,
+      {
+        scope: "function",
+        relevance: 0,
+        beginKeywords: "fn function",
+        end: /[;{]/,
+        excludeEnd: true,
+        illegal: "[$%\\[]",
+        contains: [
+          { beginKeywords: "use" },
+          hljs.UNDERSCORE_TITLE_MODE,
+          {
+            begin: "=>",
+            // No markup, just a relevance booster
+            endsParent: true
+          },
+          {
+            scope: "params",
+            begin: "\\(",
+            end: "\\)",
+            excludeBegin: true,
+            excludeEnd: true,
+            keywords: KEYWORDS5,
+            contains: [
+              "self",
+              ATTRIBUTES5,
+              VARIABLE2,
+              LEFT_AND_RIGHT_SIDE_OF_DOUBLE_COLON,
+              hljs.C_BLOCK_COMMENT_MODE,
+              hljs.C_LINE_COMMENT_MODE,
+              hljs.HASH_COMMENT_MODE,
+              STRING,
+              NUMBER
+            ]
+          }
+        ]
+      },
+      {
+        scope: "class",
+        variants: [
+          {
+            beginKeywords: "enum",
+            illegal: /[($"]/
+          },
+          {
+            beginKeywords: "class interface trait",
+            illegal: /[:($"]/
+          }
+        ],
+        relevance: 0,
+        end: /\{/,
+        excludeEnd: true,
+        contains: [
+          { beginKeywords: "extends implements" },
+          hljs.UNDERSCORE_TITLE_MODE
+        ]
+      },
+      // both use and namespace still use "old style" rules (vs multi-match)
+      // because the namespace name can include `\` and we still want each
+      // element to be treated as its own *individual* title
+      {
+        beginKeywords: "namespace",
+        relevance: 0,
+        end: ";",
+        illegal: /[.']/,
+        contains: [hljs.inherit(hljs.UNDERSCORE_TITLE_MODE, { scope: "title.class" })]
+      },
+      {
+        beginKeywords: "use",
+        relevance: 0,
+        end: ";",
+        contains: [
+          // TODO: title.function vs title.class
+          {
+            match: /\b(as|const|function)\b/,
+            scope: "keyword"
+          },
+          // TODO: could be title.class or title.function
+          hljs.UNDERSCORE_TITLE_MODE
+        ]
+      },
+      STRING,
+      NUMBER
+    ]
+  };
+}
+
+// es/languages/pgsql.js
+function pgsql(hljs) {
+  const COMMENT_MODE = hljs.COMMENT("--", "$");
+  const UNQUOTED_IDENT = "[a-zA-Z_][a-zA-Z_0-9$]*";
+  const DOLLAR_STRING = "\\$([a-zA-Z_]?|[a-zA-Z_][a-zA-Z_0-9]*)\\$";
+  const LABEL = "<<\\s*" + UNQUOTED_IDENT + "\\s*>>";
+  const SQL_KW = (
+    // https://www.postgresql.org/docs/11/static/sql-keywords-appendix.html
+    // https://www.postgresql.org/docs/11/static/sql-commands.html
+    // SQL commands (starting words)
+    "ABORT ALTER ANALYZE BEGIN CALL CHECKPOINT|10 CLOSE CLUSTER COMMENT COMMIT COPY CREATE DEALLOCATE DECLARE DELETE DISCARD DO DROP END EXECUTE EXPLAIN FETCH GRANT IMPORT INSERT LISTEN LOAD LOCK MOVE NOTIFY PREPARE REASSIGN|10 REFRESH REINDEX RELEASE RESET REVOKE ROLLBACK SAVEPOINT SECURITY SELECT SET SHOW START TRUNCATE UNLISTEN|10 UPDATE VACUUM|10 VALUES AGGREGATE COLLATION CONVERSION|10 DATABASE DEFAULT PRIVILEGES DOMAIN TRIGGER EXTENSION FOREIGN WRAPPER|10 TABLE FUNCTION GROUP LANGUAGE LARGE OBJECT MATERIALIZED VIEW OPERATOR CLASS FAMILY POLICY PUBLICATION|10 ROLE RULE SCHEMA SEQUENCE SERVER STATISTICS SUBSCRIPTION SYSTEM TABLESPACE CONFIGURATION DICTIONARY PARSER TEMPLATE TYPE USER MAPPING PREPARED ACCESS METHOD CAST AS TRANSFORM TRANSACTION OWNED TO INTO SESSION AUTHORIZATION INDEX PROCEDURE ASSERTION ALL ANALYSE AND ANY ARRAY ASC ASYMMETRIC|10 BOTH CASE CHECK COLLATE COLUMN CONCURRENTLY|10 CONSTRAINT CROSS DEFERRABLE RANGE DESC DISTINCT ELSE EXCEPT FOR FREEZE|10 FROM FULL HAVING ILIKE IN INITIALLY INNER INTERSECT IS ISNULL JOIN LATERAL LEADING LIKE LIMIT NATURAL NOT NOTNULL NULL OFFSET ON ONLY OR ORDER OUTER OVERLAPS PLACING PRIMARY REFERENCES RETURNING SIMILAR SOME SYMMETRIC TABLESAMPLE THEN TRAILING UNION UNIQUE USING VARIADIC|10 VERBOSE WHEN WHERE WINDOW WITH BY RETURNS INOUT OUT SETOF|10 IF STRICT CURRENT CONTINUE OWNER LOCATION OVER PARTITION WITHIN BETWEEN ESCAPE EXTERNAL INVOKER DEFINER WORK RENAME VERSION CONNECTION CONNECT TABLES TEMP TEMPORARY FUNCTIONS SEQUENCES TYPES SCHEMAS OPTION CASCADE RESTRICT ADD ADMIN EXISTS VALID VALIDATE ENABLE DISABLE REPLICA|10 ALWAYS PASSING COLUMNS PATH REF VALUE OVERRIDING IMMUTABLE STABLE VOLATILE BEFORE AFTER EACH ROW PROCEDURAL ROUTINE NO HANDLER VALIDATOR OPTIONS STORAGE OIDS|10 WITHOUT INHERIT DEPENDS CALLED INPUT LEAKPROOF|10 COST ROWS NOWAIT SEARCH UNTIL ENCRYPTED|10 PASSWORD CONFLICT|10 INSTEAD INHERITS CHARACTERISTICS WRITE CURSOR ALSO STATEMENT SHARE EXCLUSIVE INLINE ISOLATION REPEATABLE READ COMMITTED SERIALIZABLE UNCOMMITTED LOCAL GLOBAL SQL PROCEDURES RECURSIVE SNAPSHOT ROLLUP CUBE TRUSTED|10 INCLUDE FOLLOWING PRECEDING UNBOUNDED RANGE GROUPS UNENCRYPTED|10 SYSID FORMAT DELIMITER HEADER QUOTE ENCODING FILTER OFF FORCE_QUOTE FORCE_NOT_NULL FORCE_NULL COSTS BUFFERS TIMING SUMMARY DISABLE_PAGE_SKIPPING RESTART CYCLE GENERATED IDENTITY DEFERRED IMMEDIATE LEVEL LOGGED UNLOGGED OF NOTHING NONE EXCLUDE ATTRIBUTE USAGE ROUTINES TRUE FALSE NAN INFINITY "
+  );
+  const ROLE_ATTRS = (
+    // only those not in keywrods already
+    "SUPERUSER NOSUPERUSER CREATEDB NOCREATEDB CREATEROLE NOCREATEROLE INHERIT NOINHERIT LOGIN NOLOGIN REPLICATION NOREPLICATION BYPASSRLS NOBYPASSRLS "
+  );
+  const PLPGSQL_KW = "ALIAS BEGIN CONSTANT DECLARE END EXCEPTION RETURN PERFORM|10 RAISE GET DIAGNOSTICS STACKED|10 FOREACH LOOP ELSIF EXIT WHILE REVERSE SLICE DEBUG LOG INFO NOTICE WARNING ASSERT OPEN ";
+  const TYPES5 = (
+    // https://www.postgresql.org/docs/11/static/datatype.html
+    "BIGINT INT8 BIGSERIAL SERIAL8 BIT VARYING VARBIT BOOLEAN BOOL BOX BYTEA CHARACTER CHAR VARCHAR CIDR CIRCLE DATE DOUBLE PRECISION FLOAT8 FLOAT INET INTEGER INT INT4 INTERVAL JSON JSONB LINE LSEG|10 MACADDR MACADDR8 MONEY NUMERIC DEC DECIMAL PATH POINT POLYGON REAL FLOAT4 SMALLINT INT2 SMALLSERIAL|10 SERIAL2|10 SERIAL|10 SERIAL4|10 TEXT TIME ZONE TIMETZ|10 TIMESTAMP TIMESTAMPTZ|10 TSQUERY|10 TSVECTOR|10 TXID_SNAPSHOT|10 UUID XML NATIONAL NCHAR INT4RANGE|10 INT8RANGE|10 NUMRANGE|10 TSRANGE|10 TSTZRANGE|10 DATERANGE|10 ANYELEMENT ANYARRAY ANYNONARRAY ANYENUM ANYRANGE CSTRING INTERNAL RECORD PG_DDL_COMMAND VOID UNKNOWN OPAQUE REFCURSOR NAME OID REGPROC|10 REGPROCEDURE|10 REGOPER|10 REGOPERATOR|10 REGCLASS|10 REGTYPE|10 REGROLE|10 REGNAMESPACE|10 REGCONFIG|10 REGDICTIONARY|10 "
+  );
+  const TYPES_RE = TYPES5.trim().split(" ").map(function(val) {
+    return val.split("|")[0];
+  }).join("|");
+  const SQL_BI = "CURRENT_TIME CURRENT_TIMESTAMP CURRENT_USER CURRENT_CATALOG|10 CURRENT_DATE LOCALTIME LOCALTIMESTAMP CURRENT_ROLE|10 CURRENT_SCHEMA|10 SESSION_USER PUBLIC ";
+  const PLPGSQL_BI = "FOUND NEW OLD TG_NAME|10 TG_WHEN|10 TG_LEVEL|10 TG_OP|10 TG_RELID|10 TG_RELNAME|10 TG_TABLE_NAME|10 TG_TABLE_SCHEMA|10 TG_NARGS|10 TG_ARGV|10 TG_EVENT|10 TG_TAG|10 ROW_COUNT RESULT_OID|10 PG_CONTEXT|10 RETURNED_SQLSTATE COLUMN_NAME CONSTRAINT_NAME PG_DATATYPE_NAME|10 MESSAGE_TEXT TABLE_NAME SCHEMA_NAME PG_EXCEPTION_DETAIL|10 PG_EXCEPTION_HINT|10 PG_EXCEPTION_CONTEXT|10 ";
+  const PLPGSQL_EXCEPTIONS = (
+    // exceptions https://www.postgresql.org/docs/current/static/errcodes-appendix.html
+    "SQLSTATE SQLERRM|10 SUCCESSFUL_COMPLETION WARNING DYNAMIC_RESULT_SETS_RETURNED IMPLICIT_ZERO_BIT_PADDING NULL_VALUE_ELIMINATED_IN_SET_FUNCTION PRIVILEGE_NOT_GRANTED PRIVILEGE_NOT_REVOKED STRING_DATA_RIGHT_TRUNCATION DEPRECATED_FEATURE NO_DATA NO_ADDITIONAL_DYNAMIC_RESULT_SETS_RETURNED SQL_STATEMENT_NOT_YET_COMPLETE CONNECTION_EXCEPTION CONNECTION_DOES_NOT_EXIST CONNECTION_FAILURE SQLCLIENT_UNABLE_TO_ESTABLISH_SQLCONNECTION SQLSERVER_REJECTED_ESTABLISHMENT_OF_SQLCONNECTION TRANSACTION_RESOLUTION_UNKNOWN PROTOCOL_VIOLATION TRIGGERED_ACTION_EXCEPTION FEATURE_NOT_SUPPORTED INVALID_TRANSACTION_INITIATION LOCATOR_EXCEPTION INVALID_LOCATOR_SPECIFICATION INVALID_GRANTOR INVALID_GRANT_OPERATION INVALID_ROLE_SPECIFICATION DIAGNOSTICS_EXCEPTION STACKED_DIAGNOSTICS_ACCESSED_WITHOUT_ACTIVE_HANDLER CASE_NOT_FOUND CARDINALITY_VIOLATION DATA_EXCEPTION ARRAY_SUBSCRIPT_ERROR CHARACTER_NOT_IN_REPERTOIRE DATETIME_FIELD_OVERFLOW DIVISION_BY_ZERO ERROR_IN_ASSIGNMENT ESCAPE_CHARACTER_CONFLICT INDICATOR_OVERFLOW INTERVAL_FIELD_OVERFLOW INVALID_ARGUMENT_FOR_LOGARITHM INVALID_ARGUMENT_FOR_NTILE_FUNCTION INVALID_ARGUMENT_FOR_NTH_VALUE_FUNCTION INVALID_ARGUMENT_FOR_POWER_FUNCTION INVALID_ARGUMENT_FOR_WIDTH_BUCKET_FUNCTION INVALID_CHARACTER_VALUE_FOR_CAST INVALID_DATETIME_FORMAT INVALID_ESCAPE_CHARACTER INVALID_ESCAPE_OCTET INVALID_ESCAPE_SEQUENCE NONSTANDARD_USE_OF_ESCAPE_CHARACTER INVALID_INDICATOR_PARAMETER_VALUE INVALID_PARAMETER_VALUE INVALID_REGULAR_EXPRESSION INVALID_ROW_COUNT_IN_LIMIT_CLAUSE INVALID_ROW_COUNT_IN_RESULT_OFFSET_CLAUSE INVALID_TABLESAMPLE_ARGUMENT INVALID_TABLESAMPLE_REPEAT INVALID_TIME_ZONE_DISPLACEMENT_VALUE INVALID_USE_OF_ESCAPE_CHARACTER MOST_SPECIFIC_TYPE_MISMATCH NULL_VALUE_NOT_ALLOWED NULL_VALUE_NO_INDICATOR_PARAMETER NUMERIC_VALUE_OUT_OF_RANGE SEQUENCE_GENERATOR_LIMIT_EXCEEDED STRING_DATA_LENGTH_MISMATCH STRING_DATA_RIGHT_TRUNCATION SUBSTRING_ERROR TRIM_ERROR UNTERMINATED_C_STRING ZERO_LENGTH_CHARACTER_STRING FLOATING_POINT_EXCEPTION INVALID_TEXT_REPRESENTATION INVALID_BINARY_REPRESENTATION BAD_COPY_FILE_FORMAT UNTRANSLATABLE_CHARACTER NOT_AN_XML_DOCUMENT INVALID_XML_DOCUMENT INVALID_XML_CONTENT INVALID_XML_COMMENT INVALID_XML_PROCESSING_INSTRUCTION INTEGRITY_CONSTRAINT_VIOLATION RESTRICT_VIOLATION NOT_NULL_VIOLATION FOREIGN_KEY_VIOLATION UNIQUE_VIOLATION CHECK_VIOLATION EXCLUSION_VIOLATION INVALID_CURSOR_STATE INVALID_TRANSACTION_STATE ACTIVE_SQL_TRANSACTION BRANCH_TRANSACTION_ALREADY_ACTIVE HELD_CURSOR_REQUIRES_SAME_ISOLATION_LEVEL INAPPROPRIATE_ACCESS_MODE_FOR_BRANCH_TRANSACTION INAPPROPRIATE_ISOLATION_LEVEL_FOR_BRANCH_TRANSACTION NO_ACTIVE_SQL_TRANSACTION_FOR_BRANCH_TRANSACTION READ_ONLY_SQL_TRANSACTION SCHEMA_AND_DATA_STATEMENT_MIXING_NOT_SUPPORTED NO_ACTIVE_SQL_TRANSACTION IN_FAILED_SQL_TRANSACTION IDLE_IN_TRANSACTION_SESSION_TIMEOUT INVALID_SQL_STATEMENT_NAME TRIGGERED_DATA_CHANGE_VIOLATION INVALID_AUTHORIZATION_SPECIFICATION INVALID_PASSWORD DEPENDENT_PRIVILEGE_DESCRIPTORS_STILL_EXIST DEPENDENT_OBJECTS_STILL_EXIST INVALID_TRANSACTION_TERMINATION SQL_ROUTINE_EXCEPTION FUNCTION_EXECUTED_NO_RETURN_STATEMENT MODIFYING_SQL_DATA_NOT_PERMITTED PROHIBITED_SQL_STATEMENT_ATTEMPTED READING_SQL_DATA_NOT_PERMITTED INVALID_CURSOR_NAME EXTERNAL_ROUTINE_EXCEPTION CONTAINING_SQL_NOT_PERMITTED MODIFYING_SQL_DATA_NOT_PERMITTED PROHIBITED_SQL_STATEMENT_ATTEMPTED READING_SQL_DATA_NOT_PERMITTED EXTERNAL_ROUTINE_INVOCATION_EXCEPTION INVALID_SQLSTATE_RETURNED NULL_VALUE_NOT_ALLOWED TRIGGER_PROTOCOL_VIOLATED SRF_PROTOCOL_VIOLATED EVENT_TRIGGER_PROTOCOL_VIOLATED SAVEPOINT_EXCEPTION INVALID_SAVEPOINT_SPECIFICATION INVALID_CATALOG_NAME INVALID_SCHEMA_NAME TRANSACTION_ROLLBACK TRANSACTION_INTEGRITY_CONSTRAINT_VIOLATION SERIALIZATION_FAILURE STATEMENT_COMPLETION_UNKNOWN DEADLOCK_DETECTED SYNTAX_ERROR_OR_ACCESS_RULE_VIOLATION SYNTAX_ERROR INSUFFICIENT_PRIVILEGE CANNOT_COERCE GROUPING_ERROR WINDOWING_ERROR INVALID_RECURSION INVALID_FOREIGN_KEY INVALID_NAME NAME_TOO_LONG RESERVED_NAME DATATYPE_MISMATCH INDETERMINATE_DATATYPE COLLATION_MISMATCH INDETERMINATE_COLLATION WRONG_OBJECT_TYPE GENERATED_ALWAYS UNDEFINED_COLUMN UNDEFINED_FUNCTION UNDEFINED_TABLE UNDEFINED_PARAMETER UNDEFINED_OBJECT DUPLICATE_COLUMN DUPLICATE_CURSOR DUPLICATE_DATABASE DUPLICATE_FUNCTION DUPLICATE_PREPARED_STATEMENT DUPLICATE_SCHEMA DUPLICATE_TABLE DUPLICATE_ALIAS DUPLICATE_OBJECT AMBIGUOUS_COLUMN AMBIGUOUS_FUNCTION AMBIGUOUS_PARAMETER AMBIGUOUS_ALIAS INVALID_COLUMN_REFERENCE INVALID_COLUMN_DEFINITION INVALID_CURSOR_DEFINITION INVALID_DATABASE_DEFINITION INVALID_FUNCTION_DEFINITION INVALID_PREPARED_STATEMENT_DEFINITION INVALID_SCHEMA_DEFINITION INVALID_TABLE_DEFINITION INVALID_OBJECT_DEFINITION WITH_CHECK_OPTION_VIOLATION INSUFFICIENT_RESOURCES DISK_FULL OUT_OF_MEMORY TOO_MANY_CONNECTIONS CONFIGURATION_LIMIT_EXCEEDED PROGRAM_LIMIT_EXCEEDED STATEMENT_TOO_COMPLEX TOO_MANY_COLUMNS TOO_MANY_ARGUMENTS OBJECT_NOT_IN_PREREQUISITE_STATE OBJECT_IN_USE CANT_CHANGE_RUNTIME_PARAM LOCK_NOT_AVAILABLE OPERATOR_INTERVENTION QUERY_CANCELED ADMIN_SHUTDOWN CRASH_SHUTDOWN CANNOT_CONNECT_NOW DATABASE_DROPPED SYSTEM_ERROR IO_ERROR UNDEFINED_FILE DUPLICATE_FILE SNAPSHOT_TOO_OLD CONFIG_FILE_ERROR LOCK_FILE_EXISTS FDW_ERROR FDW_COLUMN_NAME_NOT_FOUND FDW_DYNAMIC_PARAMETER_VALUE_NEEDED FDW_FUNCTION_SEQUENCE_ERROR FDW_INCONSISTENT_DESCRIPTOR_INFORMATION FDW_INVALID_ATTRIBUTE_VALUE FDW_INVALID_COLUMN_NAME FDW_INVALID_COLUMN_NUMBER FDW_INVALID_DATA_TYPE FDW_INVALID_DATA_TYPE_DESCRIPTORS FDW_INVALID_DESCRIPTOR_FIELD_IDENTIFIER FDW_INVALID_HANDLE FDW_INVALID_OPTION_INDEX FDW_INVALID_OPTION_NAME FDW_INVALID_STRING_LENGTH_OR_BUFFER_LENGTH FDW_INVALID_STRING_FORMAT FDW_INVALID_USE_OF_NULL_POINTER FDW_TOO_MANY_HANDLES FDW_OUT_OF_MEMORY FDW_NO_SCHEMAS FDW_OPTION_NAME_NOT_FOUND FDW_REPLY_HANDLE FDW_SCHEMA_NOT_FOUND FDW_TABLE_NOT_FOUND FDW_UNABLE_TO_CREATE_EXECUTION FDW_UNABLE_TO_CREATE_REPLY FDW_UNABLE_TO_ESTABLISH_CONNECTION PLPGSQL_ERROR RAISE_EXCEPTION NO_DATA_FOUND TOO_MANY_ROWS ASSERT_FAILURE INTERNAL_ERROR DATA_CORRUPTED INDEX_CORRUPTED "
+  );
+  const FUNCTIONS = (
+    // https://www.postgresql.org/docs/11/static/functions-aggregate.html
+    "ARRAY_AGG AVG BIT_AND BIT_OR BOOL_AND BOOL_OR COUNT EVERY JSON_AGG JSONB_AGG JSON_OBJECT_AGG JSONB_OBJECT_AGG MAX MIN MODE STRING_AGG SUM XMLAGG CORR COVAR_POP COVAR_SAMP REGR_AVGX REGR_AVGY REGR_COUNT REGR_INTERCEPT REGR_R2 REGR_SLOPE REGR_SXX REGR_SXY REGR_SYY STDDEV STDDEV_POP STDDEV_SAMP VARIANCE VAR_POP VAR_SAMP PERCENTILE_CONT PERCENTILE_DISC ROW_NUMBER RANK DENSE_RANK PERCENT_RANK CUME_DIST NTILE LAG LEAD FIRST_VALUE LAST_VALUE NTH_VALUE NUM_NONNULLS NUM_NULLS ABS CBRT CEIL CEILING DEGREES DIV EXP FLOOR LN LOG MOD PI POWER RADIANS ROUND SCALE SIGN SQRT TRUNC WIDTH_BUCKET RANDOM SETSEED ACOS ACOSD ASIN ASIND ATAN ATAND ATAN2 ATAN2D COS COSD COT COTD SIN SIND TAN TAND BIT_LENGTH CHAR_LENGTH CHARACTER_LENGTH LOWER OCTET_LENGTH OVERLAY POSITION SUBSTRING TREAT TRIM UPPER ASCII BTRIM CHR CONCAT CONCAT_WS CONVERT CONVERT_FROM CONVERT_TO DECODE ENCODE INITCAP LEFT LENGTH LPAD LTRIM MD5 PARSE_IDENT PG_CLIENT_ENCODING QUOTE_IDENT|10 QUOTE_LITERAL|10 QUOTE_NULLABLE|10 REGEXP_MATCH REGEXP_MATCHES REGEXP_REPLACE REGEXP_SPLIT_TO_ARRAY REGEXP_SPLIT_TO_TABLE REPEAT REPLACE REVERSE RIGHT RPAD RTRIM SPLIT_PART STRPOS SUBSTR TO_ASCII TO_HEX TRANSLATE OCTET_LENGTH GET_BIT GET_BYTE SET_BIT SET_BYTE TO_CHAR TO_DATE TO_NUMBER TO_TIMESTAMP AGE CLOCK_TIMESTAMP|10 DATE_PART DATE_TRUNC ISFINITE JUSTIFY_DAYS JUSTIFY_HOURS JUSTIFY_INTERVAL MAKE_DATE MAKE_INTERVAL|10 MAKE_TIME MAKE_TIMESTAMP|10 MAKE_TIMESTAMPTZ|10 NOW STATEMENT_TIMESTAMP|10 TIMEOFDAY TRANSACTION_TIMESTAMP|10 ENUM_FIRST ENUM_LAST ENUM_RANGE AREA CENTER DIAMETER HEIGHT ISCLOSED ISOPEN NPOINTS PCLOSE POPEN RADIUS WIDTH BOX BOUND_BOX CIRCLE LINE LSEG PATH POLYGON ABBREV BROADCAST HOST HOSTMASK MASKLEN NETMASK NETWORK SET_MASKLEN TEXT INET_SAME_FAMILY INET_MERGE MACADDR8_SET7BIT ARRAY_TO_TSVECTOR GET_CURRENT_TS_CONFIG NUMNODE PLAINTO_TSQUERY PHRASETO_TSQUERY WEBSEARCH_TO_TSQUERY QUERYTREE SETWEIGHT STRIP TO_TSQUERY TO_TSVECTOR JSON_TO_TSVECTOR JSONB_TO_TSVECTOR TS_DELETE TS_FILTER TS_HEADLINE TS_RANK TS_RANK_CD TS_REWRITE TSQUERY_PHRASE TSVECTOR_TO_ARRAY TSVECTOR_UPDATE_TRIGGER TSVECTOR_UPDATE_TRIGGER_COLUMN XMLCOMMENT XMLCONCAT XMLELEMENT XMLFOREST XMLPI XMLROOT XMLEXISTS XML_IS_WELL_FORMED XML_IS_WELL_FORMED_DOCUMENT XML_IS_WELL_FORMED_CONTENT XPATH XPATH_EXISTS XMLTABLE XMLNAMESPACES TABLE_TO_XML TABLE_TO_XMLSCHEMA TABLE_TO_XML_AND_XMLSCHEMA QUERY_TO_XML QUERY_TO_XMLSCHEMA QUERY_TO_XML_AND_XMLSCHEMA CURSOR_TO_XML CURSOR_TO_XMLSCHEMA SCHEMA_TO_XML SCHEMA_TO_XMLSCHEMA SCHEMA_TO_XML_AND_XMLSCHEMA DATABASE_TO_XML DATABASE_TO_XMLSCHEMA DATABASE_TO_XML_AND_XMLSCHEMA XMLATTRIBUTES TO_JSON TO_JSONB ARRAY_TO_JSON ROW_TO_JSON JSON_BUILD_ARRAY JSONB_BUILD_ARRAY JSON_BUILD_OBJECT JSONB_BUILD_OBJECT JSON_OBJECT JSONB_OBJECT JSON_ARRAY_LENGTH JSONB_ARRAY_LENGTH JSON_EACH JSONB_EACH JSON_EACH_TEXT JSONB_EACH_TEXT JSON_EXTRACT_PATH JSONB_EXTRACT_PATH JSON_OBJECT_KEYS JSONB_OBJECT_KEYS JSON_POPULATE_RECORD JSONB_POPULATE_RECORD JSON_POPULATE_RECORDSET JSONB_POPULATE_RECORDSET JSON_ARRAY_ELEMENTS JSONB_ARRAY_ELEMENTS JSON_ARRAY_ELEMENTS_TEXT JSONB_ARRAY_ELEMENTS_TEXT JSON_TYPEOF JSONB_TYPEOF JSON_TO_RECORD JSONB_TO_RECORD JSON_TO_RECORDSET JSONB_TO_RECORDSET JSON_STRIP_NULLS JSONB_STRIP_NULLS JSONB_SET JSONB_INSERT JSONB_PRETTY CURRVAL LASTVAL NEXTVAL SETVAL COALESCE NULLIF GREATEST LEAST ARRAY_APPEND ARRAY_CAT ARRAY_NDIMS ARRAY_DIMS ARRAY_FILL ARRAY_LENGTH ARRAY_LOWER ARRAY_POSITION ARRAY_POSITIONS ARRAY_PREPEND ARRAY_REMOVE ARRAY_REPLACE ARRAY_TO_STRING ARRAY_UPPER CARDINALITY STRING_TO_ARRAY UNNEST ISEMPTY LOWER_INC UPPER_INC LOWER_INF UPPER_INF RANGE_MERGE GENERATE_SERIES GENERATE_SUBSCRIPTS CURRENT_DATABASE CURRENT_QUERY CURRENT_SCHEMA|10 CURRENT_SCHEMAS|10 INET_CLIENT_ADDR INET_CLIENT_PORT INET_SERVER_ADDR INET_SERVER_PORT ROW_SECURITY_ACTIVE FORMAT_TYPE TO_REGCLASS TO_REGPROC TO_REGPROCEDURE TO_REGOPER TO_REGOPERATOR TO_REGTYPE TO_REGNAMESPACE TO_REGROLE COL_DESCRIPTION OBJ_DESCRIPTION SHOBJ_DESCRIPTION TXID_CURRENT TXID_CURRENT_IF_ASSIGNED TXID_CURRENT_SNAPSHOT TXID_SNAPSHOT_XIP TXID_SNAPSHOT_XMAX TXID_SNAPSHOT_XMIN TXID_VISIBLE_IN_SNAPSHOT TXID_STATUS CURRENT_SETTING SET_CONFIG BRIN_SUMMARIZE_NEW_VALUES BRIN_SUMMARIZE_RANGE BRIN_DESUMMARIZE_RANGE GIN_CLEAN_PENDING_LIST SUPPRESS_REDUNDANT_UPDATES_TRIGGER LO_FROM_BYTEA LO_PUT LO_GET LO_CREAT LO_CREATE LO_UNLINK LO_IMPORT LO_EXPORT LOREAD LOWRITE GROUPING CAST "
+  );
+  const FUNCTIONS_RE = FUNCTIONS.trim().split(" ").map(function(val) {
+    return val.split("|")[0];
+  }).join("|");
+  return {
+    name: "PostgreSQL",
+    aliases: [
+      "postgres",
+      "postgresql"
+    ],
+    supersetOf: "sql",
+    case_insensitive: true,
+    keywords: {
+      keyword: SQL_KW + PLPGSQL_KW + ROLE_ATTRS,
+      built_in: SQL_BI + PLPGSQL_BI + PLPGSQL_EXCEPTIONS
+    },
+    // Forbid some cunstructs from other languages to improve autodetect. In fact
+    // "[a-z]:" is legal (as part of array slice), but improbabal.
+    illegal: /:==|\W\s*\(\*|(^|\s)\$[a-z]|\{\{|[a-z]:\s*$|\.\.\.|TO:|DO:/,
+    contains: [
+      // special handling of some words, which are reserved only in some contexts
+      {
+        className: "keyword",
+        variants: [
+          { begin: /\bTEXT\s*SEARCH\b/ },
+          { begin: /\b(PRIMARY|FOREIGN|FOR(\s+NO)?)\s+KEY\b/ },
+          { begin: /\bPARALLEL\s+(UNSAFE|RESTRICTED|SAFE)\b/ },
+          { begin: /\bSTORAGE\s+(PLAIN|EXTERNAL|EXTENDED|MAIN)\b/ },
+          { begin: /\bMATCH\s+(FULL|PARTIAL|SIMPLE)\b/ },
+          { begin: /\bNULLS\s+(FIRST|LAST)\b/ },
+          { begin: /\bEVENT\s+TRIGGER\b/ },
+          { begin: /\b(MAPPING|OR)\s+REPLACE\b/ },
+          { begin: /\b(FROM|TO)\s+(PROGRAM|STDIN|STDOUT)\b/ },
+          { begin: /\b(SHARE|EXCLUSIVE)\s+MODE\b/ },
+          { begin: /\b(LEFT|RIGHT)\s+(OUTER\s+)?JOIN\b/ },
+          { begin: /\b(FETCH|MOVE)\s+(NEXT|PRIOR|FIRST|LAST|ABSOLUTE|RELATIVE|FORWARD|BACKWARD)\b/ },
+          { begin: /\bPRESERVE\s+ROWS\b/ },
+          { begin: /\bDISCARD\s+PLANS\b/ },
+          { begin: /\bREFERENCING\s+(OLD|NEW)\b/ },
+          { begin: /\bSKIP\s+LOCKED\b/ },
+          { begin: /\bGROUPING\s+SETS\b/ },
+          { begin: /\b(BINARY|INSENSITIVE|SCROLL|NO\s+SCROLL)\s+(CURSOR|FOR)\b/ },
+          { begin: /\b(WITH|WITHOUT)\s+HOLD\b/ },
+          { begin: /\bWITH\s+(CASCADED|LOCAL)\s+CHECK\s+OPTION\b/ },
+          { begin: /\bEXCLUDE\s+(TIES|NO\s+OTHERS)\b/ },
+          { begin: /\bFORMAT\s+(TEXT|XML|JSON|YAML)\b/ },
+          { begin: /\bSET\s+((SESSION|LOCAL)\s+)?NAMES\b/ },
+          { begin: /\bIS\s+(NOT\s+)?UNKNOWN\b/ },
+          { begin: /\bSECURITY\s+LABEL\b/ },
+          { begin: /\bSTANDALONE\s+(YES|NO|NO\s+VALUE)\b/ },
+          { begin: /\bWITH\s+(NO\s+)?DATA\b/ },
+          { begin: /\b(FOREIGN|SET)\s+DATA\b/ },
+          { begin: /\bSET\s+(CATALOG|CONSTRAINTS)\b/ },
+          { begin: /\b(WITH|FOR)\s+ORDINALITY\b/ },
+          { begin: /\bIS\s+(NOT\s+)?DOCUMENT\b/ },
+          { begin: /\bXML\s+OPTION\s+(DOCUMENT|CONTENT)\b/ },
+          { begin: /\b(STRIP|PRESERVE)\s+WHITESPACE\b/ },
+          { begin: /\bNO\s+(ACTION|MAXVALUE|MINVALUE)\b/ },
+          { begin: /\bPARTITION\s+BY\s+(RANGE|LIST|HASH)\b/ },
+          { begin: /\bAT\s+TIME\s+ZONE\b/ },
+          { begin: /\bGRANTED\s+BY\b/ },
+          { begin: /\bRETURN\s+(QUERY|NEXT)\b/ },
+          { begin: /\b(ATTACH|DETACH)\s+PARTITION\b/ },
+          { begin: /\bFORCE\s+ROW\s+LEVEL\s+SECURITY\b/ },
+          { begin: /\b(INCLUDING|EXCLUDING)\s+(COMMENTS|CONSTRAINTS|DEFAULTS|IDENTITY|INDEXES|STATISTICS|STORAGE|ALL)\b/ },
+          { begin: /\bAS\s+(ASSIGNMENT|IMPLICIT|PERMISSIVE|RESTRICTIVE|ENUM|RANGE)\b/ }
+        ]
+      },
+      // functions named as keywords, followed by '('
+      {
+        begin: /\b(FORMAT|FAMILY|VERSION)\s*\(/
+        // keywords: { built_in: 'FORMAT FAMILY VERSION' }
+      },
+      // INCLUDE ( ... ) in index_parameters in CREATE TABLE
+      {
+        begin: /\bINCLUDE\s*\(/,
+        keywords: "INCLUDE"
+      },
+      // not highlight RANGE if not in frame_clause (not 100% correct, but seems satisfactory)
+      { begin: /\bRANGE(?!\s*(BETWEEN|UNBOUNDED|CURRENT|[-0-9]+))/ },
+      // disable highlighting in commands CREATE AGGREGATE/COLLATION/DATABASE/OPERTOR/TEXT SEARCH .../TYPE
+      // and in PL/pgSQL RAISE ... USING
+      { begin: /\b(VERSION|OWNER|TEMPLATE|TABLESPACE|CONNECTION\s+LIMIT|PROCEDURE|RESTRICT|JOIN|PARSER|COPY|START|END|COLLATION|INPUT|ANALYZE|STORAGE|LIKE|DEFAULT|DELIMITER|ENCODING|COLUMN|CONSTRAINT|TABLE|SCHEMA)\s*=/ },
+      // PG_smth; HAS_some_PRIVILEGE
+      {
+        // className: 'built_in',
+        begin: /\b(PG_\w+?|HAS_[A-Z_]+_PRIVILEGE)\b/,
+        relevance: 10
+      },
+      // extract
+      {
+        begin: /\bEXTRACT\s*\(/,
+        end: /\bFROM\b/,
+        returnEnd: true,
+        keywords: {
+          // built_in: 'EXTRACT',
+          type: "CENTURY DAY DECADE DOW DOY EPOCH HOUR ISODOW ISOYEAR MICROSECONDS MILLENNIUM MILLISECONDS MINUTE MONTH QUARTER SECOND TIMEZONE TIMEZONE_HOUR TIMEZONE_MINUTE WEEK YEAR"
+        }
+      },
+      // xmlelement, xmlpi - special NAME
+      {
+        begin: /\b(XMLELEMENT|XMLPI)\s*\(\s*NAME/,
+        keywords: {
+          // built_in: 'XMLELEMENT XMLPI',
+          keyword: "NAME"
+        }
+      },
+      // xmlparse, xmlserialize
+      {
+        begin: /\b(XMLPARSE|XMLSERIALIZE)\s*\(\s*(DOCUMENT|CONTENT)/,
+        keywords: {
+          // built_in: 'XMLPARSE XMLSERIALIZE',
+          keyword: "DOCUMENT CONTENT"
+        }
+      },
+      // Sequences. We actually skip everything between CACHE|INCREMENT|MAXVALUE|MINVALUE and
+      // nearest following numeric constant. Without with trick we find a lot of "keywords"
+      // in 'avrasm' autodetection test...
+      {
+        beginKeywords: "CACHE INCREMENT MAXVALUE MINVALUE",
+        end: hljs.C_NUMBER_RE,
+        returnEnd: true,
+        keywords: "BY CACHE INCREMENT MAXVALUE MINVALUE"
+      },
+      // WITH|WITHOUT TIME ZONE as part of datatype
+      {
+        className: "type",
+        begin: /\b(WITH|WITHOUT)\s+TIME\s+ZONE\b/
+      },
+      // INTERVAL optional fields
+      {
+        className: "type",
+        begin: /\bINTERVAL\s+(YEAR|MONTH|DAY|HOUR|MINUTE|SECOND)(\s+TO\s+(MONTH|HOUR|MINUTE|SECOND))?\b/
+      },
+      // Pseudo-types which allowed only as return type
+      {
+        begin: /\bRETURNS\s+(LANGUAGE_HANDLER|TRIGGER|EVENT_TRIGGER|FDW_HANDLER|INDEX_AM_HANDLER|TSM_HANDLER)\b/,
+        keywords: {
+          keyword: "RETURNS",
+          type: "LANGUAGE_HANDLER TRIGGER EVENT_TRIGGER FDW_HANDLER INDEX_AM_HANDLER TSM_HANDLER"
+        }
+      },
+      // Known functions - only when followed by '('
+      {
+        begin: "\\b(" + FUNCTIONS_RE + ")\\s*\\("
+        // keywords: { built_in: FUNCTIONS }
+      },
+      // Types
+      {
+        begin: "\\.(" + TYPES_RE + ")\\b"
+        // prevent highlight as type, say, 'oid' in 'pgclass.oid'
+      },
+      {
+        begin: "\\b(" + TYPES_RE + ")\\s+PATH\\b",
+        // in XMLTABLE
+        keywords: {
+          keyword: "PATH",
+          // hopefully no one would use PATH type in XMLTABLE...
+          type: TYPES5.replace("PATH ", "")
+        }
+      },
+      {
+        className: "type",
+        begin: "\\b(" + TYPES_RE + ")\\b"
+      },
+      // Strings, see https://www.postgresql.org/docs/11/static/sql-syntax-lexical.html#SQL-SYNTAX-CONSTANTS
+      {
+        className: "string",
+        begin: "'",
+        end: "'",
+        contains: [{ begin: "''" }]
+      },
+      {
+        className: "string",
+        begin: "(e|E|u&|U&)'",
+        end: "'",
+        contains: [{ begin: "\\\\." }],
+        relevance: 10
+      },
+      hljs.END_SAME_AS_BEGIN({
+        begin: DOLLAR_STRING,
+        end: DOLLAR_STRING,
+        contains: [
+          {
+            // actually we want them all except SQL; listed are those with known implementations
+            // and XML + JSON just in case
+            subLanguage: [
+              "pgsql",
+              "perl",
+              "python",
+              "tcl",
+              "r",
+              "lua",
+              "java",
+              "php",
+              "ruby",
+              "bash",
+              "scheme",
+              "xml",
+              "json"
+            ],
+            endsWithParent: true
+          }
+        ]
+      }),
+      // identifiers in quotes
+      {
+        begin: '"',
+        end: '"',
+        contains: [{ begin: '""' }]
+      },
+      // numbers
+      hljs.C_NUMBER_MODE,
+      // comments
+      hljs.C_BLOCK_COMMENT_MODE,
+      COMMENT_MODE,
+      // PL/pgSQL staff
+      // %ROWTYPE, %TYPE, $n
+      {
+        className: "meta",
+        variants: [
+          {
+            // %TYPE, %ROWTYPE
+            begin: "%(ROW)?TYPE",
+            relevance: 10
+          },
+          {
+            // $n
+            begin: "\\$\\d+"
+          },
+          {
+            // #compiler option
+            begin: "^#\\w",
+            end: "$"
+          }
+        ]
+      },
+      // <<labeles>>
+      {
+        className: "symbol",
+        begin: LABEL,
+        relevance: 10
+      }
+    ]
+  };
+}
+
+// es/languages/python.js
+function python(hljs) {
+  const regex = hljs.regex;
+  const IDENT_RE3 = /[\p{XID_Start}_]\p{XID_Continue}*/u;
+  const RESERVED_WORDS = [
+    "and",
+    "as",
+    "assert",
+    "async",
+    "await",
+    "break",
+    "case",
+    "class",
+    "continue",
+    "def",
+    "del",
+    "elif",
+    "else",
+    "except",
+    "finally",
+    "for",
+    "from",
+    "global",
+    "if",
+    "import",
+    "in",
+    "is",
+    "lambda",
+    "lazy",
+    "match",
+    "nonlocal|10",
+    "not",
+    "or",
+    "pass",
+    "raise",
+    "return",
+    "try",
+    "while",
+    "with",
+    "yield"
+  ];
+  const BUILT_INS5 = [
+    "__import__",
+    "abs",
+    "aiter",
+    "all",
+    "anext",
+    "any",
+    "ascii",
+    "bin",
+    "bool",
+    "breakpoint",
+    "bytearray",
+    "bytes",
+    "callable",
+    "chr",
+    "classmethod",
+    "compile",
+    "complex",
+    "delattr",
+    "dict",
+    "dir",
+    "divmod",
+    "enumerate",
+    "eval",
+    "exec",
+    "filter",
+    "float",
+    "format",
+    "frozendict",
+    "frozenset",
+    "getattr",
+    "globals",
+    "hasattr",
+    "hash",
+    "help",
+    "hex",
+    "id",
+    "input",
+    "int",
+    "isinstance",
+    "issubclass",
+    "iter",
+    "len",
+    "list",
+    "locals",
+    "map",
+    "max",
+    "memoryview",
+    "min",
+    "next",
+    "object",
+    "oct",
+    "open",
+    "ord",
+    "pow",
+    "print",
+    "property",
+    "range",
+    "repr",
+    "reversed",
+    "round",
+    "sentinel",
+    "set",
+    "setattr",
+    "slice",
+    "sorted",
+    "staticmethod",
+    "str",
+    "sum",
+    "super",
+    "tuple",
+    "type",
+    "vars",
+    "zip"
+  ];
+  const LITERALS5 = [
+    "__debug__",
+    "Ellipsis",
+    "False",
+    "None",
+    "NotImplemented",
+    "True"
+  ];
+  const TYPES5 = [
+    "Any",
+    "Callable",
+    "Coroutine",
+    "Dict",
+    "List",
+    "Literal",
+    "Generic",
+    "Optional",
+    "Sequence",
+    "Set",
+    "Tuple",
+    "Type",
+    "Union"
+  ];
+  const KEYWORDS5 = {
+    $pattern: /[A-Za-z]\w+|__\w+__/,
+    keyword: RESERVED_WORDS,
+    built_in: BUILT_INS5,
+    literal: LITERALS5,
+    type: TYPES5
+  };
+  const PROMPT = {
+    className: "meta",
+    begin: /^(>>>|\.\.\.) /
+  };
+  const SUBST = {
+    className: "subst",
+    begin: /\{/,
+    end: /\}/,
+    keywords: KEYWORDS5,
+    illegal: /#/
+  };
+  const LITERAL_BRACKET = {
+    begin: /\{\{/,
+    relevance: 0
+  };
+  const STRING = {
+    className: "string",
+    contains: [hljs.BACKSLASH_ESCAPE],
+    variants: [
+      {
+        begin: /([uU]|[bB]|[rR]|[bB][rR]|[rR][bB])?'''/,
+        end: /'''/,
+        contains: [
+          hljs.BACKSLASH_ESCAPE,
+          PROMPT
+        ],
+        relevance: 10
+      },
+      {
+        begin: /([uU]|[bB]|[rR]|[bB][rR]|[rR][bB])?"""/,
+        end: /"""/,
+        contains: [
+          hljs.BACKSLASH_ESCAPE,
+          PROMPT
+        ],
+        relevance: 10
+      },
+      {
+        begin: /([fFtT][rR]|[rR][fFtT]|[fFtT])'''/,
+        end: /'''/,
+        contains: [
+          hljs.BACKSLASH_ESCAPE,
+          PROMPT,
+          LITERAL_BRACKET,
+          SUBST
+        ]
+      },
+      {
+        begin: /([fFtT][rR]|[rR][fFtT]|[fFtT])"""/,
+        end: /"""/,
+        contains: [
+          hljs.BACKSLASH_ESCAPE,
+          PROMPT,
+          LITERAL_BRACKET,
+          SUBST
+        ]
+      },
+      {
+        begin: /([uU]|[rR])'/,
+        end: /'/,
+        relevance: 10
+      },
+      {
+        begin: /([uU]|[rR])"/,
+        end: /"/,
+        relevance: 10
+      },
+      {
+        begin: /([bB]|[bB][rR]|[rR][bB])'/,
+        end: /'/
+      },
+      {
+        begin: /([bB]|[bB][rR]|[rR][bB])"/,
+        end: /"/
+      },
+      {
+        begin: /([fFtT][rR]|[rR][fFtT]|[fFtT])'/,
+        end: /'/,
+        contains: [
+          hljs.BACKSLASH_ESCAPE,
+          LITERAL_BRACKET,
+          SUBST
+        ]
+      },
+      {
+        begin: /([fFtT][rR]|[rR][fFtT]|[fFtT])"/,
+        end: /"/,
+        contains: [
+          hljs.BACKSLASH_ESCAPE,
+          LITERAL_BRACKET,
+          SUBST
+        ]
+      },
+      hljs.APOS_STRING_MODE,
+      hljs.QUOTE_STRING_MODE
+    ]
+  };
+  const digitpart = "[0-9](_?[0-9])*";
+  const pointfloat = `(\\b(${digitpart}))?\\.(${digitpart})|\\b(${digitpart})\\.`;
+  const lookahead3 = `\\b|${RESERVED_WORDS.join("|")}`;
+  const NUMBER = {
+    className: "number",
+    relevance: 0,
+    variants: [
+      // exponentfloat, pointfloat
+      // https://docs.python.org/3.9/reference/lexical_analysis.html#floating-point-literals
+      // optionally imaginary
+      // https://docs.python.org/3.9/reference/lexical_analysis.html#imaginary-literals
+      // Note: no leading \b because floats can start with a decimal point
+      // and we don't want to mishandle e.g. `fn(.5)`,
+      // no trailing \b for pointfloat because it can end with a decimal point
+      // and we don't want to mishandle e.g. `0..hex()`; this should be safe
+      // because both MUST contain a decimal point and so cannot be confused with
+      // the interior part of an identifier
+      {
+        begin: `(\\b(${digitpart})|(${pointfloat}))[eE][+-]?(${digitpart})[jJ]?(?=${lookahead3})`
+      },
+      {
+        begin: `(${pointfloat})[jJ]?`
+      },
+      // decinteger, bininteger, octinteger, hexinteger
+      // https://docs.python.org/3.9/reference/lexical_analysis.html#integer-literals
+      // optionally "long" in Python 2
+      // https://docs.python.org/2.7/reference/lexical_analysis.html#integer-and-long-integer-literals
+      // decinteger is optionally imaginary
+      // https://docs.python.org/3.9/reference/lexical_analysis.html#imaginary-literals
+      {
+        begin: `\\b([1-9](_?[0-9])*|0+(_?0)*)[lLjJ]?(?=${lookahead3})`
+      },
+      {
+        begin: `\\b0[bB](_?[01])+[lL]?(?=${lookahead3})`
+      },
+      {
+        begin: `\\b0[oO](_?[0-7])+[lL]?(?=${lookahead3})`
+      },
+      {
+        begin: `\\b0[xX](_?[0-9a-fA-F])+[lL]?(?=${lookahead3})`
+      },
+      // imagnumber (digitpart-based)
+      // https://docs.python.org/3.9/reference/lexical_analysis.html#imaginary-literals
+      {
+        begin: `\\b(${digitpart})[jJ](?=${lookahead3})`
+      }
+    ]
+  };
+  const COMMENT_TYPE = {
+    className: "comment",
+    begin: regex.lookahead(/# type:/),
+    end: /$/,
+    keywords: KEYWORDS5,
+    contains: [
+      {
+        // prevent keywords from coloring `type`
+        begin: /# type:/
+      },
+      // comment within a datatype comment includes no keywords
+      {
+        begin: /#/,
+        end: /\b\B/,
+        endsWithParent: true
+      }
+    ]
+  };
+  const PARAMS = {
+    className: "params",
+    variants: [
+      // Exclude params in functions without params
+      {
+        className: "",
+        begin: /\(\s*\)/,
+        skip: true
+      },
+      {
+        begin: /\(/,
+        end: /\)/,
+        excludeBegin: true,
+        excludeEnd: true,
+        keywords: KEYWORDS5,
+        contains: [
+          "self",
+          PROMPT,
+          NUMBER,
+          STRING,
+          hljs.HASH_COMMENT_MODE
+        ]
+      }
+    ]
+  };
+  SUBST.contains = [
+    STRING,
+    NUMBER,
+    PROMPT
+  ];
+  return {
+    name: "Python",
+    aliases: [
+      "py",
+      "gyp",
+      "ipython"
+    ],
+    unicodeRegex: true,
+    keywords: KEYWORDS5,
+    illegal: /(<\/|\?)|=>/,
+    contains: [
+      PROMPT,
+      NUMBER,
+      {
+        // very common convention
+        scope: "variable.language",
+        match: /\bself\b/
+      },
+      {
+        // eat "if" prior to string so that it won't accidentally be
+        // labeled as an f-string
+        beginKeywords: "if",
+        relevance: 0
+      },
+      { match: /\bor\b/, scope: "keyword" },
+      STRING,
+      COMMENT_TYPE,
+      hljs.HASH_COMMENT_MODE,
+      {
+        match: [
+          /\bdef/,
+          /\s+/,
+          IDENT_RE3
+        ],
+        scope: {
+          1: "keyword",
+          3: "title.function"
+        },
+        contains: [PARAMS]
+      },
+      {
+        variants: [
+          {
+            match: [
+              /\bclass/,
+              /\s+/,
+              IDENT_RE3,
+              /\s*/,
+              /\(\s*/,
+              IDENT_RE3,
+              /\s*\)/
+            ]
+          },
+          {
+            match: [
+              /\bclass/,
+              /\s+/,
+              IDENT_RE3
+            ]
+          }
+        ],
+        scope: {
+          1: "keyword",
+          3: "title.class",
+          6: "title.class.inherited"
+        }
+      },
+      {
+        className: "meta",
+        begin: /^[\t ]*@/,
+        end: /(?=#)|$/,
+        contains: [
+          NUMBER,
+          PARAMS,
+          STRING
+        ]
+      }
+    ]
+  };
+}
+
+// es/languages/rust.js
+function rust(hljs) {
+  const regex = hljs.regex;
+  const RAW_IDENTIFIER = /(r#)?/;
+  const UNDERSCORE_IDENT_RE = regex.concat(RAW_IDENTIFIER, hljs.UNDERSCORE_IDENT_RE);
+  const IDENT_RE3 = regex.concat(RAW_IDENTIFIER, hljs.IDENT_RE);
+  const FUNCTION_INVOKE = {
+    scope: "title.function.invoke",
+    relevance: 0,
+    begin: regex.concat(
+      /\b/,
+      /(?!(?:let|for|while|if|else|match)\b)/,
+      IDENT_RE3,
+      regex.lookahead(/\s*\(/)
+    )
+  };
+  const NUMBER_SUFFIX = "([ui](8|16|32|64|128|size)|f(16|32|64|128))?";
+  const KEYWORDS5 = [
+    "abstract",
+    "as",
+    "async",
+    "await",
+    "become",
+    "box",
+    "break",
+    "const",
+    "continue",
+    "crate",
+    "do",
+    "dyn",
+    "else",
+    "enum",
+    "extern",
+    "false",
+    "final",
+    "fn",
+    "for",
+    "if",
+    "impl",
+    "in",
+    "let",
+    "loop",
+    "macro",
+    "match",
+    "mod",
+    "move",
+    "mut",
+    "override",
+    "priv",
+    "pub",
+    "raw",
+    "ref",
+    "return",
+    "self",
+    "Self",
+    "static",
+    "struct",
+    "super",
+    "trait",
+    "true",
+    "try",
+    "type",
+    "typeof",
+    "union",
+    "unsafe",
+    "unsized",
+    "use",
+    "virtual",
+    "where",
+    "while",
+    "yield"
+  ];
+  const LITERALS5 = [
+    "true",
+    "false",
+    "Some",
+    "None",
+    "Ok",
+    "Err"
+  ];
+  const BUILTINS = [
+    // functions
+    "drop ",
+    // traits
+    "Copy",
+    "Send",
+    "Sized",
+    "Sync",
+    "Drop",
+    "Fn",
+    "FnMut",
+    "FnOnce",
+    "ToOwned",
+    "Clone",
+    "Debug",
+    "PartialEq",
+    "PartialOrd",
+    "Eq",
+    "Ord",
+    "AsRef",
+    "AsMut",
+    "Into",
+    "From",
+    "Default",
+    "Iterator",
+    "Extend",
+    "IntoIterator",
+    "DoubleEndedIterator",
+    "ExactSizeIterator",
+    "SliceConcatExt",
+    "ToString",
+    // macros
+    "assert!",
+    "assert_eq!",
+    "bitflags!",
+    "bytes!",
+    "cfg!",
+    "col!",
+    "concat!",
+    "concat_idents!",
+    "debug_assert!",
+    "debug_assert_eq!",
+    "env!",
+    "eprintln!",
+    "panic!",
+    "file!",
+    "format!",
+    "format_args!",
+    "include_bytes!",
+    "include_str!",
+    "line!",
+    "local_data_key!",
+    "module_path!",
+    "option_env!",
+    "print!",
+    "println!",
+    "select!",
+    "stringify!",
+    "try!",
+    "unimplemented!",
+    "unreachable!",
+    "vec!",
+    "write!",
+    "writeln!",
+    "macro_rules!",
+    "assert_ne!",
+    "debug_assert_ne!"
+  ];
+  const TYPES5 = [
+    "i8",
+    "i16",
+    "i32",
+    "i64",
+    "i128",
+    "isize",
+    "u8",
+    "u16",
+    "u32",
+    "u64",
+    "u128",
+    "usize",
+    "f16",
+    "f32",
+    "f64",
+    "f128",
+    "str",
+    "char",
+    "bool",
+    "Box",
+    "Option",
+    "Result",
+    "String",
+    "Vec"
+  ];
+  return {
+    name: "Rust",
+    aliases: ["rs"],
+    keywords: {
+      $pattern: hljs.IDENT_RE + "!?",
+      type: TYPES5,
+      keyword: KEYWORDS5,
+      literal: LITERALS5,
+      built_in: BUILTINS
+    },
+    illegal: "</",
+    contains: [
+      hljs.C_LINE_COMMENT_MODE,
+      hljs.COMMENT("/\\*", "\\*/", { contains: ["self"] }),
+      hljs.inherit(hljs.QUOTE_STRING_MODE, {
+        begin: /b?"/,
+        illegal: null
+      }),
+      {
+        scope: "symbol",
+        // negative lookahead to avoid matching `'`
+        begin: /'[a-zA-Z_][a-zA-Z0-9_]*(?!')/
+      },
+      {
+        scope: "string",
+        variants: [
+          { begin: /b?r(#*)"(.|\n)*?"\1(?!#)/ },
+          {
+            begin: /b?'/,
+            end: /'/,
+            contains: [
+              {
+                scope: "char.escape",
+                match: /\\('|"|\\|\w|x\w{2}|u\w{4}|U\w{8})/
+              }
+            ]
+          }
+        ]
+      },
+      {
+        scope: "number",
+        variants: [
+          { begin: "\\b0b([01_]+)" + NUMBER_SUFFIX },
+          { begin: "\\b0o([0-7_]+)" + NUMBER_SUFFIX },
+          { begin: "\\b0x([A-Fa-f0-9_]+)" + NUMBER_SUFFIX },
+          { begin: "\\b(\\d[\\d_]*(\\.[0-9_]+)?([eE][+-]?[0-9_]+)?)" + NUMBER_SUFFIX }
+        ],
+        relevance: 0
+      },
+      {
+        begin: [
+          /\bsafe/,
+          /\s+/,
+          /extern/
+        ],
+        scope: {
+          1: "keyword",
+          3: "keyword"
+        }
+      },
+      {
+        begin: [
+          /fn/,
+          /\s+/,
+          UNDERSCORE_IDENT_RE
+        ],
+        scope: {
+          1: "keyword",
+          3: "title.function"
+        }
+      },
+      {
+        scope: "meta",
+        begin: "#!?\\[",
+        end: "\\]",
+        contains: [
+          {
+            scope: "string",
+            begin: /"/,
+            end: /"/,
+            contains: [
+              hljs.BACKSLASH_ESCAPE
+            ]
+          }
+        ]
+      },
+      {
+        begin: [
+          /let/,
+          /\s+/,
+          /(?:mut\s+)?/,
+          UNDERSCORE_IDENT_RE
+        ],
+        scope: {
+          1: "keyword",
+          3: "keyword",
+          4: "variable"
+        }
+      },
+      // must come before impl/for rule later
+      {
+        begin: [
+          /for/,
+          /\s+/,
+          UNDERSCORE_IDENT_RE,
+          /\s+/,
+          /in/
+        ],
+        scope: {
+          1: "keyword",
+          3: "variable",
+          5: "keyword"
+        }
+      },
+      {
+        begin: [
+          /type/,
+          /\s+/,
+          UNDERSCORE_IDENT_RE
+        ],
+        scope: {
+          1: "keyword",
+          3: "title.class"
+        }
+      },
+      {
+        begin: [
+          /(?:trait|enum|struct|union|impl|for)/,
+          /\s+/,
+          UNDERSCORE_IDENT_RE
+        ],
+        scope: {
+          1: "keyword",
+          3: "title.class"
+        }
+      },
+      {
+        begin: hljs.IDENT_RE + "::",
+        keywords: {
+          keyword: "Self",
+          built_in: BUILTINS,
+          type: TYPES5
+        }
+      },
+      {
+        scope: "punctuation",
+        begin: "->"
+      },
+      FUNCTION_INVOKE
+    ]
+  };
+}
+
+// es/languages/scss.js
+var MODES3 = (hljs) => {
+  return {
+    IMPORTANT: {
+      scope: "meta",
+      begin: "!important"
+    },
+    BLOCK_COMMENT: hljs.C_BLOCK_COMMENT_MODE,
+    HEXCOLOR: {
+      scope: "number",
+      begin: /#(([0-9a-fA-F]{3,4})|(([0-9a-fA-F]{2}){3,4}))\b/
+    },
+    UNICODE_RANGE: {
+      scope: "number",
+      begin: /\b[Uu]\+[0-9A-Fa-f][0-9A-Fa-f?]{0,5}(-[0-9A-Fa-f][0-9A-Fa-f]{0,5})?/
+    },
+    FUNCTION_DISPATCH: {
+      className: "built_in",
+      begin: /[\w-]+(?=\()/
+    },
+    ATTRIBUTE_SELECTOR_MODE: {
+      scope: "selector-attr",
+      begin: /\[/,
+      end: /\]/,
+      illegal: "$",
+      contains: [
+        hljs.APOS_STRING_MODE,
+        hljs.QUOTE_STRING_MODE
+      ]
+    },
+    CSS_NUMBER_MODE: {
+      scope: "number",
+      begin: hljs.NUMBER_RE + "(%|em|ex|ch|rem|vw|vh|vmin|vmax|cm|mm|in|pt|pc|px|deg|grad|rad|turn|s|ms|Hz|kHz|dpi|dpcm|dppx)?",
+      relevance: 0
+    },
+    CSS_VARIABLE: {
+      className: "attr",
+      begin: /--[A-Za-z_][A-Za-z0-9_-]*/
+    }
+  };
+};
+var HTML_TAGS3 = [
+  "a",
+  "abbr",
+  "address",
+  "article",
+  "aside",
+  "audio",
+  "b",
+  "blockquote",
+  "body",
+  "button",
+  "canvas",
+  "caption",
+  "cite",
+  "code",
+  "dd",
+  "del",
+  "details",
+  "dfn",
+  "div",
+  "dl",
+  "dt",
+  "em",
+  "fieldset",
+  "figcaption",
+  "figure",
+  "footer",
+  "form",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "header",
+  "hgroup",
+  "html",
+  "i",
+  "iframe",
+  "img",
+  "input",
+  "ins",
+  "kbd",
+  "label",
+  "legend",
+  "li",
+  "main",
+  "mark",
+  "menu",
+  "nav",
+  "object",
+  "ol",
+  "optgroup",
+  "option",
+  "p",
+  "picture",
+  "q",
+  "quote",
+  "samp",
+  "section",
+  "select",
+  "source",
+  "span",
+  "strong",
+  "summary",
+  "sup",
+  "table",
+  "tbody",
+  "td",
+  "textarea",
+  "tfoot",
+  "th",
+  "thead",
+  "time",
+  "tr",
+  "ul",
+  "var",
+  "video"
+];
+var SVG_TAGS3 = [
+  "defs",
+  "g",
+  "marker",
+  "mask",
+  "pattern",
+  "svg",
+  "switch",
+  "symbol",
+  "feBlend",
+  "feColorMatrix",
+  "feComponentTransfer",
+  "feComposite",
+  "feConvolveMatrix",
+  "feDiffuseLighting",
+  "feDisplacementMap",
+  "feFlood",
+  "feGaussianBlur",
+  "feImage",
+  "feMerge",
+  "feMorphology",
+  "feOffset",
+  "feSpecularLighting",
+  "feTile",
+  "feTurbulence",
+  "linearGradient",
+  "radialGradient",
+  "stop",
+  "circle",
+  "ellipse",
+  "image",
+  "line",
+  "path",
+  "polygon",
+  "polyline",
+  "rect",
+  "text",
+  "use",
+  "textPath",
+  "tspan",
+  "foreignObject",
+  "clipPath"
+];
+var TAGS3 = [
+  ...HTML_TAGS3,
+  ...SVG_TAGS3
+];
+var MEDIA_FEATURES3 = [
+  "any-hover",
+  "any-pointer",
+  "aspect-ratio",
+  "color",
+  "color-gamut",
+  "color-index",
+  "device-aspect-ratio",
+  "device-height",
+  "device-width",
+  "display-mode",
+  "forced-colors",
+  "grid",
+  "height",
+  "hover",
+  "inverted-colors",
+  "monochrome",
+  "orientation",
+  "overflow-block",
+  "overflow-inline",
+  "pointer",
+  "prefers-color-scheme",
+  "prefers-contrast",
+  "prefers-reduced-motion",
+  "prefers-reduced-transparency",
+  "resolution",
+  "scan",
+  "scripting",
+  "update",
+  "width",
+  // TODO: find a better solution?
+  "min-width",
+  "max-width",
+  "min-height",
+  "max-height"
+].sort().reverse();
+var PSEUDO_CLASSES3 = [
+  "active",
+  "any-link",
+  "blank",
+  "checked",
+  "current",
+  "default",
+  "defined",
+  "dir",
+  // dir()
+  "disabled",
+  "drop",
+  "empty",
+  "enabled",
+  "first",
+  "first-child",
+  "first-of-type",
+  "fullscreen",
+  "future",
+  "focus",
+  "focus-visible",
+  "focus-within",
+  "has",
+  // has()
+  "host",
+  // host or host()
+  "host-context",
+  // host-context()
+  "hover",
+  "indeterminate",
+  "in-range",
+  "invalid",
+  "is",
+  // is()
+  "lang",
+  // lang()
+  "last-child",
+  "last-of-type",
+  "left",
+  "link",
+  "local-link",
+  "not",
+  // not()
+  "nth-child",
+  // nth-child()
+  "nth-col",
+  // nth-col()
+  "nth-last-child",
+  // nth-last-child()
+  "nth-last-col",
+  // nth-last-col()
+  "nth-last-of-type",
+  //nth-last-of-type()
+  "nth-of-type",
+  //nth-of-type()
+  "only-child",
+  "only-of-type",
+  "optional",
+  "out-of-range",
+  "past",
+  "placeholder-shown",
+  "read-only",
+  "read-write",
+  "required",
+  "right",
+  "root",
+  "scope",
+  "target",
+  "target-within",
+  "user-invalid",
+  "valid",
+  "visited",
+  "where"
+  // where()
+].sort().reverse();
+var PSEUDO_ELEMENTS3 = [
+  "after",
+  "backdrop",
+  "before",
+  "cue",
+  "cue-region",
+  "first-letter",
+  "first-line",
+  "grammar-error",
+  "marker",
+  "part",
+  "placeholder",
+  "selection",
+  "slotted",
+  "spelling-error"
+].sort().reverse();
+var ATTRIBUTES3 = [
+  "accent-color",
+  "align-content",
+  "align-items",
+  "align-self",
+  "alignment-baseline",
+  "all",
+  "anchor-name",
+  "animation",
+  "animation-composition",
+  "animation-delay",
+  "animation-direction",
+  "animation-duration",
+  "animation-fill-mode",
+  "animation-iteration-count",
+  "animation-name",
+  "animation-play-state",
+  "animation-range",
+  "animation-range-end",
+  "animation-range-start",
+  "animation-timeline",
+  "animation-timing-function",
+  "appearance",
+  "aspect-ratio",
+  "backdrop-filter",
+  "backface-visibility",
+  "background",
+  "background-attachment",
+  "background-blend-mode",
+  "background-clip",
+  "background-color",
+  "background-image",
+  "background-origin",
+  "background-position",
+  "background-position-x",
+  "background-position-y",
+  "background-repeat",
+  "background-size",
+  "baseline-shift",
+  "block-size",
+  "border",
+  "border-block",
+  "border-block-color",
+  "border-block-end",
+  "border-block-end-color",
+  "border-block-end-style",
+  "border-block-end-width",
+  "border-block-start",
+  "border-block-start-color",
+  "border-block-start-style",
+  "border-block-start-width",
+  "border-block-style",
+  "border-block-width",
+  "border-bottom",
+  "border-bottom-color",
+  "border-bottom-left-radius",
+  "border-bottom-right-radius",
+  "border-bottom-style",
+  "border-bottom-width",
+  "border-collapse",
+  "border-color",
+  "border-end-end-radius",
+  "border-end-start-radius",
+  "border-image",
+  "border-image-outset",
+  "border-image-repeat",
+  "border-image-slice",
+  "border-image-source",
+  "border-image-width",
+  "border-inline",
+  "border-inline-color",
+  "border-inline-end",
+  "border-inline-end-color",
+  "border-inline-end-style",
+  "border-inline-end-width",
+  "border-inline-start",
+  "border-inline-start-color",
+  "border-inline-start-style",
+  "border-inline-start-width",
+  "border-inline-style",
+  "border-inline-width",
+  "border-left",
+  "border-left-color",
+  "border-left-style",
+  "border-left-width",
+  "border-radius",
+  "border-right",
+  "border-right-color",
+  "border-right-style",
+  "border-right-width",
+  "border-spacing",
+  "border-start-end-radius",
+  "border-start-start-radius",
+  "border-style",
+  "border-top",
+  "border-top-color",
+  "border-top-left-radius",
+  "border-top-right-radius",
+  "border-top-style",
+  "border-top-width",
+  "border-width",
+  "bottom",
+  "box-align",
+  "box-decoration-break",
+  "box-direction",
+  "box-flex",
+  "box-flex-group",
+  "box-lines",
+  "box-ordinal-group",
+  "box-orient",
+  "box-pack",
+  "box-shadow",
+  "box-sizing",
+  "break-after",
+  "break-before",
+  "break-inside",
+  "caption-side",
+  "caret-color",
+  "clear",
+  "clip",
+  "clip-path",
+  "clip-rule",
+  "color",
+  "color-interpolation",
+  "color-interpolation-filters",
+  "color-profile",
+  "color-rendering",
+  "color-scheme",
+  "column-count",
+  "column-fill",
+  "column-gap",
+  "column-rule",
+  "column-rule-color",
+  "column-rule-style",
+  "column-rule-width",
+  "column-span",
+  "column-width",
+  "columns",
+  "contain",
+  "contain-intrinsic-block-size",
+  "contain-intrinsic-height",
+  "contain-intrinsic-inline-size",
+  "contain-intrinsic-size",
+  "contain-intrinsic-width",
+  "container",
+  "container-name",
+  "container-type",
+  "content",
+  "content-visibility",
+  "corner-bottom-left-shape",
+  "corner-bottom-right-shape",
+  "corner-shape",
+  "corner-top-left-shape",
+  "corner-top-right-shape",
+  "counter-increment",
+  "counter-reset",
+  "counter-set",
+  "cue",
+  "cue-after",
+  "cue-before",
+  "cursor",
+  "cx",
+  "cy",
+  "direction",
+  "display",
+  "dominant-baseline",
+  "empty-cells",
+  "enable-background",
+  "field-sizing",
+  "fill",
+  "fill-opacity",
+  "fill-rule",
+  "filter",
+  "flex",
+  "flex-basis",
+  "flex-direction",
+  "flex-flow",
+  "flex-grow",
+  "flex-shrink",
+  "flex-wrap",
+  "float",
+  "flood-color",
+  "flood-opacity",
+  "flow",
+  "font",
+  "font-display",
+  "font-family",
+  "font-feature-settings",
+  "font-kerning",
+  "font-language-override",
+  "font-optical-sizing",
+  "font-palette",
+  "font-size",
+  "font-size-adjust",
+  "font-smooth",
+  "font-smoothing",
+  "font-stretch",
+  "font-style",
+  "font-synthesis",
+  "font-synthesis-position",
+  "font-synthesis-small-caps",
+  "font-synthesis-style",
+  "font-synthesis-weight",
+  "font-variant",
+  "font-variant-alternates",
+  "font-variant-caps",
+  "font-variant-east-asian",
+  "font-variant-emoji",
+  "font-variant-ligatures",
+  "font-variant-numeric",
+  "font-variant-position",
+  "font-variation-settings",
+  "font-weight",
+  "forced-color-adjust",
+  "gap",
+  "glyph-orientation-horizontal",
+  "glyph-orientation-vertical",
+  "grid",
+  "grid-area",
+  "grid-auto-columns",
+  "grid-auto-flow",
+  "grid-auto-rows",
+  "grid-column",
+  "grid-column-end",
+  "grid-column-start",
+  "grid-gap",
+  "grid-row",
+  "grid-row-end",
+  "grid-row-start",
+  "grid-template",
+  "grid-template-areas",
+  "grid-template-columns",
+  "grid-template-rows",
+  "hanging-punctuation",
+  "height",
+  "hyphenate-character",
+  "hyphenate-limit-chars",
+  "hyphens",
+  "icon",
+  "image-orientation",
+  "image-rendering",
+  "image-resolution",
+  "ime-mode",
+  "initial-letter",
+  "initial-letter-align",
+  "inline-size",
+  "inset",
+  "inset-area",
+  "inset-block",
+  "inset-block-end",
+  "inset-block-start",
+  "inset-inline",
+  "inset-inline-end",
+  "inset-inline-start",
+  "isolation",
+  "justify-content",
+  "justify-items",
+  "justify-self",
+  "kerning",
+  "left",
+  "letter-spacing",
+  "lighting-color",
+  "line-break",
+  "line-height",
+  "line-height-step",
+  "list-style",
+  "list-style-image",
+  "list-style-position",
+  "list-style-type",
+  "margin",
+  "margin-block",
+  "margin-block-end",
+  "margin-block-start",
+  "margin-bottom",
+  "margin-inline",
+  "margin-inline-end",
+  "margin-inline-start",
+  "margin-left",
+  "margin-right",
+  "margin-top",
+  "margin-trim",
+  "marker",
+  "marker-end",
+  "marker-mid",
+  "marker-start",
+  "marks",
+  "mask",
+  "mask-border",
+  "mask-border-mode",
+  "mask-border-outset",
+  "mask-border-repeat",
+  "mask-border-slice",
+  "mask-border-source",
+  "mask-border-width",
+  "mask-clip",
+  "mask-composite",
+  "mask-image",
+  "mask-mode",
+  "mask-origin",
+  "mask-position",
+  "mask-repeat",
+  "mask-size",
+  "mask-type",
+  "masonry-auto-flow",
+  "math-depth",
+  "math-shift",
+  "math-style",
+  "max-block-size",
+  "max-height",
+  "max-inline-size",
+  "max-width",
+  "min-block-size",
+  "min-height",
+  "min-inline-size",
+  "min-width",
+  "mix-blend-mode",
+  "nav-down",
+  "nav-index",
+  "nav-left",
+  "nav-right",
+  "nav-up",
+  "none",
+  "normal",
+  "object-fit",
+  "object-position",
+  "offset",
+  "offset-anchor",
+  "offset-distance",
+  "offset-path",
+  "offset-position",
+  "offset-rotate",
+  "opacity",
+  "order",
+  "orphans",
+  "outline",
+  "outline-color",
+  "outline-offset",
+  "outline-style",
+  "outline-width",
+  "overflow",
+  "overflow-anchor",
+  "overflow-block",
+  "overflow-clip-margin",
+  "overflow-inline",
+  "overflow-wrap",
+  "overflow-x",
+  "overflow-y",
+  "overlay",
+  "overscroll-behavior",
+  "overscroll-behavior-block",
+  "overscroll-behavior-inline",
+  "overscroll-behavior-x",
+  "overscroll-behavior-y",
+  "padding",
+  "padding-block",
+  "padding-block-end",
+  "padding-block-start",
+  "padding-bottom",
+  "padding-inline",
+  "padding-inline-end",
+  "padding-inline-start",
+  "padding-left",
+  "padding-right",
+  "padding-top",
+  "page",
+  "page-break-after",
+  "page-break-before",
+  "page-break-inside",
+  "paint-order",
+  "pause",
+  "pause-after",
+  "pause-before",
+  "perspective",
+  "perspective-origin",
+  "place-content",
+  "place-items",
+  "place-self",
+  "pointer-events",
+  "position",
+  "position-anchor",
+  "position-visibility",
+  "print-color-adjust",
+  "quotes",
+  "r",
+  "resize",
+  "rest",
+  "rest-after",
+  "rest-before",
+  "right",
+  "rotate",
+  "row-gap",
+  "ruby-align",
+  "ruby-position",
+  "scale",
+  "scroll-behavior",
+  "scroll-margin",
+  "scroll-margin-block",
+  "scroll-margin-block-end",
+  "scroll-margin-block-start",
+  "scroll-margin-bottom",
+  "scroll-margin-inline",
+  "scroll-margin-inline-end",
+  "scroll-margin-inline-start",
+  "scroll-margin-left",
+  "scroll-margin-right",
+  "scroll-margin-top",
+  "scroll-padding",
+  "scroll-padding-block",
+  "scroll-padding-block-end",
+  "scroll-padding-block-start",
+  "scroll-padding-bottom",
+  "scroll-padding-inline",
+  "scroll-padding-inline-end",
+  "scroll-padding-inline-start",
+  "scroll-padding-left",
+  "scroll-padding-right",
+  "scroll-padding-top",
+  "scroll-snap-align",
+  "scroll-snap-stop",
+  "scroll-snap-type",
+  "scroll-timeline",
+  "scroll-timeline-axis",
+  "scroll-timeline-name",
+  "scrollbar-color",
+  "scrollbar-gutter",
+  "scrollbar-width",
+  "shape-image-threshold",
+  "shape-margin",
+  "shape-outside",
+  "shape-rendering",
+  "speak",
+  "speak-as",
+  "src",
+  // @font-face
+  "stop-color",
+  "stop-opacity",
+  "stroke",
+  "stroke-dasharray",
+  "stroke-dashoffset",
+  "stroke-linecap",
+  "stroke-linejoin",
+  "stroke-miterlimit",
+  "stroke-opacity",
+  "stroke-width",
+  "tab-size",
+  "table-layout",
+  "text-align",
+  "text-align-all",
+  "text-align-last",
+  "text-anchor",
+  "text-combine-upright",
+  "text-decoration",
+  "text-decoration-color",
+  "text-decoration-line",
+  "text-decoration-skip",
+  "text-decoration-skip-ink",
+  "text-decoration-style",
+  "text-decoration-thickness",
+  "text-emphasis",
+  "text-emphasis-color",
+  "text-emphasis-position",
+  "text-emphasis-style",
+  "text-indent",
+  "text-justify",
+  "text-orientation",
+  "text-overflow",
+  "text-rendering",
+  "text-shadow",
+  "text-size-adjust",
+  "text-transform",
+  "text-underline-offset",
+  "text-underline-position",
+  "text-wrap",
+  "text-wrap-mode",
+  "text-wrap-style",
+  "timeline-scope",
+  "top",
+  "touch-action",
+  "transform",
+  "transform-box",
+  "transform-origin",
+  "transform-style",
+  "transition",
+  "transition-behavior",
+  "transition-delay",
+  "transition-duration",
+  "transition-property",
+  "transition-timing-function",
+  "translate",
+  "unicode-bidi",
+  "unicode-range",
+  "user-modify",
+  "user-select",
+  "vector-effect",
+  "vertical-align",
+  "view-timeline",
+  "view-timeline-axis",
+  "view-timeline-inset",
+  "view-timeline-name",
+  "view-transition-name",
+  "visibility",
+  "voice-balance",
+  "voice-duration",
+  "voice-family",
+  "voice-pitch",
+  "voice-range",
+  "voice-rate",
+  "voice-stress",
+  "voice-volume",
+  "white-space",
+  "white-space-collapse",
+  "widows",
+  "width",
+  "will-change",
+  "word-break",
+  "word-spacing",
+  "word-wrap",
+  "writing-mode",
+  "x",
+  "y",
+  "z-index",
+  "zoom"
+].sort().reverse();
+function scss(hljs) {
+  const modes = MODES3(hljs);
+  const PSEUDO_ELEMENTS$1 = PSEUDO_ELEMENTS3;
+  const PSEUDO_CLASSES$1 = PSEUDO_CLASSES3;
+  const AT_IDENTIFIER = "@[a-z-]+";
+  const AT_MODIFIERS = "and or not only";
+  const IDENT_RE3 = "[a-zA-Z-][a-zA-Z0-9_-]*";
+  const VARIABLE2 = {
+    className: "variable",
+    begin: "(\\$" + IDENT_RE3 + ")\\b",
+    relevance: 0
+  };
+  return {
+    name: "SCSS",
+    case_insensitive: true,
+    illegal: "[=/|']",
+    contains: [
+      hljs.C_LINE_COMMENT_MODE,
+      hljs.C_BLOCK_COMMENT_MODE,
+      // to recognize keyframe 40% etc which are outside the scope of our
+      // attribute value mode
+      modes.CSS_NUMBER_MODE,
+      {
+        className: "selector-id",
+        begin: "#[A-Za-z0-9_-]+",
+        relevance: 0
+      },
+      {
+        className: "selector-class",
+        begin: "\\.[A-Za-z0-9_-]+",
+        relevance: 0
+      },
+      modes.ATTRIBUTE_SELECTOR_MODE,
+      {
+        className: "selector-tag",
+        begin: "\\b(" + TAGS3.join("|") + ")\\b",
+        // was there, before, but why?
+        relevance: 0
+      },
+      {
+        className: "selector-pseudo",
+        begin: ":(" + PSEUDO_CLASSES$1.join("|") + ")"
+      },
+      {
+        className: "selector-pseudo",
+        begin: ":(:)?(" + PSEUDO_ELEMENTS$1.join("|") + ")"
+      },
+      VARIABLE2,
+      {
+        // pseudo-selector params
+        begin: /\(/,
+        end: /\)/,
+        contains: [modes.CSS_NUMBER_MODE]
+      },
+      modes.CSS_VARIABLE,
+      {
+        className: "attribute",
+        begin: "\\b(" + ATTRIBUTES3.join("|") + ")\\b"
+      },
+      { begin: "\\b(whitespace|wait|w-resize|visible|vertical-text|vertical-ideographic|uppercase|upper-roman|upper-alpha|underline|transparent|top|thin|thick|text|text-top|text-bottom|tb-rl|table-header-group|table-footer-group|sw-resize|super|strict|static|square|solid|small-caps|separate|se-resize|scroll|s-resize|rtl|row-resize|ridge|right|repeat|repeat-y|repeat-x|relative|progress|pointer|overline|outside|outset|oblique|nowrap|not-allowed|normal|none|nw-resize|no-repeat|no-drop|newspaper|ne-resize|n-resize|move|middle|medium|ltr|lr-tb|lowercase|lower-roman|lower-alpha|loose|list-item|line|line-through|line-edge|lighter|left|keep-all|justify|italic|inter-word|inter-ideograph|inside|inset|inline|inline-block|inherit|inactive|ideograph-space|ideograph-parenthesis|ideograph-numeric|ideograph-alpha|horizontal|hidden|help|hand|groove|fixed|ellipsis|e-resize|double|dotted|distribute|distribute-space|distribute-letter|distribute-all-lines|disc|disabled|default|decimal|dashed|crosshair|collapse|col-resize|circle|char|center|capitalize|break-word|break-all|bottom|both|bolder|bold|block|bidi-override|below|baseline|auto|always|all-scroll|absolute|table|table-cell)\\b" },
+      {
+        begin: /:/,
+        end: /[;}{]/,
+        relevance: 0,
+        contains: [
+          modes.BLOCK_COMMENT,
+          VARIABLE2,
+          modes.HEXCOLOR,
+          modes.CSS_NUMBER_MODE,
+          modes.UNICODE_RANGE,
+          hljs.QUOTE_STRING_MODE,
+          hljs.APOS_STRING_MODE,
+          modes.IMPORTANT,
+          modes.FUNCTION_DISPATCH
+        ]
+      },
+      // matching these here allows us to treat them more like regular CSS
+      // rules so everything between the {} gets regular rule highlighting,
+      // which is what we want for page and font-face
+      {
+        begin: "@(page|font-face)",
+        keywords: {
+          $pattern: AT_IDENTIFIER,
+          keyword: "@page @font-face"
+        }
+      },
+      {
+        begin: "@",
+        end: "[{;]",
+        returnBegin: true,
+        keywords: {
+          $pattern: /[a-z-]+/,
+          keyword: AT_MODIFIERS,
+          attribute: MEDIA_FEATURES3.join(" ")
+        },
+        contains: [
+          {
+            begin: AT_IDENTIFIER,
+            className: "keyword"
+          },
+          {
+            begin: /[a-z-]+(?=:)/,
+            className: "attribute"
+          },
+          VARIABLE2,
+          hljs.QUOTE_STRING_MODE,
+          hljs.APOS_STRING_MODE,
+          modes.HEXCOLOR,
+          modes.CSS_NUMBER_MODE
+        ]
+      },
+      modes.FUNCTION_DISPATCH
+    ]
+  };
+}
+
+// es/languages/sql.js
+function sql(hljs) {
+  const regex = hljs.regex;
+  const COMMENT_MODE = hljs.COMMENT("--", "$");
+  const STRING = {
+    scope: "string",
+    variants: [
+      {
+        begin: /'/,
+        end: /'/,
+        contains: [{ match: /''/ }]
+      }
+    ]
+  };
+  const QUOTED_IDENTIFIER = {
+    begin: /"/,
+    end: /"/,
+    contains: [{ match: /""/ }]
+  };
+  const LITERALS5 = [
+    "true",
+    "false",
+    // Not sure it's correct to call NULL literal, and clauses like IS [NOT] NULL look strange that way.
+    // "null",
+    "unknown"
+  ];
+  const MULTI_WORD_TYPES = [
+    "double precision",
+    "large object",
+    "with timezone",
+    "without timezone"
+  ];
+  const TYPES5 = [
+    "bigint",
+    "binary",
+    "blob",
+    "boolean",
+    "char",
+    "character",
+    "clob",
+    "date",
+    "dec",
+    "decfloat",
+    "decimal",
+    "float",
+    "int",
+    "integer",
+    "interval",
+    "nchar",
+    "nclob",
+    "national",
+    "numeric",
+    "real",
+    "row",
+    "smallint",
+    "time",
+    "timestamp",
+    "varchar",
+    "varying",
+    // modifier (character varying)
+    "varbinary"
+  ];
+  const NON_RESERVED_WORDS = [
+    "add",
+    "asc",
+    "collation",
+    "desc",
+    "final",
+    "first",
+    "last",
+    "view"
+  ];
+  const RESERVED_WORDS = [
+    "abs",
+    "acos",
+    "all",
+    "allocate",
+    "alter",
+    "and",
+    "any",
+    "are",
+    "array",
+    "array_agg",
+    "array_max_cardinality",
+    "as",
+    "asensitive",
+    "asin",
+    "asymmetric",
+    "at",
+    "atan",
+    "atomic",
+    "authorization",
+    "avg",
+    "begin",
+    "begin_frame",
+    "begin_partition",
+    "between",
+    "bigint",
+    "binary",
+    "blob",
+    "boolean",
+    "both",
+    "by",
+    "call",
+    "called",
+    "cardinality",
+    "cascaded",
+    "case",
+    "cast",
+    "ceil",
+    "ceiling",
+    "char",
+    "char_length",
+    "character",
+    "character_length",
+    "check",
+    "classifier",
+    "clob",
+    "close",
+    "coalesce",
+    "collate",
+    "collect",
+    "column",
+    "commit",
+    "condition",
+    "connect",
+    "constraint",
+    "contains",
+    "convert",
+    "copy",
+    "corr",
+    "corresponding",
+    "cos",
+    "cosh",
+    "count",
+    "covar_pop",
+    "covar_samp",
+    "create",
+    "cross",
+    "cube",
+    "cume_dist",
+    "current",
+    "current_catalog",
+    "current_date",
+    "current_default_transform_group",
+    "current_path",
+    "current_role",
+    "current_row",
+    "current_schema",
+    "current_time",
+    "current_timestamp",
+    "current_path",
+    "current_role",
+    "current_transform_group_for_type",
+    "current_user",
+    "cursor",
+    "cycle",
+    "date",
+    "day",
+    "deallocate",
+    "dec",
+    "decimal",
+    "decfloat",
+    "declare",
+    "default",
+    "define",
+    "delete",
+    "dense_rank",
+    "deref",
+    "describe",
+    "deterministic",
+    "disconnect",
+    "distinct",
+    "double",
+    "drop",
+    "dynamic",
+    "each",
+    "element",
+    "else",
+    "empty",
+    "end",
+    "end_frame",
+    "end_partition",
+    "end-exec",
+    "equals",
+    "escape",
+    "every",
+    "except",
+    "exec",
+    "execute",
+    "exists",
+    "exp",
+    "external",
+    "extract",
+    "false",
+    "fetch",
+    "filter",
+    "first_value",
+    "float",
+    "floor",
+    "for",
+    "foreign",
+    "frame_row",
+    "free",
+    "from",
+    "full",
+    "function",
+    "fusion",
+    "get",
+    "global",
+    "grant",
+    "group",
+    "grouping",
+    "groups",
+    "having",
+    "hold",
+    "hour",
+    "identity",
+    "in",
+    "indicator",
+    "initial",
+    "inner",
+    "inout",
+    "insensitive",
+    "insert",
+    "int",
+    "integer",
+    "intersect",
+    "intersection",
+    "interval",
+    "into",
+    "is",
+    "join",
+    "json_array",
+    "json_arrayagg",
+    "json_exists",
+    "json_object",
+    "json_objectagg",
+    "json_query",
+    "json_table",
+    "json_table_primitive",
+    "json_value",
+    "lag",
+    "language",
+    "large",
+    "last_value",
+    "lateral",
+    "lead",
+    "leading",
+    "left",
+    "like",
+    "like_regex",
+    "listagg",
+    "ln",
+    "local",
+    "localtime",
+    "localtimestamp",
+    "log",
+    "log10",
+    "lower",
+    "match",
+    "match_number",
+    "match_recognize",
+    "matches",
+    "max",
+    "member",
+    "merge",
+    "method",
+    "min",
+    "minute",
+    "mod",
+    "modifies",
+    "module",
+    "month",
+    "multiset",
+    "national",
+    "natural",
+    "nchar",
+    "nclob",
+    "new",
+    "no",
+    "none",
+    "normalize",
+    "not",
+    "nth_value",
+    "ntile",
+    "null",
+    "nullif",
+    "numeric",
+    "octet_length",
+    "occurrences_regex",
+    "of",
+    "offset",
+    "old",
+    "omit",
+    "on",
+    "one",
+    "only",
+    "open",
+    "or",
+    "order",
+    "out",
+    "outer",
+    "over",
+    "overlaps",
+    "overlay",
+    "parameter",
+    "partition",
+    "pattern",
+    "per",
+    "percent",
+    "percent_rank",
+    "percentile_cont",
+    "percentile_disc",
+    "period",
+    "portion",
+    "position",
+    "position_regex",
+    "power",
+    "precedes",
+    "precision",
+    "prepare",
+    "primary",
+    "procedure",
+    "ptf",
+    "range",
+    "rank",
+    "reads",
+    "real",
+    "recursive",
+    "ref",
+    "references",
+    "referencing",
+    "regr_avgx",
+    "regr_avgy",
+    "regr_count",
+    "regr_intercept",
+    "regr_r2",
+    "regr_slope",
+    "regr_sxx",
+    "regr_sxy",
+    "regr_syy",
+    "release",
+    "result",
+    "return",
+    "returns",
+    "revoke",
+    "right",
+    "rollback",
+    "rollup",
+    "row",
+    "row_number",
+    "rows",
+    "running",
+    "savepoint",
+    "scope",
+    "scroll",
+    "search",
+    "second",
+    "seek",
+    "select",
+    "sensitive",
+    "session_user",
+    "set",
+    "show",
+    "similar",
+    "sin",
+    "sinh",
+    "skip",
+    "smallint",
+    "some",
+    "specific",
+    "specifictype",
+    "sql",
+    "sqlexception",
+    "sqlstate",
+    "sqlwarning",
+    "sqrt",
+    "start",
+    "static",
+    "stddev_pop",
+    "stddev_samp",
+    "submultiset",
+    "subset",
+    "substring",
+    "substring_regex",
+    "succeeds",
+    "sum",
+    "symmetric",
+    "system",
+    "system_time",
+    "system_user",
+    "table",
+    "tablesample",
+    "tan",
+    "tanh",
+    "then",
+    "time",
+    "timestamp",
+    "timezone_hour",
+    "timezone_minute",
+    "to",
+    "trailing",
+    "translate",
+    "translate_regex",
+    "translation",
+    "treat",
+    "trigger",
+    "trim",
+    "trim_array",
+    "true",
+    "truncate",
+    "uescape",
+    "union",
+    "unique",
+    "unknown",
+    "unnest",
+    "update",
+    "upper",
+    "user",
+    "using",
+    "value",
+    "values",
+    "value_of",
+    "var_pop",
+    "var_samp",
+    "varbinary",
+    "varchar",
+    "varying",
+    "versioning",
+    "when",
+    "whenever",
+    "where",
+    "width_bucket",
+    "window",
+    "with",
+    "within",
+    "without",
+    "year"
+  ];
+  const RESERVED_FUNCTIONS = [
+    "abs",
+    "acos",
+    "array_agg",
+    "asin",
+    "atan",
+    "avg",
+    "cast",
+    "ceil",
+    "ceiling",
+    "coalesce",
+    "corr",
+    "cos",
+    "cosh",
+    "count",
+    "covar_pop",
+    "covar_samp",
+    "cume_dist",
+    "dense_rank",
+    "deref",
+    "element",
+    "exp",
+    "extract",
+    "first_value",
+    "floor",
+    "json_array",
+    "json_arrayagg",
+    "json_exists",
+    "json_object",
+    "json_objectagg",
+    "json_query",
+    "json_table",
+    "json_table_primitive",
+    "json_value",
+    "lag",
+    "last_value",
+    "lead",
+    "listagg",
+    "ln",
+    "log",
+    "log10",
+    "lower",
+    "max",
+    "min",
+    "mod",
+    "nth_value",
+    "ntile",
+    "nullif",
+    "percent_rank",
+    "percentile_cont",
+    "percentile_disc",
+    "position",
+    "position_regex",
+    "power",
+    "rank",
+    "regr_avgx",
+    "regr_avgy",
+    "regr_count",
+    "regr_intercept",
+    "regr_r2",
+    "regr_slope",
+    "regr_sxx",
+    "regr_sxy",
+    "regr_syy",
+    "row_number",
+    "sin",
+    "sinh",
+    "sqrt",
+    "stddev_pop",
+    "stddev_samp",
+    "substring",
+    "substring_regex",
+    "sum",
+    "tan",
+    "tanh",
+    "translate",
+    "translate_regex",
+    "treat",
+    "trim",
+    "trim_array",
+    "unnest",
+    "upper",
+    "value_of",
+    "var_pop",
+    "var_samp",
+    "width_bucket"
+  ];
+  const POSSIBLE_WITHOUT_PARENS = [
+    "current_catalog",
+    "current_date",
+    "current_default_transform_group",
+    "current_path",
+    "current_role",
+    "current_schema",
+    "current_transform_group_for_type",
+    "current_user",
+    "session_user",
+    "system_time",
+    "system_user",
+    "current_time",
+    "localtime",
+    "current_timestamp",
+    "localtimestamp"
+  ];
+  const COMBOS = [
+    "create table",
+    "insert into",
+    "primary key",
+    "foreign key",
+    "not null",
+    "alter table",
+    "add constraint",
+    "grouping sets",
+    "on overflow",
+    "character set",
+    "respect nulls",
+    "ignore nulls",
+    "nulls first",
+    "nulls last",
+    "depth first",
+    "breadth first"
+  ];
+  const FUNCTIONS = RESERVED_FUNCTIONS;
+  const KEYWORDS5 = [
+    ...RESERVED_WORDS,
+    ...NON_RESERVED_WORDS
+  ].filter((keyword) => {
+    return !RESERVED_FUNCTIONS.includes(keyword);
+  });
+  const VARIABLE2 = {
+    scope: "variable",
+    match: /@[a-z0-9][a-z0-9_]*/
+  };
+  const OPERATOR = {
+    scope: "operator",
+    match: /[-+*/=%^~]|&&?|\|\|?|!=?|<(?:=>?|<|>)?|>[>=]?/,
+    relevance: 0
+  };
+  const FUNCTION_CALL = {
+    match: regex.concat(/\b/, regex.either(...FUNCTIONS), /\s*\(/),
+    relevance: 0,
+    keywords: { built_in: FUNCTIONS }
+  };
+  function kws_to_regex(list) {
+    return regex.concat(
+      /\b/,
+      regex.either(...list.map((kw) => {
+        return kw.replace(/\s+/, "\\s+");
+      })),
+      /\b/
+    );
+  }
+  const MULTI_WORD_KEYWORDS = {
+    scope: "keyword",
+    match: kws_to_regex(COMBOS),
+    relevance: 0
+  };
+  function reduceRelevancy(list, {
+    exceptions,
+    when
+  } = {}) {
+    const qualifyFn = when;
+    exceptions = exceptions || [];
+    return list.map((item) => {
+      if (item.match(/\|\d+$/) || exceptions.includes(item)) {
+        return item;
+      } else if (qualifyFn(item)) {
+        return `${item}|0`;
+      } else {
+        return item;
+      }
+    });
+  }
+  return {
+    name: "SQL",
+    case_insensitive: true,
+    // does not include {} or HTML tags `</`
+    illegal: /[{}]|<\//,
+    keywords: {
+      $pattern: /\b[\w\.]+/,
+      keyword: reduceRelevancy(KEYWORDS5, { when: (x) => x.length < 3 }),
+      literal: LITERALS5,
+      type: TYPES5,
+      built_in: POSSIBLE_WITHOUT_PARENS
+    },
+    contains: [
+      {
+        scope: "type",
+        match: kws_to_regex(MULTI_WORD_TYPES)
+      },
+      MULTI_WORD_KEYWORDS,
+      FUNCTION_CALL,
+      VARIABLE2,
+      STRING,
+      QUOTED_IDENTIFIER,
+      hljs.C_NUMBER_MODE,
+      hljs.C_BLOCK_COMMENT_MODE,
+      COMMENT_MODE,
+      OPERATOR
+    ]
+  };
+}
+
+// es/languages/typescript.js
+var IDENT_RE2 = "[A-Za-z$_][0-9A-Za-z$_]*";
+var KEYWORDS2 = [
+  "as",
+  // for exports
+  "in",
+  "of",
+  "if",
+  "for",
+  "while",
+  "finally",
+  "var",
+  "new",
+  "function",
+  "do",
+  "return",
+  "void",
+  "else",
+  "break",
+  "catch",
+  "instanceof",
+  "with",
+  "throw",
+  "case",
+  "default",
+  "try",
+  "switch",
+  "continue",
+  "typeof",
+  "delete",
+  "let",
+  "yield",
+  "const",
+  "class",
+  // JS handles these with a special rule
+  // "get",
+  // "set",
+  "debugger",
+  "async",
+  "await",
+  "static",
+  "import",
+  "from",
+  "export",
+  "extends",
+  // It's reached stage 3, which is "recommended for implementation":
+  "using"
+];
+var LITERALS2 = [
+  "true",
+  "false",
+  "null",
+  "undefined",
+  "NaN",
+  "Infinity"
+];
+var TYPES2 = [
+  // Fundamental objects
+  "Object",
+  "Function",
+  "Boolean",
+  "Symbol",
+  // numbers and dates
+  "Math",
+  "Date",
+  "Number",
+  "BigInt",
+  // text
+  "String",
+  "RegExp",
+  // Indexed collections
+  "Array",
+  "Float32Array",
+  "Float64Array",
+  "Int8Array",
+  "Uint8Array",
+  "Uint8ClampedArray",
+  "Int16Array",
+  "Int32Array",
+  "Uint16Array",
+  "Uint32Array",
+  "BigInt64Array",
+  "BigUint64Array",
+  // Keyed collections
+  "Set",
+  "Map",
+  "WeakSet",
+  "WeakMap",
+  // Structured data
+  "ArrayBuffer",
+  "SharedArrayBuffer",
+  "Atomics",
+  "DataView",
+  "JSON",
+  // Control abstraction objects
+  "Promise",
+  "Generator",
+  "GeneratorFunction",
+  "AsyncFunction",
+  // Reflection
+  "Reflect",
+  "Proxy",
+  // Internationalization
+  "Intl",
+  // WebAssembly
+  "WebAssembly"
+];
+var ERROR_TYPES2 = [
+  "Error",
+  "EvalError",
+  "InternalError",
+  "RangeError",
+  "ReferenceError",
+  "SyntaxError",
+  "TypeError",
+  "URIError"
+];
+var BUILT_IN_GLOBALS2 = [
+  "setInterval",
+  "setTimeout",
+  "clearInterval",
+  "clearTimeout",
+  "require",
+  "exports",
+  "eval",
+  "isFinite",
+  "isNaN",
+  "parseFloat",
+  "parseInt",
+  "decodeURI",
+  "decodeURIComponent",
+  "encodeURI",
+  "encodeURIComponent",
+  "escape",
+  "unescape"
+];
+var BUILT_IN_VARIABLES2 = [
+  "arguments",
+  "this",
+  "super",
+  "console",
+  "window",
+  "document",
+  "localStorage",
+  "sessionStorage",
+  "module",
+  "self",
+  "global"
+  // Node.js
+];
+var BUILT_INS2 = [].concat(
+  BUILT_IN_GLOBALS2,
+  TYPES2,
+  ERROR_TYPES2
+);
+function javascript2(hljs) {
+  const regex = hljs.regex;
+  const hasClosingTag = (match, { after }) => {
+    const tag = "</" + match[0].slice(1);
+    const pos = match.input.indexOf(tag, after);
+    return pos !== -1;
+  };
+  const IDENT_RE$1 = IDENT_RE2;
+  const FRAGMENT = {
+    begin: "<>",
+    end: "</>"
+  };
+  const XML_SELF_CLOSING = /<[A-Za-z0-9\\._:-]+\s*\/>/;
+  const XML_TAG = {
+    begin: /<[A-Za-z0-9\\._:-]+/,
+    end: /\/[A-Za-z0-9\\._:-]+>|\/>/,
+    /**
+     * @param {RegExpMatchArray} match
+     * @param {CallbackResponse} response
+     */
+    isTrulyOpeningTag: (match, response) => {
+      const afterMatchIndex = match[0].length + match.index;
+      const nextChar = match.input[afterMatchIndex];
+      if (
+        // HTML should not include another raw `<` inside a tag
+        // nested type?
+        // `<Array<Array<number>>`, etc.
+        nextChar === "<" || // the , gives away that this is not HTML
+        // `<T, A extends keyof T, V>`
+        nextChar === ","
+      ) {
+        response.ignoreMatch();
+        return;
+      }
+      if (nextChar === ">") {
+        if (!hasClosingTag(match, { after: afterMatchIndex })) {
+          response.ignoreMatch();
+        }
+      }
+      let m;
+      const afterMatch = match.input.substring(afterMatchIndex);
+      if (m = afterMatch.match(/^\s*=/)) {
+        response.ignoreMatch();
+        return;
+      }
+      if (m = afterMatch.match(/^\s+extends\s+/)) {
+        if (m.index === 0) {
+          response.ignoreMatch();
+          return;
+        }
+      }
+    }
+  };
+  const KEYWORDS$1 = {
+    $pattern: IDENT_RE2,
+    keyword: KEYWORDS2,
+    literal: LITERALS2,
+    built_in: BUILT_INS2,
+    "variable.language": BUILT_IN_VARIABLES2
+  };
+  const decimalDigits4 = "[0-9](_?[0-9])*";
+  const frac4 = `\\.(${decimalDigits4})`;
+  const decimalInteger = `0|[1-9](_?[0-9])*|0[0-7]*[89][0-9]*`;
+  const NUMBER = {
+    className: "number",
+    variants: [
+      // DecimalLiteral
+      { begin: `(\\b(${decimalInteger})((${frac4})|\\.)?|(${frac4}))[eE][+-]?(${decimalDigits4})\\b` },
+      { begin: `\\b(${decimalInteger})\\b((${frac4})\\b|\\.)?|(${frac4})\\b` },
+      // DecimalBigIntegerLiteral
+      { begin: `\\b(0|[1-9](_?[0-9])*)n\\b` },
+      // NonDecimalIntegerLiteral
+      { begin: "\\b0[xX][0-9a-fA-F](_?[0-9a-fA-F])*n?\\b" },
+      { begin: "\\b0[bB][0-1](_?[0-1])*n?\\b" },
+      { begin: "\\b0[oO][0-7](_?[0-7])*n?\\b" },
+      // LegacyOctalIntegerLiteral (does not include underscore separators)
+      // https://tc39.es/ecma262/#sec-additional-syntax-numeric-literals
+      { begin: "\\b0[0-7]+n?\\b" }
+    ],
+    relevance: 0
+  };
+  const SUBST = {
+    className: "subst",
+    begin: "\\$\\{",
+    end: "\\}",
+    keywords: KEYWORDS$1,
+    contains: []
+    // defined later
+  };
+  const HTML_TEMPLATE = {
+    begin: ".?html`",
+    end: "",
+    starts: {
+      end: "`",
+      returnEnd: false,
+      contains: [
+        hljs.BACKSLASH_ESCAPE,
+        SUBST
+      ],
+      subLanguage: "xml"
+    }
+  };
+  const CSS_TEMPLATE = {
+    begin: ".?css`",
+    end: "",
+    starts: {
+      end: "`",
+      returnEnd: false,
+      contains: [
+        hljs.BACKSLASH_ESCAPE,
+        SUBST
+      ],
+      subLanguage: "css"
+    }
+  };
+  const GRAPHQL_TEMPLATE = {
+    begin: ".?gql`",
+    end: "",
+    starts: {
+      end: "`",
+      returnEnd: false,
+      contains: [
+        hljs.BACKSLASH_ESCAPE,
+        SUBST
+      ],
+      subLanguage: "graphql"
+    }
+  };
+  const TEMPLATE_STRING = {
+    className: "string",
+    begin: "`",
+    end: "`",
+    contains: [
+      hljs.BACKSLASH_ESCAPE,
+      SUBST
+    ]
+  };
+  const JSDOC_COMMENT = hljs.COMMENT(
+    /\/\*\*(?!\/)/,
+    "\\*/",
+    {
+      relevance: 0,
+      contains: [
+        {
+          begin: "(?=@[A-Za-z]+)",
+          relevance: 0,
+          contains: [
+            {
+              className: "doctag",
+              begin: "@[A-Za-z]+"
+            },
+            {
+              className: "type",
+              begin: "\\{",
+              end: "\\}",
+              excludeEnd: true,
+              excludeBegin: true,
+              relevance: 0
+            },
+            {
+              className: "variable",
+              begin: IDENT_RE$1 + "(?=\\s*(-)|$)",
+              endsParent: true,
+              relevance: 0
+            },
+            // eat spaces (not newlines) so we can find
+            // types or variables
+            {
+              begin: /(?=[^\n])\s/,
+              relevance: 0
+            }
+          ]
+        }
+      ]
+    }
+  );
+  const COMMENT = {
+    className: "comment",
+    variants: [
+      JSDOC_COMMENT,
+      hljs.C_BLOCK_COMMENT_MODE,
+      hljs.C_LINE_COMMENT_MODE
+    ]
+  };
+  const SUBST_INTERNALS = [
+    hljs.APOS_STRING_MODE,
+    hljs.QUOTE_STRING_MODE,
+    HTML_TEMPLATE,
+    CSS_TEMPLATE,
+    GRAPHQL_TEMPLATE,
+    TEMPLATE_STRING,
+    // Skip numbers when they are part of a variable name
+    { match: /\$\d+/ },
+    NUMBER
+    // This is intentional:
+    // See https://github.com/highlightjs/highlight.js/issues/3288
+    // hljs.REGEXP_MODE
+  ];
+  SUBST.contains = SUBST_INTERNALS.concat({
+    // we need to pair up {} inside our subst to prevent
+    // it from ending too early by matching another }
+    begin: /\{/,
+    end: /\}/,
+    keywords: KEYWORDS$1,
+    contains: [
+      "self"
+    ].concat(SUBST_INTERNALS)
+  });
+  const SUBST_AND_COMMENTS = [].concat(COMMENT, SUBST.contains);
+  const PARAMS_CONTAINS = SUBST_AND_COMMENTS.concat([
+    // eat recursive parens in sub expressions
+    {
+      begin: /(\s*)\(/,
+      end: /\)/,
+      keywords: KEYWORDS$1,
+      contains: ["self"].concat(SUBST_AND_COMMENTS)
+    }
+  ]);
+  const PARAMS = {
+    className: "params",
+    // convert this to negative lookbehind in v12
+    begin: /(\s*)\(/,
+    // to match the parms with
+    end: /\)/,
+    excludeBegin: true,
+    excludeEnd: true,
+    keywords: KEYWORDS$1,
+    contains: PARAMS_CONTAINS
+  };
+  const CLASS_OR_EXTENDS = {
+    variants: [
+      // class Car extends vehicle
+      {
+        match: [
+          /class/,
+          /\s+/,
+          IDENT_RE$1,
+          /\s+/,
+          /extends/,
+          /\s+/,
+          regex.concat(IDENT_RE$1, "(", regex.concat(/\./, IDENT_RE$1), ")*")
+        ],
+        scope: {
+          1: "keyword",
+          3: "title.class",
+          5: "keyword",
+          7: "title.class.inherited"
+        }
+      },
+      // class Car
+      {
+        match: [
+          /class/,
+          /\s+/,
+          IDENT_RE$1
+        ],
+        scope: {
+          1: "keyword",
+          3: "title.class"
+        }
+      }
+    ]
+  };
+  const CLASS_REFERENCE = {
+    relevance: 0,
+    match: regex.either(
+      // Hard coded exceptions
+      /\bJSON/,
+      // Float32Array, OutT
+      /\b[A-Z][a-z]+([A-Z][a-z]*|\d)*/,
+      // CSSFactory, CSSFactoryT
+      /\b[A-Z]{2,}([A-Z][a-z]+|\d)+([A-Z][a-z]*)*/,
+      // FPs, FPsT
+      /\b[A-Z]{2,}[a-z]+([A-Z][a-z]+|\d)*([A-Z][a-z]*)*/
+      // P
+      // single letters are not highlighted
+      // BLAH
+      // this will be flagged as a UPPER_CASE_CONSTANT instead
+    ),
+    className: "title.class",
+    keywords: {
+      _: [
+        // se we still get relevance credit for JS library classes
+        ...TYPES2,
+        ...ERROR_TYPES2
+      ]
+    }
+  };
+  const USE_STRICT = {
+    label: "use_strict",
+    className: "meta",
+    relevance: 10,
+    begin: /^\s*['"]use (strict|asm)['"]/
+  };
+  const FUNCTION_DEFINITION = {
+    variants: [
+      {
+        match: [
+          /function/,
+          /\s+/,
+          IDENT_RE$1,
+          /(?=\s*\()/
+        ]
+      },
+      // anonymous function
+      {
+        match: [
+          /function/,
+          /\s*(?=\()/
+        ]
+      }
+    ],
+    className: {
+      1: "keyword",
+      3: "title.function"
+    },
+    label: "func.def",
+    contains: [PARAMS],
+    illegal: /%/
+  };
+  const UPPER_CASE_CONSTANT = {
+    relevance: 0,
+    match: /\b[A-Z][A-Z_0-9]+\b/,
+    className: "variable.constant"
+  };
+  function noneOf(list) {
+    return regex.concat("(?!", list.join("|"), ")");
+  }
+  const FUNCTION_CALL = {
+    match: regex.concat(
+      /\b/,
+      noneOf([
+        ...BUILT_IN_GLOBALS2,
+        "super",
+        "import",
+        "await"
+      ].map((x) => `${x}\\s*\\(`)),
+      IDENT_RE$1,
+      regex.lookahead(/\s*\(/)
+    ),
+    className: "title.function",
+    relevance: 0
+  };
+  const PROPERTY_ACCESS = {
+    begin: regex.concat(/\./, regex.lookahead(
+      regex.concat(IDENT_RE$1, /(?![0-9A-Za-z$_(])/)
+    )),
+    end: IDENT_RE$1,
+    excludeBegin: true,
+    keywords: "prototype",
+    className: "property",
+    relevance: 0
+  };
+  const GETTER_OR_SETTER = {
+    match: [
+      /get|set/,
+      /\s+/,
+      IDENT_RE$1,
+      /(?=\()/
+    ],
+    className: {
+      1: "keyword",
+      3: "title.function"
+    },
+    contains: [
+      {
+        // eat to avoid empty params
+        begin: /\(\)/
+      },
+      PARAMS
+    ]
+  };
+  const FUNC_LEAD_IN_RE = "(\\([^()]*(\\([^()]*(\\([^()]*\\)[^()]*)*\\)[^()]*)*\\)|" + hljs.UNDERSCORE_IDENT_RE + ")\\s*=>";
+  const FUNCTION_VARIABLE = {
+    match: [
+      /const|var|let/,
+      /\s+/,
+      IDENT_RE$1,
+      /\s*/,
+      /=\s*/,
+      /(async\s*)?/,
+      // async is optional
+      regex.lookahead(FUNC_LEAD_IN_RE)
+    ],
+    keywords: "async",
+    className: {
+      1: "keyword",
+      3: "title.function"
+    },
+    contains: [
+      PARAMS
+    ]
+  };
+  return {
+    name: "JavaScript",
+    aliases: ["js", "jsx", "mjs", "cjs"],
+    keywords: KEYWORDS$1,
+    // this will be extended by TypeScript
+    exports: { PARAMS_CONTAINS, CLASS_REFERENCE },
+    illegal: /#(?![$_A-Za-z])/,
+    contains: [
+      hljs.SHEBANG({
+        label: "shebang",
+        binary: "node",
+        relevance: 5
+      }),
+      USE_STRICT,
+      hljs.APOS_STRING_MODE,
+      hljs.QUOTE_STRING_MODE,
+      HTML_TEMPLATE,
+      CSS_TEMPLATE,
+      GRAPHQL_TEMPLATE,
+      TEMPLATE_STRING,
+      COMMENT,
+      // Skip numbers when they are part of a variable name
+      { match: /\$\d+/ },
+      NUMBER,
+      CLASS_REFERENCE,
+      {
+        scope: "attr",
+        match: IDENT_RE$1 + regex.lookahead(":"),
+        relevance: 0
+      },
+      FUNCTION_VARIABLE,
+      {
+        // "value" container
+        begin: "(" + hljs.RE_STARTERS_RE + "|\\b(case|return|throw)\\b)\\s*",
+        keywords: "return throw case",
+        relevance: 0,
+        contains: [
+          COMMENT,
+          hljs.REGEXP_MODE,
+          {
+            className: "function",
+            // we have to count the parens to make sure we actually have the
+            // correct bounding ( ) before the =>.  There could be any number of
+            // sub-expressions inside also surrounded by parens.
+            begin: FUNC_LEAD_IN_RE,
+            returnBegin: true,
+            end: "\\s*=>",
+            contains: [
+              {
+                className: "params",
+                variants: [
+                  {
+                    begin: hljs.UNDERSCORE_IDENT_RE,
+                    relevance: 0
+                  },
+                  {
+                    className: null,
+                    begin: /\(\s*\)/,
+                    skip: true
+                  },
+                  {
+                    begin: /(\s*)\(/,
+                    end: /\)/,
+                    excludeBegin: true,
+                    excludeEnd: true,
+                    keywords: KEYWORDS$1,
+                    contains: PARAMS_CONTAINS
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            // could be a comma delimited list of params to a function call
+            begin: /,/,
+            relevance: 0
+          },
+          {
+            match: /\s+/,
+            relevance: 0
+          },
+          {
+            // JSX
+            variants: [
+              { begin: FRAGMENT.begin, end: FRAGMENT.end },
+              { match: XML_SELF_CLOSING },
+              {
+                begin: XML_TAG.begin,
+                // we carefully check the opening tag to see if it truly
+                // is a tag and not a false positive
+                "on:begin": XML_TAG.isTrulyOpeningTag,
+                end: XML_TAG.end
+              }
+            ],
+            subLanguage: "xml",
+            contains: [
+              {
+                begin: XML_TAG.begin,
+                end: XML_TAG.end,
+                skip: true,
+                contains: ["self"]
+              }
+            ]
+          }
+        ]
+      },
+      FUNCTION_DEFINITION,
+      {
+        // prevent this from getting swallowed up by function
+        // since they appear "function like"
+        beginKeywords: "while if switch catch for"
+      },
+      {
+        // we have to count the parens to make sure we actually have the correct
+        // bounding ( ).  There could be any number of sub-expressions inside
+        // also surrounded by parens.
+        begin: "\\b(?!function)" + hljs.UNDERSCORE_IDENT_RE + "\\([^()]*(\\([^()]*(\\([^()]*\\)[^()]*)*\\)[^()]*)*\\)\\s*\\{",
+        // end parens
+        returnBegin: true,
+        label: "func.def",
+        contains: [
+          PARAMS,
+          hljs.inherit(hljs.TITLE_MODE, { begin: IDENT_RE$1, className: "title.function" })
+        ]
+      },
+      // catch ... so it won't trigger the property rule below
+      {
+        match: /\.\.\./,
+        relevance: 0
+      },
+      PROPERTY_ACCESS,
+      // hack: prevents detection of keywords in some circumstances
+      // .keyword()
+      // $keyword = x
+      {
+        match: "\\$" + IDENT_RE$1,
+        relevance: 0
+      },
+      {
+        match: [/\bconstructor(?=\s*\()/],
+        className: { 1: "title.function" },
+        contains: [PARAMS]
+      },
+      FUNCTION_CALL,
+      UPPER_CASE_CONSTANT,
+      CLASS_OR_EXTENDS,
+      GETTER_OR_SETTER,
+      {
+        match: /\$[(.]/
+        // relevance booster for a pattern common to JS libs: `$(something)` and `$.something`
+      }
+    ]
+  };
+}
+function typescript(hljs) {
+  const regex = hljs.regex;
+  const tsLanguage = javascript2(hljs);
+  const IDENT_RE$1 = IDENT_RE2;
+  const TYPES5 = [
+    "any",
+    "void",
+    "number",
+    "boolean",
+    "string",
+    "object",
+    "never",
+    "symbol",
+    "bigint",
+    "unknown"
+  ];
+  const NAMESPACE = {
+    begin: [
+      /namespace/,
+      /\s+/,
+      hljs.IDENT_RE
+    ],
+    beginScope: {
+      1: "keyword",
+      3: "title.class"
+    }
+  };
+  const INTERFACE = {
+    beginKeywords: "interface",
+    end: /\{/,
+    excludeEnd: true,
+    keywords: {
+      keyword: "interface extends",
+      built_in: TYPES5
+    },
+    contains: [tsLanguage.exports.CLASS_REFERENCE]
+  };
+  const USE_STRICT = {
+    className: "meta",
+    relevance: 10,
+    begin: /^\s*['"]use strict['"]/
+  };
+  const TS_SPECIFIC_KEYWORDS = [
+    "type",
+    // "namespace",
+    "interface",
+    "public",
+    "private",
+    "protected",
+    "implements",
+    "declare",
+    "abstract",
+    "readonly",
+    "enum",
+    "override",
+    "satisfies"
+  ];
+  const KEYWORDS$1 = {
+    $pattern: IDENT_RE2,
+    keyword: KEYWORDS2.concat(TS_SPECIFIC_KEYWORDS),
+    literal: LITERALS2,
+    built_in: BUILT_INS2.concat(TYPES5),
+    "variable.language": BUILT_IN_VARIABLES2
+  };
+  const DECORATOR = {
+    className: "meta",
+    begin: "@" + IDENT_RE$1
+  };
+  const swapMode = (mode, label, replacement) => {
+    const indx = mode.contains.findIndex((m) => m.label === label);
+    if (indx === -1) {
+      throw new Error("can not find mode to replace");
+    }
+    mode.contains.splice(indx, 1, replacement);
+  };
+  Object.assign(tsLanguage.keywords, KEYWORDS$1);
+  tsLanguage.exports.PARAMS_CONTAINS.push(DECORATOR);
+  const ATTRIBUTE_HIGHLIGHT = tsLanguage.contains.find((c2) => c2.scope === "attr");
+  const OPTIONAL_KEY_OR_ARGUMENT = Object.assign(
+    {},
+    ATTRIBUTE_HIGHLIGHT,
+    { match: regex.concat(IDENT_RE$1, regex.lookahead(/\s*\?:/)) }
+  );
+  tsLanguage.exports.PARAMS_CONTAINS.push([
+    tsLanguage.exports.CLASS_REFERENCE,
+    // class reference for highlighting the params types
+    ATTRIBUTE_HIGHLIGHT,
+    // highlight the params key
+    OPTIONAL_KEY_OR_ARGUMENT
+    // Added for optional property assignment highlighting
+  ]);
+  tsLanguage.contains = tsLanguage.contains.concat([
+    DECORATOR,
+    NAMESPACE,
+    INTERFACE,
+    OPTIONAL_KEY_OR_ARGUMENT
+    // Added for optional property assignment highlighting
+  ]);
+  swapMode(tsLanguage, "shebang", hljs.SHEBANG());
+  swapMode(tsLanguage, "use_strict", USE_STRICT);
+  const functionDeclaration = tsLanguage.contains.find((m) => m.label === "func.def");
+  functionDeclaration.relevance = 0;
+  Object.assign(tsLanguage, {
+    name: "TypeScript",
+    aliases: [
+      "ts",
+      "tsx",
+      "mts",
+      "cts"
+    ]
+  });
+  return tsLanguage;
+}
+
+// es/languages/yaml.js
+function yaml(hljs) {
+  const LITERALS5 = "true false yes no null";
+  const URI_CHARACTERS = "[\\w#;/?:@&=+$,.~*'()[\\]]+";
+  const KEY = {
+    className: "attr",
+    variants: [
+      // added brackets support and special char support
+      { begin: /[\w*@][\w*@ :()\./-]*:(?=[ \t]|$)/ },
+      {
+        // double quoted keys - with brackets and special char support
+        begin: /"[\w*@][\w*@ :()\./-]*":(?=[ \t]|$)/
+      },
+      {
+        // single quoted keys - with brackets and special char support
+        begin: /'[\w*@][\w*@ :()\./-]*':(?=[ \t]|$)/
+      }
+    ]
+  };
+  const TEMPLATE_VARIABLES = {
+    className: "template-variable",
+    variants: [
+      {
+        // jinja templates Ansible
+        begin: /\{\{/,
+        end: /\}\}/
+      },
+      {
+        // Ruby i18n
+        begin: /%\{/,
+        end: /\}/
+      }
+    ]
+  };
+  const SINGLE_QUOTE_STRING = {
+    className: "string",
+    relevance: 0,
+    begin: /'/,
+    end: /'/,
+    contains: [
+      {
+        match: /''/,
+        scope: "char.escape",
+        relevance: 0
+      }
+    ]
+  };
+  const STRING = {
+    className: "string",
+    relevance: 0,
+    variants: [
+      {
+        begin: /"/,
+        end: /"/
+      },
+      { begin: /\S+/ }
+    ],
+    contains: [
+      hljs.BACKSLASH_ESCAPE,
+      TEMPLATE_VARIABLES
+    ]
+  };
+  const CONTAINER_STRING = hljs.inherit(STRING, { variants: [
+    {
+      begin: /'/,
+      end: /'/,
+      contains: [
+        {
+          begin: /''/,
+          relevance: 0
+        }
+      ]
+    },
+    {
+      begin: /"/,
+      end: /"/
+    },
+    { begin: /[^\s,{}[\]]+/ }
+  ] });
+  const DATE_RE = "[0-9]{4}(-[0-9][0-9]){0,2}";
+  const TIME_RE = "([Tt \\t][0-9][0-9]?(:[0-9][0-9]){2})?";
+  const FRACTION_RE = "(\\.[0-9]*)?";
+  const ZONE_RE = "([ \\t])*(Z|[-+][0-9][0-9]?(:[0-9][0-9])?)?";
+  const TIMESTAMP = {
+    className: "number",
+    begin: "\\b" + DATE_RE + TIME_RE + FRACTION_RE + ZONE_RE + "\\b"
+  };
+  const VALUE_CONTAINER = {
+    end: ",",
+    endsWithParent: true,
+    excludeEnd: true,
+    keywords: LITERALS5,
+    relevance: 0
+  };
+  const OBJECT = {
+    begin: /\{/,
+    end: /\}/,
+    contains: [VALUE_CONTAINER],
+    illegal: "\\n",
+    relevance: 0
+  };
+  const ARRAY = {
+    begin: "\\[",
+    end: "\\]",
+    contains: [VALUE_CONTAINER],
+    illegal: "\\n",
+    relevance: 0
+  };
+  const MODES5 = [
+    KEY,
+    {
+      className: "meta",
+      begin: "^---\\s*$",
+      relevance: 10
+    },
+    {
+      // multi line string
+      // Blocks start with a | or > followed by a newline
+      //
+      // Indentation of subsequent lines must be the same to
+      // be considered part of the block
+      className: "string",
+      begin: "[\\|>]([1-9]?[+-])?[ ]*\\n( +)[^ ][^\\n]*\\n(\\2[^\\n]+\\n?)*"
+    },
+    {
+      // Ruby/Rails erb
+      begin: "<%[%=-]?",
+      end: "[%-]?%>",
+      subLanguage: "ruby",
+      excludeBegin: true,
+      excludeEnd: true,
+      relevance: 0
+    },
+    {
+      // named tags
+      className: "type",
+      begin: "!\\w+!" + URI_CHARACTERS
+    },
+    // https://yaml.org/spec/1.2/spec.html#id2784064
+    {
+      // verbatim tags
+      className: "type",
+      begin: "!<" + URI_CHARACTERS + ">"
+    },
+    {
+      // primary tags
+      className: "type",
+      begin: "!" + URI_CHARACTERS
+    },
+    {
+      // secondary tags
+      className: "type",
+      begin: "!!" + URI_CHARACTERS
+    },
+    {
+      // fragment id &ref
+      className: "meta",
+      begin: "&" + hljs.UNDERSCORE_IDENT_RE + "$"
+    },
+    {
+      // fragment reference *ref
+      className: "meta",
+      begin: "\\*" + hljs.UNDERSCORE_IDENT_RE + "$"
+    },
+    {
+      // array listing
+      className: "bullet",
+      // TODO: remove |$ hack when we have proper look-ahead support
+      begin: "-(?=[ ]|$)",
+      relevance: 0
+    },
+    hljs.HASH_COMMENT_MODE,
+    {
+      beginKeywords: LITERALS5,
+      keywords: { literal: LITERALS5 }
+    },
+    TIMESTAMP,
+    // numbers are any valid C-style number that
+    // sit isolated from other words
+    {
+      className: "number",
+      begin: hljs.C_NUMBER_RE + "\\b",
+      relevance: 0
+    },
+    OBJECT,
+    ARRAY,
+    SINGLE_QUOTE_STRING,
+    STRING
+  ];
+  const VALUE_MODES = [...MODES5];
+  VALUE_MODES.pop();
+  VALUE_MODES.push(CONTAINER_STRING);
+  VALUE_CONTAINER.contains = VALUE_MODES;
+  return {
+    name: "YAML",
+    case_insensitive: true,
+    aliases: ["yml"],
+    contains: MODES5
+  };
+}
+
+// es/languages/brainfuck.js
+function brainfuck(hljs) {
+  const LITERAL = {
+    className: "literal",
+    begin: /[+-]+/,
+    relevance: 0
+  };
+  return {
+    name: "Brainfuck",
+    aliases: ["bf"],
+    contains: [
+      hljs.COMMENT(
+        /[^\[\]\.,\+\-<> \r\n]/,
+        /[\[\]\.,\+\-<> \r\n]/,
+        {
+          contains: [
+            {
+              match: /[ ]+[^\[\]\.,\+\-<> \r\n]/,
+              relevance: 0
+            }
+          ],
+          returnEnd: true,
+          relevance: 0
+        }
+      ),
+      {
+        className: "title",
+        begin: "[\\[\\]]",
+        relevance: 0
+      },
+      {
+        className: "string",
+        begin: "[\\.,]",
+        relevance: 0
+      },
+      {
+        // this mode works as the only relevance counter
+        // it looks ahead to find the start of a run of literals
+        // so only the runs are counted as relevant
+        begin: /(?=\+\+|--)/,
+        contains: [LITERAL]
+      },
+      LITERAL
+    ]
+  };
+}
+
+// es/languages/csharp.js
+function csharp(hljs) {
+  const BUILT_IN_KEYWORDS = [
+    "bool",
+    "byte",
+    "char",
+    "decimal",
+    "delegate",
+    "double",
+    "dynamic",
+    "enum",
+    "float",
+    "int",
+    "long",
+    "nint",
+    "nuint",
+    "object",
+    "sbyte",
+    "short",
+    "string",
+    "ulong",
+    "uint",
+    "ushort"
+  ];
+  const FUNCTION_MODIFIERS = [
+    "public",
+    "private",
+    "protected",
+    "static",
+    "internal",
+    "protected",
+    "abstract",
+    "async",
+    "extern",
+    "override",
+    "unsafe",
+    "virtual",
+    "new",
+    "sealed",
+    "partial"
+  ];
+  const LITERAL_KEYWORDS = [
+    "default",
+    "false",
+    "null",
+    "true"
+  ];
+  const NORMAL_KEYWORDS = [
+    "abstract",
+    "as",
+    "base",
+    "break",
+    "case",
+    "catch",
+    "class",
+    "const",
+    "continue",
+    "do",
+    "else",
+    "event",
+    "explicit",
+    "extern",
+    "finally",
+    "fixed",
+    "for",
+    "foreach",
+    "goto",
+    "if",
+    "implicit",
+    "in",
+    "interface",
+    "internal",
+    "is",
+    "lock",
+    "namespace",
+    "new",
+    "operator",
+    "out",
+    "override",
+    "params",
+    "private",
+    "protected",
+    "public",
+    "readonly",
+    "record",
+    "ref",
+    "return",
+    "scoped",
+    "sealed",
+    "sizeof",
+    "stackalloc",
+    "static",
+    "struct",
+    "switch",
+    "this",
+    "throw",
+    "try",
+    "typeof",
+    "unchecked",
+    "unsafe",
+    "using",
+    "virtual",
+    "void",
+    "volatile",
+    "while"
+  ];
+  const CONTEXTUAL_KEYWORDS = [
+    "add",
+    "alias",
+    "and",
+    "ascending",
+    "args",
+    "async",
+    "await",
+    "by",
+    "descending",
+    "dynamic",
+    "equals",
+    "file",
+    "from",
+    "get",
+    "global",
+    "group",
+    "init",
+    "into",
+    "join",
+    "let",
+    "nameof",
+    "not",
+    "notnull",
+    "on",
+    "or",
+    "orderby",
+    "partial",
+    "record",
+    "remove",
+    "required",
+    "scoped",
+    "select",
+    "set",
+    "unmanaged",
+    "value|0",
+    "var",
+    "when",
+    "where",
+    "with",
+    "yield"
+  ];
+  const KEYWORDS5 = {
+    keyword: NORMAL_KEYWORDS.concat(CONTEXTUAL_KEYWORDS),
+    built_in: BUILT_IN_KEYWORDS,
+    literal: LITERAL_KEYWORDS
+  };
+  const TITLE_MODE = hljs.inherit(hljs.TITLE_MODE, { begin: "[a-zA-Z](\\.?\\w)*" });
+  const DIGITS = "\\d(_*\\d)*";
+  const INTEGER_SUFFIX = "([uU][lL]?|[lL][uU]?)?";
+  const REAL_SUFFIX = "([fFdDmM]|[uU][lL]?|[lL][uU]?)?";
+  const NUMBERS = {
+    className: "number",
+    variants: [
+      { begin: "\\b0[bB]_*[01](_*[01])*" + INTEGER_SUFFIX },
+      { begin: "(-?)\\b0[xX]_*[a-fA-F0-9](_*[a-fA-F0-9])*" + INTEGER_SUFFIX },
+      { begin: "(-?)(\\b" + DIGITS + "(\\.(" + DIGITS + ")?)?|\\." + DIGITS + ")([eE][-+]?" + DIGITS + ")?" + REAL_SUFFIX }
+    ],
+    relevance: 0
+  };
+  const RAW_STRING = {
+    className: "string",
+    begin: /"""("*)(?!")(.|\n)*?"""\1/,
+    relevance: 1
+  };
+  const VERBATIM_STRING = {
+    className: "string",
+    begin: '@"',
+    end: '"',
+    contains: [{ begin: '""' }]
+  };
+  const VERBATIM_STRING_NO_LF = hljs.inherit(VERBATIM_STRING, { illegal: /\n/ });
+  const SUBST = {
+    className: "subst",
+    begin: /\{/,
+    end: /\}/,
+    keywords: KEYWORDS5
+  };
+  const SUBST_NO_LF = hljs.inherit(SUBST, { illegal: /\n/ });
+  const INTERPOLATED_STRING = {
+    className: "string",
+    begin: /\$"/,
+    end: '"',
+    illegal: /\n/,
+    contains: [
+      { begin: /\{\{/ },
+      { begin: /\}\}/ },
+      hljs.BACKSLASH_ESCAPE,
+      SUBST_NO_LF
+    ]
+  };
+  const INTERPOLATED_VERBATIM_STRING = {
+    className: "string",
+    begin: /\$@"/,
+    end: '"',
+    contains: [
+      { begin: /\{\{/ },
+      { begin: /\}\}/ },
+      { begin: '""' },
+      SUBST
+    ]
+  };
+  const INTERPOLATED_VERBATIM_STRING_NO_LF = hljs.inherit(INTERPOLATED_VERBATIM_STRING, {
+    illegal: /\n/,
+    contains: [
+      { begin: /\{\{/ },
+      { begin: /\}\}/ },
+      { begin: '""' },
+      SUBST_NO_LF
+    ]
+  });
+  SUBST.contains = [
+    INTERPOLATED_VERBATIM_STRING,
+    INTERPOLATED_STRING,
+    VERBATIM_STRING,
+    hljs.APOS_STRING_MODE,
+    hljs.QUOTE_STRING_MODE,
+    NUMBERS,
+    hljs.C_BLOCK_COMMENT_MODE
+  ];
+  SUBST_NO_LF.contains = [
+    INTERPOLATED_VERBATIM_STRING_NO_LF,
+    INTERPOLATED_STRING,
+    VERBATIM_STRING_NO_LF,
+    hljs.APOS_STRING_MODE,
+    hljs.QUOTE_STRING_MODE,
+    NUMBERS,
+    hljs.inherit(hljs.C_BLOCK_COMMENT_MODE, { illegal: /\n/ })
+  ];
+  const STRING = { variants: [
+    RAW_STRING,
+    INTERPOLATED_VERBATIM_STRING,
+    INTERPOLATED_STRING,
+    VERBATIM_STRING,
+    hljs.APOS_STRING_MODE,
+    hljs.QUOTE_STRING_MODE
+  ] };
+  const GENERIC_MODIFIER = {
+    begin: "<",
+    end: ">",
+    contains: [
+      { beginKeywords: "in out" },
+      TITLE_MODE
+    ]
+  };
+  const TYPE_IDENT_RE = hljs.IDENT_RE + "(<" + hljs.IDENT_RE + "(\\s*,\\s*" + hljs.IDENT_RE + ")*>)?(\\[\\])?";
+  const AT_IDENTIFIER = {
+    // prevents expressions like `@class` from incorrect flagging
+    // `class` as a keyword
+    begin: "@" + hljs.IDENT_RE,
+    relevance: 0
+  };
+  return {
+    name: "C#",
+    aliases: [
+      "cs",
+      "c#"
+    ],
+    keywords: KEYWORDS5,
+    illegal: /::/,
+    contains: [
+      hljs.COMMENT(
+        "///",
+        "$",
+        {
+          returnBegin: true,
+          contains: [
+            {
+              className: "doctag",
+              variants: [
+                {
+                  begin: "///",
+                  relevance: 0
+                },
+                { begin: "<!--|-->" },
+                {
+                  begin: "</?",
+                  end: ">"
+                }
+              ]
+            }
+          ]
+        }
+      ),
+      hljs.C_LINE_COMMENT_MODE,
+      hljs.C_BLOCK_COMMENT_MODE,
+      {
+        className: "meta",
+        begin: "#",
+        end: "$",
+        keywords: { keyword: "if else elif endif define undef warning error line region endregion pragma checksum" }
+      },
+      STRING,
+      NUMBERS,
+      {
+        beginKeywords: "class interface",
+        relevance: 0,
+        end: /[{;=]/,
+        illegal: /[^\s:,]/,
+        contains: [
+          { beginKeywords: "where class" },
+          TITLE_MODE,
+          GENERIC_MODIFIER,
+          hljs.C_LINE_COMMENT_MODE,
+          hljs.C_BLOCK_COMMENT_MODE
+        ]
+      },
+      {
+        beginKeywords: "namespace",
+        relevance: 0,
+        end: /[{;=]/,
+        illegal: /[^\s:]/,
+        contains: [
+          TITLE_MODE,
+          hljs.C_LINE_COMMENT_MODE,
+          hljs.C_BLOCK_COMMENT_MODE
+        ]
+      },
+      {
+        beginKeywords: "record",
+        relevance: 0,
+        end: /[{;=]/,
+        illegal: /[^\s:]/,
+        contains: [
+          TITLE_MODE,
+          GENERIC_MODIFIER,
+          hljs.C_LINE_COMMENT_MODE,
+          hljs.C_BLOCK_COMMENT_MODE
+        ]
+      },
+      {
+        // [Attributes("")]
+        className: "meta",
+        begin: "^\\s*\\[(?=[\\w])",
+        excludeBegin: true,
+        end: "\\]",
+        excludeEnd: true,
+        contains: [
+          {
+            className: "string",
+            begin: /"/,
+            end: /"/
+          }
+        ]
+      },
+      {
+        // Expression keywords prevent 'keyword Name(...)' from being
+        // recognized as a function definition
+        beginKeywords: "new return throw await else",
+        relevance: 0
+      },
+      {
+        className: "function",
+        begin: "(" + TYPE_IDENT_RE + "\\s+)+" + hljs.IDENT_RE + "\\s*(<[^=]+>\\s*)?\\(",
+        returnBegin: true,
+        end: /\s*[{;=]/,
+        excludeEnd: true,
+        keywords: KEYWORDS5,
+        contains: [
+          // prevents these from being highlighted `title`
+          {
+            beginKeywords: FUNCTION_MODIFIERS.join(" "),
+            relevance: 0
+          },
+          {
+            begin: hljs.IDENT_RE + "\\s*(<[^=]+>\\s*)?\\(",
+            returnBegin: true,
+            contains: [
+              hljs.TITLE_MODE,
+              GENERIC_MODIFIER
+            ],
+            relevance: 0
+          },
+          { match: /\(\)/ },
+          {
+            className: "params",
+            begin: /\(/,
+            end: /\)/,
+            excludeBegin: true,
+            excludeEnd: true,
+            keywords: KEYWORDS5,
+            relevance: 0,
+            contains: [
+              STRING,
+              NUMBERS,
+              hljs.C_BLOCK_COMMENT_MODE
+            ]
+          },
+          hljs.C_LINE_COMMENT_MODE,
+          hljs.C_BLOCK_COMMENT_MODE
+        ]
+      },
+      AT_IDENTIFIER
+    ]
+  };
+}
+
+// es/languages/coffeescript.js
+var KEYWORDS3 = [
+  "as",
+  // for exports
+  "in",
+  "of",
+  "if",
+  "for",
+  "while",
+  "finally",
+  "var",
+  "new",
+  "function",
+  "do",
+  "return",
+  "void",
+  "else",
+  "break",
+  "catch",
+  "instanceof",
+  "with",
+  "throw",
+  "case",
+  "default",
+  "try",
+  "switch",
+  "continue",
+  "typeof",
+  "delete",
+  "let",
+  "yield",
+  "const",
+  "class",
+  // JS handles these with a special rule
+  // "get",
+  // "set",
+  "debugger",
+  "async",
+  "await",
+  "static",
+  "import",
+  "from",
+  "export",
+  "extends",
+  // It's reached stage 3, which is "recommended for implementation":
+  "using"
+];
+var LITERALS3 = [
+  "true",
+  "false",
+  "null",
+  "undefined",
+  "NaN",
+  "Infinity"
+];
+var TYPES3 = [
+  // Fundamental objects
+  "Object",
+  "Function",
+  "Boolean",
+  "Symbol",
+  // numbers and dates
+  "Math",
+  "Date",
+  "Number",
+  "BigInt",
+  // text
+  "String",
+  "RegExp",
+  // Indexed collections
+  "Array",
+  "Float32Array",
+  "Float64Array",
+  "Int8Array",
+  "Uint8Array",
+  "Uint8ClampedArray",
+  "Int16Array",
+  "Int32Array",
+  "Uint16Array",
+  "Uint32Array",
+  "BigInt64Array",
+  "BigUint64Array",
+  // Keyed collections
+  "Set",
+  "Map",
+  "WeakSet",
+  "WeakMap",
+  // Structured data
+  "ArrayBuffer",
+  "SharedArrayBuffer",
+  "Atomics",
+  "DataView",
+  "JSON",
+  // Control abstraction objects
+  "Promise",
+  "Generator",
+  "GeneratorFunction",
+  "AsyncFunction",
+  // Reflection
+  "Reflect",
+  "Proxy",
+  // Internationalization
+  "Intl",
+  // WebAssembly
+  "WebAssembly"
+];
+var ERROR_TYPES3 = [
+  "Error",
+  "EvalError",
+  "InternalError",
+  "RangeError",
+  "ReferenceError",
+  "SyntaxError",
+  "TypeError",
+  "URIError"
+];
+var BUILT_IN_GLOBALS3 = [
+  "setInterval",
+  "setTimeout",
+  "clearInterval",
+  "clearTimeout",
+  "require",
+  "exports",
+  "eval",
+  "isFinite",
+  "isNaN",
+  "parseFloat",
+  "parseInt",
+  "decodeURI",
+  "decodeURIComponent",
+  "encodeURI",
+  "encodeURIComponent",
+  "escape",
+  "unescape"
+];
+var BUILT_INS3 = [].concat(
+  BUILT_IN_GLOBALS3,
+  TYPES3,
+  ERROR_TYPES3
+);
+function coffeescript(hljs) {
+  const COFFEE_BUILT_INS = [
+    "npm",
+    "print"
+  ];
+  const COFFEE_LITERALS = [
+    "yes",
+    "no",
+    "on",
+    "off"
+  ];
+  const COFFEE_KEYWORDS = [
+    "then",
+    "unless",
+    "until",
+    "loop",
+    "by",
+    "when",
+    "and",
+    "or",
+    "is",
+    "isnt",
+    "not"
+  ];
+  const NOT_VALID_KEYWORDS = [
+    "var",
+    "const",
+    "let",
+    "function",
+    "static"
+  ];
+  const excluding = (list) => (kw) => !list.includes(kw);
+  const KEYWORDS$1 = {
+    keyword: KEYWORDS3.concat(COFFEE_KEYWORDS).filter(excluding(NOT_VALID_KEYWORDS)),
+    literal: LITERALS3.concat(COFFEE_LITERALS),
+    built_in: BUILT_INS3.concat(COFFEE_BUILT_INS)
+  };
+  const JS_IDENT_RE = "[A-Za-z$_][0-9A-Za-z$_]*";
+  const SUBST = {
+    className: "subst",
+    begin: /#\{/,
+    end: /\}/,
+    keywords: KEYWORDS$1
+  };
+  const EXPRESSIONS = [
+    hljs.BINARY_NUMBER_MODE,
+    hljs.inherit(hljs.C_NUMBER_MODE, { starts: {
+      end: "(\\s*/)?",
+      relevance: 0
+    } }),
+    // a number tries to eat the following slash to prevent treating it as a regexp
+    {
+      className: "string",
+      variants: [
+        {
+          begin: /'''/,
+          end: /'''/,
+          contains: [hljs.BACKSLASH_ESCAPE]
+        },
+        {
+          begin: /'/,
+          end: /'/,
+          contains: [hljs.BACKSLASH_ESCAPE]
+        },
+        {
+          begin: /"""/,
+          end: /"""/,
+          contains: [
+            hljs.BACKSLASH_ESCAPE,
+            SUBST
+          ]
+        },
+        {
+          begin: /"/,
+          end: /"/,
+          contains: [
+            hljs.BACKSLASH_ESCAPE,
+            SUBST
+          ]
+        }
+      ]
+    },
+    {
+      className: "regexp",
+      variants: [
+        {
+          begin: "///",
+          end: "///",
+          contains: [
+            SUBST,
+            hljs.HASH_COMMENT_MODE
+          ]
+        },
+        {
+          begin: "//[gim]{0,3}(?=\\W)",
+          relevance: 0
+        },
+        {
+          // regex can't start with space to parse x / 2 / 3 as two divisions
+          // regex can't start with *, and it supports an "illegal" in the main mode
+          begin: /\/(?![ *]).*?(?![\\]).\/[gim]{0,3}(?=\W)/
+        }
+      ]
+    },
+    {
+      begin: "@" + JS_IDENT_RE
+      // relevance booster
+    },
+    {
+      subLanguage: "javascript",
+      excludeBegin: true,
+      excludeEnd: true,
+      variants: [
+        {
+          begin: "```",
+          end: "```"
+        },
+        {
+          begin: "`",
+          end: "`"
+        }
+      ]
+    }
+  ];
+  SUBST.contains = EXPRESSIONS;
+  const TITLE = hljs.inherit(hljs.TITLE_MODE, { begin: JS_IDENT_RE });
+  const POSSIBLE_PARAMS_RE = "(\\(.*\\)\\s*)?\\B[-=]>";
+  const PARAMS = {
+    className: "params",
+    begin: "\\([^\\(]",
+    returnBegin: true,
+    /* We need another contained nameless mode to not have every nested
+    pair of parens to be called "params" */
+    contains: [
+      {
+        begin: /\(/,
+        end: /\)/,
+        keywords: KEYWORDS$1,
+        contains: ["self"].concat(EXPRESSIONS)
+      }
+    ]
+  };
+  const CLASS_DEFINITION = {
+    variants: [
+      { match: [
+        /class\s+/,
+        JS_IDENT_RE,
+        /\s+extends\s+/,
+        JS_IDENT_RE
+      ] },
+      { match: [
+        /class\s+/,
+        JS_IDENT_RE
+      ] }
+    ],
+    scope: {
+      2: "title.class",
+      4: "title.class.inherited"
+    },
+    keywords: KEYWORDS$1
+  };
+  return {
+    name: "CoffeeScript",
+    aliases: [
+      "coffee",
+      "cson",
+      "iced"
+    ],
+    keywords: KEYWORDS$1,
+    illegal: /\/\*/,
+    contains: [
+      ...EXPRESSIONS,
+      hljs.COMMENT("###", "###"),
+      hljs.HASH_COMMENT_MODE,
+      {
+        className: "function",
+        begin: "^\\s*" + JS_IDENT_RE + "\\s*=\\s*" + POSSIBLE_PARAMS_RE,
+        end: "[-=]>",
+        returnBegin: true,
+        contains: [
+          TITLE,
+          PARAMS
+        ]
+      },
+      {
+        // anonymous function start
+        begin: /[:\(,=]\s*/,
+        relevance: 0,
+        contains: [
+          {
+            className: "function",
+            begin: POSSIBLE_PARAMS_RE,
+            end: "[-=]>",
+            returnBegin: true,
+            contains: [PARAMS]
+          }
+        ]
+      },
+      CLASS_DEFINITION,
+      {
+        begin: JS_IDENT_RE + ":",
+        end: ":",
+        returnBegin: true,
+        returnEnd: true,
+        relevance: 0
+      }
+    ]
+  };
+}
+
+// es/languages/lisp.js
+function lisp(hljs) {
+  const LISP_IDENT_RE = "[a-zA-Z_\\-+\\*\\/<=>&#][a-zA-Z0-9_\\-+*\\/<=>&#!]*";
+  const MEC_RE = "\\|[^]*?\\|";
+  const LISP_SIMPLE_NUMBER_RE = "(-|\\+)?\\d+(\\.\\d+|\\/\\d+)?((d|e|f|l|s|D|E|F|L|S)(\\+|-)?\\d+)?";
+  const LITERAL = {
+    className: "literal",
+    begin: "\\b(t{1}|nil)\\b"
+  };
+  const NUMBER = {
+    className: "number",
+    variants: [
+      {
+        begin: LISP_SIMPLE_NUMBER_RE,
+        relevance: 0
+      },
+      { begin: "#(b|B)[0-1]+(/[0-1]+)?" },
+      { begin: "#(o|O)[0-7]+(/[0-7]+)?" },
+      { begin: "#(x|X)[0-9a-fA-F]+(/[0-9a-fA-F]+)?" },
+      {
+        begin: "#(c|C)\\(" + LISP_SIMPLE_NUMBER_RE + " +" + LISP_SIMPLE_NUMBER_RE,
+        end: "\\)"
+      }
+    ]
+  };
+  const STRING = hljs.inherit(hljs.QUOTE_STRING_MODE, { illegal: null });
+  const COMMENT = hljs.COMMENT(
+    ";",
+    "$",
+    { relevance: 0 }
+  );
+  const VARIABLE2 = {
+    scope: "variable",
+    match: /\*[^\s()*]+\*/
+  };
+  const KEYWORD = {
+    className: "symbol",
+    begin: "[:&]" + LISP_IDENT_RE
+  };
+  const IDENT = {
+    begin: LISP_IDENT_RE,
+    relevance: 0
+  };
+  const MEC = { begin: MEC_RE };
+  const QUOTED_LIST = {
+    begin: "\\(",
+    end: "\\)",
+    contains: [
+      "self",
+      LITERAL,
+      STRING,
+      NUMBER,
+      IDENT
+    ]
+  };
+  const QUOTED = {
+    contains: [
+      NUMBER,
+      STRING,
+      VARIABLE2,
+      KEYWORD,
+      QUOTED_LIST,
+      IDENT
+    ],
+    variants: [
+      {
+        begin: "['`]\\(",
+        end: "\\)"
+      },
+      {
+        begin: "\\(quote ",
+        end: "\\)",
+        keywords: { name: "quote" }
+      },
+      { begin: "'" + MEC_RE }
+    ]
+  };
+  const QUOTED_ATOM = { variants: [
+    { begin: "'" + LISP_IDENT_RE },
+    { begin: "#'" + LISP_IDENT_RE + "(::" + LISP_IDENT_RE + ")*" }
+  ] };
+  const LIST = {
+    begin: "\\(\\s*",
+    end: "\\)"
+  };
+  const BODY = {
+    endsWithParent: true,
+    relevance: 0
+  };
+  LIST.contains = [
+    {
+      className: "name",
+      variants: [
+        {
+          begin: LISP_IDENT_RE,
+          relevance: 0
+        },
+        { begin: MEC_RE }
+      ]
+    },
+    BODY
+  ];
+  BODY.contains = [
+    QUOTED,
+    QUOTED_ATOM,
+    LIST,
+    LITERAL,
+    NUMBER,
+    STRING,
+    COMMENT,
+    VARIABLE2,
+    KEYWORD,
+    MEC,
+    IDENT
+  ];
+  return {
+    name: "Lisp",
+    illegal: /\S/,
+    contains: [
+      NUMBER,
+      hljs.SHEBANG(),
+      LITERAL,
+      STRING,
+      COMMENT,
+      QUOTED,
+      QUOTED_ATOM,
+      LIST,
+      IDENT
+    ]
+  };
+}
+
+// es/languages/crystal.js
+function crystal(hljs) {
+  const INT_SUFFIX = "(_?[ui](8|16|32|64|128))?";
+  const FLOAT_SUFFIX = "(_?f(32|64))?";
+  const CRYSTAL_IDENT_RE = "[a-zA-Z_]\\w*[!?=]?";
+  const CRYSTAL_METHOD_RE = "[a-zA-Z_]\\w*[!?=]?|[-+~]@|<<|>>|[=!]~|===?|<=>|[<>]=?|\\*\\*|[-/+%^&*~|]|//|//=|&[-+*]=?|&\\*\\*|\\[\\][=?]?";
+  const CRYSTAL_PATH_RE = "[A-Za-z_]\\w*(::\\w+)*(\\?|!)?";
+  const CRYSTAL_KEYWORDS = {
+    $pattern: CRYSTAL_IDENT_RE,
+    keyword: "abstract alias annotation as as? asm begin break case class def do else elsif end ensure enum extend for fun if include instance_sizeof is_a? lib macro module next nil? of out pointerof private protected rescue responds_to? return require select self sizeof struct super then type typeof union uninitialized unless until verbatim when while with yield __DIR__ __END_LINE__ __FILE__ __LINE__",
+    literal: "false nil true"
+  };
+  const SUBST = {
+    className: "subst",
+    begin: /#\{/,
+    end: /\}/,
+    keywords: CRYSTAL_KEYWORDS
+  };
+  const VARIABLE2 = {
+    // negative-look forward attemps to prevent false matches like:
+    // @ident@ or $ident$ that might indicate this is not ruby at all
+    className: "variable",
+    begin: `(\\$\\W)|((\\$|@@?)(\\w+))(?=[^@$?])(?![A-Za-z])(?![@$?'])`
+  };
+  const EXPANSION = {
+    className: "template-variable",
+    variants: [
+      {
+        begin: "\\{\\{",
+        end: "\\}\\}"
+      },
+      {
+        begin: "\\{%",
+        end: "%\\}"
+      }
+    ],
+    keywords: CRYSTAL_KEYWORDS
+  };
+  function recursiveParen(begin, end) {
+    const contains = [
+      {
+        begin,
+        end
+      }
+    ];
+    contains[0].contains = contains;
+    return contains;
+  }
+  const STRING = {
+    className: "string",
+    contains: [
+      hljs.BACKSLASH_ESCAPE,
+      SUBST
+    ],
+    variants: [
+      {
+        begin: /'/,
+        end: /'/
+      },
+      {
+        begin: /"/,
+        end: /"/
+      },
+      {
+        begin: /`/,
+        end: /`/
+      },
+      {
+        begin: "%[Qwi]?\\(",
+        end: "\\)",
+        contains: recursiveParen("\\(", "\\)")
+      },
+      {
+        begin: "%[Qwi]?\\[",
+        end: "\\]",
+        contains: recursiveParen("\\[", "\\]")
+      },
+      {
+        begin: "%[Qwi]?\\{",
+        end: /\}/,
+        contains: recursiveParen(/\{/, /\}/)
+      },
+      {
+        begin: "%[Qwi]?<",
+        end: ">",
+        contains: recursiveParen("<", ">")
+      },
+      {
+        begin: "%[Qwi]?\\|",
+        end: "\\|"
+      },
+      {
+        begin: /<<-\w+$/,
+        end: /^\s*\w+$/
+      }
+    ],
+    relevance: 0
+  };
+  const Q_STRING = {
+    className: "string",
+    variants: [
+      {
+        begin: "%q\\(",
+        end: "\\)",
+        contains: recursiveParen("\\(", "\\)")
+      },
+      {
+        begin: "%q\\[",
+        end: "\\]",
+        contains: recursiveParen("\\[", "\\]")
+      },
+      {
+        begin: "%q\\{",
+        end: /\}/,
+        contains: recursiveParen(/\{/, /\}/)
+      },
+      {
+        begin: "%q<",
+        end: ">",
+        contains: recursiveParen("<", ">")
+      },
+      {
+        begin: "%q\\|",
+        end: "\\|"
+      },
+      {
+        begin: /<<-'\w+'$/,
+        end: /^\s*\w+$/
+      }
+    ],
+    relevance: 0
+  };
+  const REGEXP = {
+    begin: "(?!%\\})(" + hljs.RE_STARTERS_RE + "|\\n|\\b(case|if|select|unless|until|when|while)\\b)\\s*",
+    keywords: "case if select unless until when while",
+    contains: [
+      {
+        className: "regexp",
+        contains: [
+          hljs.BACKSLASH_ESCAPE,
+          SUBST
+        ],
+        // Unlike Ruby, Crystal has no "empty regex" (`//`) literal syntax,
+        // since `//` is already used for integer division. Treating it as
+        // a regex here would also make this variant swallow the rest of
+        // the line (or file) whenever `//` appears at the start of a
+        // statement, since there would be no closing delimiter to match.
+        //
+        // INTEGER_DIVISION (above, given priority over this REGEXP mode)
+        // already handles the common case where `//` starts matching at the
+        // same position as this mode, e.g. mid-expression like
+        // `something // 4`. But this outer REGEXP mode's `begin` can also
+        // start matching one character earlier, at a preceding newline
+        // (via its `\n` alternative), when `//`/`//=` is the first thing on
+        // a line; in that case INTEGER_DIVISION never gets a chance to
+        // compete, so this lookahead is what stops `//` from being
+        // misclassified as a regexp there too.
+        begin: "/(?!\\/)",
+        end: "/[a-z]*"
+      }
+    ],
+    relevance: 0
+  };
+  const REGEXP2 = {
+    className: "regexp",
+    contains: [
+      hljs.BACKSLASH_ESCAPE,
+      SUBST
+    ],
+    variants: [
+      {
+        begin: "%r\\(",
+        end: "\\)",
+        contains: recursiveParen("\\(", "\\)")
+      },
+      {
+        begin: "%r\\[",
+        end: "\\]",
+        contains: recursiveParen("\\[", "\\]")
+      },
+      {
+        begin: "%r\\{",
+        end: /\}/,
+        contains: recursiveParen(/\{/, /\}/)
+      },
+      {
+        begin: "%r<",
+        end: ">",
+        contains: recursiveParen("<", ">")
+      },
+      {
+        begin: "%r\\|",
+        end: "\\|"
+      }
+    ],
+    relevance: 0
+  };
+  const ATTRIBUTE = {
+    className: "meta",
+    begin: "@\\[",
+    end: "\\]",
+    contains: [hljs.inherit(hljs.QUOTE_STRING_MODE, { className: "string" })]
+  };
+  const INTEGER_DIVISION = {
+    begin: /\/\/=?/,
+    relevance: 0
+  };
+  const CRYSTAL_DEFAULT_CONTAINS = [
+    EXPANSION,
+    STRING,
+    Q_STRING,
+    REGEXP2,
+    INTEGER_DIVISION,
+    REGEXP,
+    ATTRIBUTE,
+    VARIABLE2,
+    hljs.HASH_COMMENT_MODE,
+    {
+      className: "class",
+      beginKeywords: "class module struct",
+      end: "$|;",
+      illegal: /=/,
+      contains: [
+        hljs.HASH_COMMENT_MODE,
+        hljs.inherit(hljs.TITLE_MODE, { begin: CRYSTAL_PATH_RE }),
+        {
+          // relevance booster for inheritance
+          begin: "<"
+        }
+      ]
+    },
+    {
+      className: "class",
+      beginKeywords: "lib enum union",
+      end: "$|;",
+      illegal: /=/,
+      contains: [
+        hljs.HASH_COMMENT_MODE,
+        hljs.inherit(hljs.TITLE_MODE, { begin: CRYSTAL_PATH_RE })
+      ]
+    },
+    {
+      beginKeywords: "annotation",
+      end: "$|;",
+      illegal: /=/,
+      contains: [
+        hljs.HASH_COMMENT_MODE,
+        hljs.inherit(hljs.TITLE_MODE, { begin: CRYSTAL_PATH_RE })
+      ],
+      relevance: 2
+    },
+    {
+      className: "function",
+      beginKeywords: "def",
+      end: /\B\b/,
+      contains: [
+        hljs.inherit(hljs.TITLE_MODE, {
+          begin: CRYSTAL_METHOD_RE,
+          endsParent: true
+        })
+      ]
+    },
+    {
+      className: "function",
+      beginKeywords: "fun macro",
+      end: /\B\b/,
+      contains: [
+        hljs.inherit(hljs.TITLE_MODE, {
+          begin: CRYSTAL_METHOD_RE,
+          endsParent: true
+        })
+      ],
+      relevance: 2
+    },
+    {
+      className: "symbol",
+      begin: hljs.UNDERSCORE_IDENT_RE + "(!|\\?)?:",
+      relevance: 0
+    },
+    {
+      className: "symbol",
+      begin: ":",
+      contains: [
+        STRING,
+        { begin: CRYSTAL_METHOD_RE }
+      ],
+      relevance: 0
+    },
+    {
+      className: "number",
+      variants: [
+        { begin: "\\b0b([01_]+)" + INT_SUFFIX },
+        { begin: "\\b0o([0-7_]+)" + INT_SUFFIX },
+        { begin: "\\b0x([A-Fa-f0-9_]+)" + INT_SUFFIX },
+        { begin: "\\b([1-9][0-9_]*[0-9]|[0-9])(\\.[0-9][0-9_]*)?([eE]_?[-+]?[0-9_]*)?" + FLOAT_SUFFIX + "(?!_)" },
+        { begin: "\\b([1-9][0-9_]*|0)" + INT_SUFFIX }
+      ],
+      relevance: 0
+    }
+  ];
+  SUBST.contains = CRYSTAL_DEFAULT_CONTAINS;
+  EXPANSION.contains = CRYSTAL_DEFAULT_CONTAINS.slice(1);
+  return {
+    name: "Crystal",
+    aliases: ["cr"],
+    keywords: CRYSTAL_KEYWORDS,
+    contains: CRYSTAL_DEFAULT_CONTAINS
+  };
+}
+
+// es/languages/d.js
+function d(hljs) {
+  const D_KEYWORDS = {
+    $pattern: hljs.UNDERSCORE_IDENT_RE,
+    keyword: "abstract alias align asm assert auto body break byte case cast catch class const continue debug default delete deprecated do else enum export extern final finally for foreach foreach_reverse|10 goto if immutable import in inout int interface invariant is lazy macro mixin module new nothrow out override package pragma private protected public pure ref return scope shared static struct super switch synchronized template this throw try typedef typeid typeof union unittest version void volatile while with __FILE__ __LINE__ __gshared|10 __thread __traits __DATE__ __EOF__ __TIME__ __TIMESTAMP__ __VENDOR__ __VERSION__",
+    built_in: "bool cdouble cent cfloat char creal dchar delegate double dstring float function idouble ifloat ireal long real short string ubyte ucent uint ulong ushort wchar wstring",
+    literal: "false null true"
+  };
+  const decimal_integer_re = "(0|[1-9][\\d_]*)";
+  const decimal_integer_nosus_re = "(0|[1-9][\\d_]*|\\d[\\d_]*|[\\d_]+?\\d)";
+  const binary_integer_re = "0[bB][01_]+";
+  const hexadecimal_digits_re = "([\\da-fA-F][\\da-fA-F_]*|_[\\da-fA-F][\\da-fA-F_]*)";
+  const hexadecimal_integer_re = "0[xX]" + hexadecimal_digits_re;
+  const decimal_exponent_re = "([eE][+-]?" + decimal_integer_nosus_re + ")";
+  const decimal_float_re = "(" + decimal_integer_nosus_re + "(\\.\\d*|" + decimal_exponent_re + ")|\\d+\\." + decimal_integer_nosus_re + "|\\." + decimal_integer_re + decimal_exponent_re + "?)";
+  const hexadecimal_float_re = "(0[xX](" + hexadecimal_digits_re + "\\." + hexadecimal_digits_re + "|\\.?" + hexadecimal_digits_re + ")[pP][+-]?" + decimal_integer_nosus_re + ")";
+  const integer_re = "(" + decimal_integer_re + "|" + binary_integer_re + "|" + hexadecimal_integer_re + ")";
+  const float_re = "(" + hexadecimal_float_re + "|" + decimal_float_re + ")";
+  const escape_sequence_re = `\\\\(['"\\?\\\\abfnrtv]|u[\\dA-Fa-f]{4}|[0-7]{1,3}|x[\\dA-Fa-f]{2}|U[\\dA-Fa-f]{8})|&[a-zA-Z\\d]{2,};`;
+  const D_INTEGER_MODE = {
+    className: "number",
+    begin: "\\b" + integer_re + "(L|u|U|Lu|LU|uL|UL)?",
+    relevance: 0
+  };
+  const D_FLOAT_MODE = {
+    className: "number",
+    begin: "\\b(" + float_re + "([fF]|L|i|[fF]i|Li)?|" + integer_re + "(i|[fF]i|Li))",
+    relevance: 0
+  };
+  const D_CHARACTER_MODE = {
+    className: "string",
+    begin: "'(" + escape_sequence_re + "|.)",
+    end: "'",
+    illegal: "."
+  };
+  const D_ESCAPE_SEQUENCE = {
+    begin: escape_sequence_re,
+    relevance: 0
+  };
+  const D_STRING_MODE = {
+    className: "string",
+    begin: '"',
+    contains: [D_ESCAPE_SEQUENCE],
+    end: '"[cwd]?'
+  };
+  const D_WYSIWYG_DELIMITED_STRING_MODE = {
+    className: "string",
+    begin: '[rq]"',
+    end: '"[cwd]?',
+    relevance: 5
+  };
+  const D_ALTERNATE_WYSIWYG_STRING_MODE = {
+    className: "string",
+    begin: "`",
+    end: "`[cwd]?"
+  };
+  const D_HEX_STRING_MODE = {
+    className: "string",
+    begin: 'x"[\\da-fA-F\\s\\n\\r]*"[cwd]?',
+    relevance: 10
+  };
+  const D_TOKEN_STRING_MODE = {
+    className: "string",
+    begin: 'q"\\{',
+    end: '\\}"'
+  };
+  const D_HASHBANG_MODE = {
+    className: "meta",
+    begin: "^#!",
+    end: "$",
+    relevance: 5
+  };
+  const D_SPECIAL_TOKEN_SEQUENCE_MODE = {
+    className: "meta",
+    begin: "#(line)",
+    end: "$",
+    relevance: 5
+  };
+  const D_ATTRIBUTE_MODE = {
+    className: "keyword",
+    begin: "@[a-zA-Z_][a-zA-Z_\\d]*"
+  };
+  const D_NESTING_COMMENT_MODE = hljs.COMMENT(
+    "\\/\\+",
+    "\\+\\/",
+    {
+      contains: ["self"],
+      relevance: 10
+    }
+  );
+  return {
+    name: "D",
+    keywords: D_KEYWORDS,
+    contains: [
+      hljs.C_LINE_COMMENT_MODE,
+      hljs.C_BLOCK_COMMENT_MODE,
+      D_NESTING_COMMENT_MODE,
+      D_HEX_STRING_MODE,
+      D_STRING_MODE,
+      D_WYSIWYG_DELIMITED_STRING_MODE,
+      D_ALTERNATE_WYSIWYG_STRING_MODE,
+      D_TOKEN_STRING_MODE,
+      D_FLOAT_MODE,
+      D_INTEGER_MODE,
+      D_CHARACTER_MODE,
+      D_HASHBANG_MODE,
+      D_SPECIAL_TOKEN_SEQUENCE_MODE,
+      D_ATTRIBUTE_MODE
+    ]
+  };
+}
+
+// es/languages/diff.js
+function diff(hljs) {
+  const regex = hljs.regex;
+  return {
+    name: "Diff",
+    aliases: ["patch"],
+    contains: [
+      {
+        className: "meta",
+        relevance: 10,
+        match: regex.either(
+          /^@@ +-\d+,\d+ +\+\d+,\d+ +@@/,
+          // @@ -1,2 +1,2 @@
+          /^@@ +-\d+ +\+\d+,\d+ +@@/,
+          // @@ -1 +1,2 @@
+          /^@@ +-\d+,\d+ +\+\d+ +@@/,
+          // @@ -1,2 +1 @@
+          /^@@ +-\d+ +\+\d+ +@@/,
+          // @@ -1 +1 @@
+          /^\*\*\* +\d+,\d+ +\*\*\*\*$/,
+          /^--- +\d+,\d+ +----$/
+        )
+      },
+      {
+        className: "comment",
+        variants: [
+          {
+            begin: regex.either(
+              /Index: /,
+              /^index/,
+              /={3,}/,
+              /^-{3}/,
+              /^\*{3} /,
+              /^\+{3}/,
+              /^diff --git/
+            ),
+            end: /$/
+          },
+          { match: /^\*{15}$/ }
+        ]
+      },
+      {
+        className: "addition",
+        begin: /^\+/,
+        end: /$/
+      },
+      {
+        className: "deletion",
+        begin: /^-/,
+        end: /$/
+      },
+      {
+        className: "addition",
+        begin: /^!/,
+        end: /$/
+      }
+    ]
+  };
+}
+
+// es/languages/ebnf.js
+function ebnf(hljs) {
+  const commentMode = hljs.COMMENT(/\(\*/, /\*\)/);
+  const nonTerminalMode = {
+    className: "attribute",
+    begin: /^[ ]*[a-zA-Z]+([\s_-]+[a-zA-Z]+)*/
+  };
+  const specialSequenceMode = {
+    className: "meta",
+    begin: /\?.*\?/
+  };
+  const ruleBodyMode = {
+    begin: /=/,
+    end: /[.;]/,
+    contains: [
+      commentMode,
+      specialSequenceMode,
+      {
+        // terminals
+        className: "string",
+        variants: [
+          hljs.APOS_STRING_MODE,
+          hljs.QUOTE_STRING_MODE,
+          {
+            begin: "`",
+            end: "`"
+          }
+        ]
+      }
+    ]
+  };
+  return {
+    name: "Extended Backus-Naur Form",
+    illegal: /\S/,
+    contains: [
+      commentMode,
+      nonTerminalMode,
+      ruleBodyMode
+    ]
+  };
+}
+
+// es/languages/fortran.js
+function fortran(hljs) {
+  const regex = hljs.regex;
+  const PARAMS = {
+    className: "params",
+    begin: "\\(",
+    end: "\\)"
+  };
+  const COMMENT = { variants: [
+    hljs.COMMENT("!", "$", { relevance: 0 }),
+    // allow FORTRAN 77 style comments
+    hljs.COMMENT("^C[ ]", "$", { relevance: 0 }),
+    hljs.COMMENT("^C$", "$", { relevance: 0 })
+  ] };
+  const OPTIONAL_NUMBER_SUFFIX = /(_[a-z_\d]+)?/;
+  const OPTIONAL_NUMBER_EXP = /([de][+-]?\d+)?/;
+  const NUMBER = {
+    className: "number",
+    variants: [
+      { begin: regex.concat(/\b\d+/, /\.(\d*)/, OPTIONAL_NUMBER_EXP, OPTIONAL_NUMBER_SUFFIX) },
+      { begin: regex.concat(/\b\d+/, OPTIONAL_NUMBER_EXP, OPTIONAL_NUMBER_SUFFIX) },
+      { begin: regex.concat(/\.\d+/, OPTIONAL_NUMBER_EXP, OPTIONAL_NUMBER_SUFFIX) }
+    ],
+    relevance: 0
+  };
+  const FUNCTION_DEF = {
+    className: "function",
+    beginKeywords: "subroutine function program",
+    illegal: "[${=\\n]",
+    contains: [
+      hljs.UNDERSCORE_TITLE_MODE,
+      PARAMS
+    ]
+  };
+  const STRING = {
+    className: "string",
+    relevance: 0,
+    variants: [
+      hljs.APOS_STRING_MODE,
+      hljs.QUOTE_STRING_MODE
+    ]
+  };
+  const KEYWORDS5 = [
+    "kind",
+    "do",
+    "concurrent",
+    "local",
+    "shared",
+    "while",
+    "private",
+    "call",
+    "intrinsic",
+    "where",
+    "elsewhere",
+    "type",
+    "endtype",
+    "endmodule",
+    "endselect",
+    "endinterface",
+    "end",
+    "enddo",
+    "endif",
+    "if",
+    "forall",
+    "endforall",
+    "only",
+    "contains",
+    "default",
+    "return",
+    "stop",
+    "then",
+    "block",
+    "endblock",
+    "endassociate",
+    "public",
+    "subroutine|10",
+    "function",
+    "program",
+    ".and.",
+    ".or.",
+    ".not.",
+    ".le.",
+    ".eq.",
+    ".ge.",
+    ".gt.",
+    ".lt.",
+    "goto",
+    "save",
+    "else",
+    "use",
+    "module",
+    "select",
+    "case",
+    "access",
+    "blank",
+    "direct",
+    "exist",
+    "file",
+    "fmt",
+    "form",
+    "formatted",
+    "iostat",
+    "name",
+    "named",
+    "nextrec",
+    "number",
+    "opened",
+    "rec",
+    "recl",
+    "sequential",
+    "status",
+    "unformatted",
+    "unit",
+    "continue",
+    "format",
+    "pause",
+    "cycle",
+    "exit",
+    "c_null_char",
+    "c_alert",
+    "c_backspace",
+    "c_form_feed",
+    "flush",
+    "wait",
+    "decimal",
+    "round",
+    "iomsg",
+    "synchronous",
+    "nopass",
+    "non_overridable",
+    "pass",
+    "protected",
+    "volatile",
+    "abstract",
+    "extends",
+    "import",
+    "non_intrinsic",
+    "value",
+    "deferred",
+    "generic",
+    "final",
+    "enumerator",
+    "class",
+    "associate",
+    "bind",
+    "enum",
+    "c_int",
+    "c_short",
+    "c_long",
+    "c_long_long",
+    "c_signed_char",
+    "c_size_t",
+    "c_int8_t",
+    "c_int16_t",
+    "c_int32_t",
+    "c_int64_t",
+    "c_int_least8_t",
+    "c_int_least16_t",
+    "c_int_least32_t",
+    "c_int_least64_t",
+    "c_int_fast8_t",
+    "c_int_fast16_t",
+    "c_int_fast32_t",
+    "c_int_fast64_t",
+    "c_intmax_t",
+    "C_intptr_t",
+    "c_float",
+    "c_double",
+    "c_long_double",
+    "c_float_complex",
+    "c_double_complex",
+    "c_long_double_complex",
+    "c_bool",
+    "c_char",
+    "c_null_ptr",
+    "c_null_funptr",
+    "c_new_line",
+    "c_carriage_return",
+    "c_horizontal_tab",
+    "c_vertical_tab",
+    "iso_c_binding",
+    "c_loc",
+    "c_funloc",
+    "c_associated",
+    "c_f_pointer",
+    "c_ptr",
+    "c_funptr",
+    "iso_fortran_env",
+    "character_storage_size",
+    "error_unit",
+    "file_storage_size",
+    "input_unit",
+    "iostat_end",
+    "iostat_eor",
+    "numeric_storage_size",
+    "output_unit",
+    "c_f_procpointer",
+    "ieee_arithmetic",
+    "ieee_support_underflow_control",
+    "ieee_get_underflow_mode",
+    "ieee_set_underflow_mode",
+    "newunit",
+    "contiguous",
+    "recursive",
+    "pad",
+    "position",
+    "action",
+    "delim",
+    "readwrite",
+    "eor",
+    "advance",
+    "nml",
+    "interface",
+    "procedure",
+    "namelist",
+    "include",
+    "sequence",
+    "elemental",
+    "pure",
+    "impure",
+    "integer",
+    "real",
+    "character",
+    "complex",
+    "logical",
+    "codimension",
+    "dimension",
+    "allocatable|10",
+    "parameter",
+    "external",
+    "implicit|10",
+    "none",
+    "double",
+    "precision",
+    "assign",
+    "intent",
+    "optional",
+    "pointer",
+    "target",
+    "in",
+    "out",
+    "common",
+    "equivalence",
+    "data"
+  ];
+  const LITERALS5 = [
+    ".False.",
+    ".True."
+  ];
+  const BUILT_INS5 = [
+    "alog",
+    "alog10",
+    "amax0",
+    "amax1",
+    "amin0",
+    "amin1",
+    "amod",
+    "cabs",
+    "ccos",
+    "cexp",
+    "clog",
+    "csin",
+    "csqrt",
+    "dabs",
+    "dacos",
+    "dasin",
+    "datan",
+    "datan2",
+    "dcos",
+    "dcosh",
+    "ddim",
+    "dexp",
+    "dint",
+    "dlog",
+    "dlog10",
+    "dmax1",
+    "dmin1",
+    "dmod",
+    "dnint",
+    "dsign",
+    "dsin",
+    "dsinh",
+    "dsqrt",
+    "dtan",
+    "dtanh",
+    "float",
+    "iabs",
+    "idim",
+    "idint",
+    "idnint",
+    "ifix",
+    "isign",
+    "max0",
+    "max1",
+    "min0",
+    "min1",
+    "sngl",
+    "algama",
+    "cdabs",
+    "cdcos",
+    "cdexp",
+    "cdlog",
+    "cdsin",
+    "cdsqrt",
+    "cqabs",
+    "cqcos",
+    "cqexp",
+    "cqlog",
+    "cqsin",
+    "cqsqrt",
+    "dcmplx",
+    "dconjg",
+    "derf",
+    "derfc",
+    "dfloat",
+    "dgamma",
+    "dimag",
+    "dlgama",
+    "iqint",
+    "qabs",
+    "qacos",
+    "qasin",
+    "qatan",
+    "qatan2",
+    "qcmplx",
+    "qconjg",
+    "qcos",
+    "qcosh",
+    "qdim",
+    "qerf",
+    "qerfc",
+    "qexp",
+    "qgamma",
+    "qimag",
+    "qlgama",
+    "qlog",
+    "qlog10",
+    "qmax1",
+    "qmin1",
+    "qmod",
+    "qnint",
+    "qsign",
+    "qsin",
+    "qsinh",
+    "qsqrt",
+    "qtan",
+    "qtanh",
+    "abs",
+    "acos",
+    "aimag",
+    "aint",
+    "anint",
+    "asin",
+    "atan",
+    "atan2",
+    "char",
+    "cmplx",
+    "conjg",
+    "cos",
+    "cosh",
+    "exp",
+    "ichar",
+    "index",
+    "int",
+    "log",
+    "log10",
+    "max",
+    "min",
+    "nint",
+    "sign",
+    "sin",
+    "sinh",
+    "sqrt",
+    "tan",
+    "tanh",
+    "print",
+    "write",
+    "dim",
+    "lge",
+    "lgt",
+    "lle",
+    "llt",
+    "mod",
+    "nullify",
+    "allocate",
+    "deallocate",
+    "adjustl",
+    "adjustr",
+    "all",
+    "allocated",
+    "any",
+    "associated",
+    "bit_size",
+    "btest",
+    "ceiling",
+    "count",
+    "cshift",
+    "date_and_time",
+    "digits",
+    "dot_product",
+    "eoshift",
+    "epsilon",
+    "exponent",
+    "floor",
+    "fraction",
+    "huge",
+    "iand",
+    "ibclr",
+    "ibits",
+    "ibset",
+    "ieor",
+    "ior",
+    "ishft",
+    "ishftc",
+    "lbound",
+    "len_trim",
+    "matmul",
+    "maxexponent",
+    "maxloc",
+    "maxval",
+    "merge",
+    "minexponent",
+    "minloc",
+    "minval",
+    "modulo",
+    "mvbits",
+    "nearest",
+    "pack",
+    "present",
+    "product",
+    "radix",
+    "random_number",
+    "random_seed",
+    "range",
+    "repeat",
+    "reshape",
+    "rrspacing",
+    "scale",
+    "scan",
+    "selected_int_kind",
+    "selected_real_kind",
+    "set_exponent",
+    "shape",
+    "size",
+    "spacing",
+    "spread",
+    "sum",
+    "system_clock",
+    "tiny",
+    "transpose",
+    "trim",
+    "ubound",
+    "unpack",
+    "verify",
+    "achar",
+    "iachar",
+    "transfer",
+    "dble",
+    "entry",
+    "dprod",
+    "cpu_time",
+    "command_argument_count",
+    "get_command",
+    "get_command_argument",
+    "get_environment_variable",
+    "is_iostat_end",
+    "ieee_arithmetic",
+    "ieee_support_underflow_control",
+    "ieee_get_underflow_mode",
+    "ieee_set_underflow_mode",
+    "is_iostat_eor",
+    "move_alloc",
+    "new_line",
+    "selected_char_kind",
+    "same_type_as",
+    "extends_type_of",
+    "acosh",
+    "asinh",
+    "atanh",
+    "bessel_j0",
+    "bessel_j1",
+    "bessel_jn",
+    "bessel_y0",
+    "bessel_y1",
+    "bessel_yn",
+    "erf",
+    "erfc",
+    "erfc_scaled",
+    "gamma",
+    "log_gamma",
+    "hypot",
+    "norm2",
+    "atomic_define",
+    "atomic_ref",
+    "execute_command_line",
+    "leadz",
+    "trailz",
+    "storage_size",
+    "merge_bits",
+    "bge",
+    "bgt",
+    "ble",
+    "blt",
+    "dshiftl",
+    "dshiftr",
+    "findloc",
+    "iall",
+    "iany",
+    "iparity",
+    "image_index",
+    "lcobound",
+    "ucobound",
+    "maskl",
+    "maskr",
+    "num_images",
+    "parity",
+    "popcnt",
+    "poppar",
+    "shifta",
+    "shiftl",
+    "shiftr",
+    "this_image",
+    "sync",
+    "change",
+    "team",
+    "co_broadcast",
+    "co_max",
+    "co_min",
+    "co_sum",
+    "co_reduce"
+  ];
+  return {
+    name: "Fortran",
+    case_insensitive: true,
+    aliases: [
+      "f90",
+      "f95"
+    ],
+    keywords: {
+      $pattern: /\b[a-z][a-z0-9_]+\b|\.[a-z][a-z0-9_]+\./,
+      keyword: KEYWORDS5,
+      literal: LITERALS5,
+      built_in: BUILT_INS5
+    },
+    illegal: /\/\*/,
+    contains: [
+      STRING,
+      FUNCTION_DEF,
+      // allow `C = value` for assignments so they aren't misdetected
+      // as Fortran 77 style comments
+      {
+        begin: /^C\s*=(?!=)/,
+        relevance: 0
+      },
+      COMMENT,
+      NUMBER
+    ]
+  };
+}
+
+// es/languages/fsharp.js
+function escape(value) {
+  return new RegExp(value.replace(/[-/\\^$*+?.()|[\]{}]/g, "\\$&"), "m");
+}
+function source(re) {
+  if (!re) return null;
+  if (typeof re === "string") return re;
+  return re.source;
+}
+function lookahead(re) {
+  return concat("(?=", re, ")");
+}
+function concat(...args) {
+  const joined = args.map((x) => source(x)).join("");
+  return joined;
+}
+function stripOptionsFromArgs(args) {
+  const opts = args[args.length - 1];
+  if (typeof opts === "object" && opts.constructor === Object) {
+    args.splice(args.length - 1, 1);
+    return opts;
+  } else {
+    return {};
+  }
+}
+function either(...args) {
+  const opts = stripOptionsFromArgs(args);
+  const joined = "(" + (opts.capture ? "" : "?:") + args.map((x) => source(x)).join("|") + ")";
+  return joined;
+}
+new RegExp(either(
+  /\[(?:[^\\\]]|\\.)*\]/,
+  // a character class, inside which ( and \ lose their meaning
+  /\(\?<(?![=!])[^>]+>/,
+  // a named capture group `(?<name>` (not a lookbehind `(?<=` / `(?<!`)
+  /\(\?'[^']+'/,
+  // a named capture group `(?'name'`
+  /\(\??/,
+  // an opening parenthesis, capturing or non-capturing / lookahead
+  /\\([1-9][0-9]*)/,
+  // a backreference like `\1`
+  /\\./
+  // any other escape sequence
+));
+function fsharp(hljs) {
+  const KEYWORDS5 = [
+    "abstract",
+    "and",
+    "as",
+    "assert",
+    "base",
+    "begin",
+    "class",
+    "default",
+    "delegate",
+    "do",
+    "done",
+    "downcast",
+    "downto",
+    "elif",
+    "else",
+    "end",
+    "exception",
+    "extern",
+    // "false", // literal
+    "finally",
+    "fixed",
+    "for",
+    "fun",
+    "function",
+    "global",
+    "if",
+    "in",
+    "inherit",
+    "inline",
+    "interface",
+    "internal",
+    "lazy",
+    "let",
+    "match",
+    "member",
+    "module",
+    "mutable",
+    "namespace",
+    "new",
+    // "not", // built_in
+    // "null", // literal
+    "of",
+    "open",
+    "or",
+    "override",
+    "private",
+    "public",
+    "rec",
+    "return",
+    "static",
+    "struct",
+    "then",
+    "to",
+    // "true", // literal
+    "try",
+    "type",
+    "upcast",
+    "use",
+    "val",
+    "void",
+    "when",
+    "while",
+    "with",
+    "yield"
+  ];
+  const BANG_KEYWORD_MODE = {
+    // monad builder keywords (matches before non-bang keywords)
+    scope: "keyword",
+    match: /\b(yield|return|let|do|match|use)!/
+  };
+  const PREPROCESSOR_KEYWORDS = [
+    "if",
+    "else",
+    "endif",
+    "line",
+    "nowarn",
+    "light",
+    "r",
+    "i",
+    "I",
+    "load",
+    "time",
+    "help",
+    "quit"
+  ];
+  const LITERALS5 = [
+    "true",
+    "false",
+    "null",
+    "Some",
+    "None",
+    "Ok",
+    "Error",
+    "infinity",
+    "infinityf",
+    "nan",
+    "nanf"
+  ];
+  const SPECIAL_IDENTIFIERS = [
+    "__LINE__",
+    "__SOURCE_DIRECTORY__",
+    "__SOURCE_FILE__"
+  ];
+  const KNOWN_TYPES = [
+    // basic types
+    "bool",
+    "byte",
+    "sbyte",
+    "int8",
+    "int16",
+    "int32",
+    "uint8",
+    "uint16",
+    "uint32",
+    "int",
+    "uint",
+    "int64",
+    "uint64",
+    "nativeint",
+    "unativeint",
+    "decimal",
+    "float",
+    "double",
+    "float32",
+    "single",
+    "char",
+    "string",
+    "unit",
+    "bigint",
+    // other native types or lowercase aliases
+    "option",
+    "voption",
+    "list",
+    "array",
+    "seq",
+    "byref",
+    "exn",
+    "inref",
+    "nativeptr",
+    "obj",
+    "outref",
+    "voidptr",
+    // other important FSharp types
+    "Result"
+  ];
+  const BUILTINS = [
+    // Somewhat arbitrary list of builtin functions and values.
+    // Most of them are declared in Microsoft.FSharp.Core
+    // I tried to stay relevant by adding only the most idiomatic
+    // and most used symbols that are not already declared as types.
+    "not",
+    "ref",
+    "raise",
+    "reraise",
+    "dict",
+    "readOnlyDict",
+    "set",
+    "get",
+    "enum",
+    "sizeof",
+    "typeof",
+    "typedefof",
+    "nameof",
+    "nullArg",
+    "invalidArg",
+    "invalidOp",
+    "id",
+    "fst",
+    "snd",
+    "ignore",
+    "lock",
+    "using",
+    "box",
+    "unbox",
+    "tryUnbox",
+    "printf",
+    "printfn",
+    "sprintf",
+    "eprintf",
+    "eprintfn",
+    "fprintf",
+    "fprintfn",
+    "failwith",
+    "failwithf"
+  ];
+  const ALL_KEYWORDS = {
+    keyword: KEYWORDS5,
+    literal: LITERALS5,
+    built_in: BUILTINS,
+    "variable.constant": SPECIAL_IDENTIFIERS
+  };
+  const ML_COMMENT = hljs.COMMENT(/\(\*(?!\))/, /\*\)/, {
+    contains: ["self"]
+  });
+  const COMMENT = {
+    variants: [
+      ML_COMMENT,
+      hljs.C_LINE_COMMENT_MODE
+    ]
+  };
+  const IDENTIFIER_RE = /[a-zA-Z_](\w|')*/;
+  const QUOTED_IDENTIFIER = {
+    scope: "variable",
+    begin: /``/,
+    end: /``/
+  };
+  const BEGIN_GENERIC_TYPE_SYMBOL_RE = /\B('|\^)/;
+  const GENERIC_TYPE_SYMBOL = {
+    scope: "symbol",
+    variants: [
+      // the type name is a quoted identifier:
+      { match: concat(BEGIN_GENERIC_TYPE_SYMBOL_RE, /``.*?``/) },
+      // the type name is a normal identifier (we don't use IDENTIFIER_RE because there cannot be another apostrophe here):
+      { match: concat(BEGIN_GENERIC_TYPE_SYMBOL_RE, hljs.UNDERSCORE_IDENT_RE) }
+    ],
+    relevance: 0
+  };
+  const makeOperatorMode = function({ includeEqual }) {
+    let allOperatorChars;
+    if (includeEqual)
+      allOperatorChars = "!%&*+-/<=>@^|~?";
+    else
+      allOperatorChars = "!%&*+-/<>@^|~?";
+    const OPERATOR_CHARS = Array.from(allOperatorChars);
+    const OPERATOR_CHAR_RE = concat("[", ...OPERATOR_CHARS.map(escape), "]");
+    const OPERATOR_CHAR_OR_DOT_RE = either(OPERATOR_CHAR_RE, /\./);
+    const OPERATOR_FIRST_CHAR_OF_MULTIPLE_RE = concat(OPERATOR_CHAR_OR_DOT_RE, lookahead(OPERATOR_CHAR_OR_DOT_RE));
+    const SYMBOLIC_OPERATOR_RE = either(
+      concat(OPERATOR_FIRST_CHAR_OF_MULTIPLE_RE, OPERATOR_CHAR_OR_DOT_RE, "*"),
+      // Matches at least 2 chars operators
+      concat(OPERATOR_CHAR_RE, "+")
+      // Matches at least one char operators
+    );
+    return {
+      scope: "operator",
+      match: either(
+        // symbolic operators:
+        SYMBOLIC_OPERATOR_RE,
+        // other symbolic keywords:
+        // Type casting and conversion operators:
+        /:\?>/,
+        /:\?/,
+        /:>/,
+        /:=/,
+        // Reference cell assignment
+        /::?/,
+        // : or ::
+        /\$/
+      ),
+      // A single $ can be used as an operator
+      relevance: 0
+    };
+  };
+  const OPERATOR = makeOperatorMode({ includeEqual: true });
+  const OPERATOR_WITHOUT_EQUAL = makeOperatorMode({ includeEqual: false });
+  const makeTypeAnnotationMode = function(prefix, prefixScope) {
+    return {
+      begin: concat(
+        // a type annotation is a
+        prefix,
+        // should be a colon or the 'of' keyword
+        lookahead(
+          // that has to be followed by
+          concat(
+            /\s*/,
+            // optional space
+            either(
+              // then either of:
+              /\w/,
+              // word
+              /'/,
+              // generic type name
+              /\^/,
+              // generic type name
+              /#/,
+              // flexible type name
+              /``/,
+              // quoted type name
+              /\(/,
+              // parens type expression
+              /{\|/
+              // anonymous type annotation
+            )
+          )
+        )
+      ),
+      beginScope: prefixScope,
+      // BUG: because ending with \n is necessary for some cases, multi-line type annotations are not properly supported.
+      // Examples where \n is required at the end:
+      // - abstract member definitions in classes: abstract Property : int * string
+      // - return type annotations: let f f' = f' () : returnTypeAnnotation
+      // - record fields definitions: { A : int \n B : string }
+      end: lookahead(
+        either(
+          /\n/,
+          /=/
+        )
+      ),
+      relevance: 0,
+      // we need the known types, and we need the type constraint keywords and literals. e.g.: when 'a : null
+      keywords: hljs.inherit(ALL_KEYWORDS, { type: KNOWN_TYPES }),
+      contains: [
+        COMMENT,
+        GENERIC_TYPE_SYMBOL,
+        hljs.inherit(QUOTED_IDENTIFIER, { scope: null }),
+        // match to avoid strange patterns inside that may break the parsing
+        OPERATOR_WITHOUT_EQUAL
+      ]
+    };
+  };
+  const TYPE_ANNOTATION = makeTypeAnnotationMode(/:/, "operator");
+  const DISCRIMINATED_UNION_TYPE_ANNOTATION = makeTypeAnnotationMode(/\bof\b/, "keyword");
+  const TYPE_DECLARATION = {
+    begin: [
+      /(^|\s+)/,
+      // prevents matching the following: `match s.stype with`
+      /type/,
+      /\s+/,
+      IDENTIFIER_RE
+    ],
+    beginScope: {
+      2: "keyword",
+      4: "title.class"
+    },
+    end: lookahead(/\(|=|$/),
+    keywords: ALL_KEYWORDS,
+    // match keywords in type constraints. e.g.: when 'a : null
+    contains: [
+      COMMENT,
+      hljs.inherit(QUOTED_IDENTIFIER, { scope: null }),
+      // match to avoid strange patterns inside that may break the parsing
+      GENERIC_TYPE_SYMBOL,
+      {
+        // For visual consistency, highlight type brackets as operators.
+        scope: "operator",
+        match: /<|>/
+      },
+      TYPE_ANNOTATION
+      // generic types can have constraints, which are type annotations. e.g. type MyType<'T when 'T : delegate<obj * string>> =
+    ]
+  };
+  const COMPUTATION_EXPRESSION = {
+    // computation expressions:
+    scope: "computation-expression",
+    // BUG: might conflict with record deconstruction. e.g. let f { Name = name } = name // will highlight f
+    match: /\b[_a-z]\w*(?=\s*\{)/
+  };
+  const PREPROCESSOR = {
+    // preprocessor directives and fsi commands:
+    begin: [
+      /^\s*/,
+      concat(/#/, either(...PREPROCESSOR_KEYWORDS)),
+      /\b/
+    ],
+    beginScope: { 2: "meta" },
+    end: lookahead(/\s|$/)
+  };
+  const NUMBER = {
+    variants: [
+      hljs.BINARY_NUMBER_MODE,
+      hljs.C_NUMBER_MODE
+    ]
+  };
+  const QUOTED_STRING = {
+    scope: "string",
+    begin: /"/,
+    end: /"/,
+    contains: [
+      hljs.BACKSLASH_ESCAPE
+    ]
+  };
+  const VERBATIM_STRING = {
+    scope: "string",
+    begin: /@"/,
+    end: /"/,
+    contains: [
+      {
+        match: /""/
+        // escaped "
+      },
+      hljs.BACKSLASH_ESCAPE
+    ]
+  };
+  const TRIPLE_QUOTED_STRING = {
+    scope: "string",
+    begin: /"""/,
+    end: /"""/,
+    relevance: 2
+  };
+  const SUBST = {
+    scope: "subst",
+    begin: /\{/,
+    end: /\}/,
+    keywords: ALL_KEYWORDS
+  };
+  const INTERPOLATED_STRING = {
+    scope: "string",
+    begin: /\$"/,
+    end: /"/,
+    contains: [
+      {
+        match: /\{\{/
+        // escaped {
+      },
+      {
+        match: /\}\}/
+        // escaped }
+      },
+      hljs.BACKSLASH_ESCAPE,
+      SUBST
+    ]
+  };
+  const INTERPOLATED_VERBATIM_STRING = {
+    scope: "string",
+    begin: /(\$@|@\$)"/,
+    end: /"/,
+    contains: [
+      {
+        match: /\{\{/
+        // escaped {
+      },
+      {
+        match: /\}\}/
+        // escaped }
+      },
+      {
+        match: /""/
+      },
+      hljs.BACKSLASH_ESCAPE,
+      SUBST
+    ]
+  };
+  const INTERPOLATED_TRIPLE_QUOTED_STRING = {
+    scope: "string",
+    begin: /\$"""/,
+    end: /"""/,
+    contains: [
+      {
+        match: /\{\{/
+        // escaped {
+      },
+      {
+        match: /\}\}/
+        // escaped }
+      },
+      SUBST
+    ],
+    relevance: 2
+  };
+  const CHAR_LITERAL = {
+    scope: "string",
+    match: concat(
+      /'/,
+      either(
+        /[^\\']/,
+        // either a single non escaped char...
+        /\\(?:.|\d{3}|x[a-fA-F\d]{2}|u[a-fA-F\d]{4}|U[a-fA-F\d]{8})/
+        // ...or an escape sequence
+      ),
+      /'/
+    )
+  };
+  SUBST.contains = [
+    INTERPOLATED_VERBATIM_STRING,
+    INTERPOLATED_STRING,
+    VERBATIM_STRING,
+    QUOTED_STRING,
+    CHAR_LITERAL,
+    BANG_KEYWORD_MODE,
+    COMMENT,
+    QUOTED_IDENTIFIER,
+    TYPE_ANNOTATION,
+    COMPUTATION_EXPRESSION,
+    PREPROCESSOR,
+    NUMBER,
+    GENERIC_TYPE_SYMBOL,
+    OPERATOR
+  ];
+  const STRING = {
+    variants: [
+      INTERPOLATED_TRIPLE_QUOTED_STRING,
+      INTERPOLATED_VERBATIM_STRING,
+      INTERPOLATED_STRING,
+      TRIPLE_QUOTED_STRING,
+      VERBATIM_STRING,
+      QUOTED_STRING,
+      CHAR_LITERAL
+    ]
+  };
+  return {
+    name: "F#",
+    aliases: [
+      "fs",
+      "f#"
+    ],
+    keywords: ALL_KEYWORDS,
+    illegal: /\/\*/,
+    classNameAliases: {
+      "computation-expression": "keyword"
+    },
+    contains: [
+      BANG_KEYWORD_MODE,
+      STRING,
+      COMMENT,
+      QUOTED_IDENTIFIER,
+      TYPE_DECLARATION,
+      {
+        // e.g. [<Attributes("")>] or [<``module``: MyCustomAttributeThatWorksOnModules>]
+        // or [<Sealed; NoEquality; NoComparison; CompiledName("FSharpAsync`1")>]
+        scope: "meta",
+        begin: /\[</,
+        end: />\]/,
+        relevance: 2,
+        contains: [
+          QUOTED_IDENTIFIER,
+          // can contain any constant value
+          TRIPLE_QUOTED_STRING,
+          VERBATIM_STRING,
+          QUOTED_STRING,
+          CHAR_LITERAL,
+          NUMBER
+        ]
+      },
+      DISCRIMINATED_UNION_TYPE_ANNOTATION,
+      TYPE_ANNOTATION,
+      COMPUTATION_EXPRESSION,
+      PREPROCESSOR,
+      NUMBER,
+      GENERIC_TYPE_SYMBOL,
+      OPERATOR
+    ]
+  };
+}
+
+// es/languages/gherkin.js
+var VARIABLE = {
+  scope: "variable",
+  begin: /<[^>\s]+>/
+};
+var LINE_START = /^[ \t]*/;
+function gherkin(hljs) {
+  const STEP_KEYWORDS = {
+    begin: [
+      LINE_START,
+      /\b(?:Given|When|Then|And|But)\b/
+    ],
+    beginScope: {
+      2: "keyword"
+    },
+    end: /$/,
+    contains: [
+      VARIABLE,
+      hljs.QUOTE_STRING_MODE
+    ]
+  };
+  const STAR_STEP = {
+    begin: [
+      LINE_START,
+      /\*(?=[ \t])/
+    ],
+    beginScope: {
+      2: "keyword"
+    },
+    end: /$/,
+    contains: [
+      VARIABLE,
+      hljs.QUOTE_STRING_MODE
+    ]
+  };
+  return {
+    name: "Gherkin",
+    aliases: ["feature"],
+    // No global keywords — they are line-head structural tokens only
+    contains: [
+      {
+        scope: "comment",
+        begin: /^[ \t]*#/,
+        end: /$/
+      },
+      {
+        // One or more tags on a line (after optional indent)
+        begin: [
+          LINE_START,
+          /@[^@\s]+(?:[ \t]+@[^@\s]+)*/
+        ],
+        beginScope: {
+          2: "meta"
+        }
+      },
+      {
+        scope: "string",
+        variants: [
+          {
+            // Optional content type after opener, e.g. """markdown
+            // Closer must be alone on the line (indent + delimiter only).
+            begin: /^[ \t]*"""\w*/,
+            end: /^[ \t]*"""[ \t]*$/
+          },
+          {
+            begin: /^[ \t]*```\w*/,
+            end: /^[ \t]*```[ \t]*$/
+          }
+        ]
+      },
+      {
+        // "Business Need" and "Ability" are English dialect aliases, not primary keywords:
+        // https://cucumber.io/docs/gherkin/languages/#gherkin-dialect-en-content
+        begin: [
+          LINE_START,
+          /(Feature|Business Need|Ability|Rule|Examples?|Scenario(?:s| Outline| Template)?|Background)/,
+          /:/
+        ],
+        beginScope: {
+          2: "keyword",
+          3: "punctuation"
+        },
+        end: /$/,
+        contains: [
+          VARIABLE,
+          hljs.QUOTE_STRING_MODE
+        ]
+      },
+      STEP_KEYWORDS,
+      STAR_STEP,
+      {
+        // Data tables: line-head `| … |` rows (Gherkin secondary keyword)
+        begin: /^[ \t]*\|/,
+        end: /$/,
+        contains: [
+          VARIABLE,
+          {
+            // Text runs between pipes; `<vars>` matched first above
+            scope: "string",
+            match: /[^|<\n]+/
+          }
+        ]
+      }
+    ]
+  };
+}
+
+// es/languages/haxe.js
+function haxe(hljs) {
+  const IDENT_RE3 = "[a-zA-Z_$][a-zA-Z0-9_$]*";
+  const HAXE_NUMBER_RE = /(-?)(\b0[xX][a-fA-F0-9_]+|(\b\d+(\.[\d_]*)?|\.[\d_]+)(([eE][-+]?\d+)|i32|u32|i64|f64)?)/;
+  const HAXE_BASIC_TYPES = "Int Float String Bool Dynamic Void Array ";
+  return {
+    name: "Haxe",
+    aliases: ["hx"],
+    keywords: {
+      keyword: "abstract break case cast catch continue default do dynamic else enum extern final for function here if import in inline is macro never new override package private get set public return static super switch this throw trace try typedef untyped using var while " + HAXE_BASIC_TYPES,
+      built_in: "trace this",
+      literal: "true false null _"
+    },
+    contains: [
+      {
+        className: "string",
+        // interpolate-able strings
+        begin: "'",
+        end: "'",
+        contains: [
+          hljs.BACKSLASH_ESCAPE,
+          {
+            className: "subst",
+            // interpolation
+            begin: /\$\{/,
+            end: /\}/
+          },
+          {
+            className: "subst",
+            // interpolation
+            begin: /\$/,
+            end: /\W\}/
+          }
+        ]
+      },
+      hljs.QUOTE_STRING_MODE,
+      hljs.C_LINE_COMMENT_MODE,
+      hljs.C_BLOCK_COMMENT_MODE,
+      {
+        className: "number",
+        begin: HAXE_NUMBER_RE,
+        relevance: 0
+      },
+      {
+        className: "variable",
+        begin: "\\$" + IDENT_RE3
+      },
+      {
+        className: "meta",
+        // compiler meta
+        begin: /@:?/,
+        end: /\(|$/,
+        excludeEnd: true
+      },
+      {
+        className: "meta",
+        // compiler conditionals
+        begin: "#",
+        end: "$",
+        keywords: { keyword: "if else elseif end error" }
+      },
+      {
+        className: "type",
+        // function types
+        begin: /:[ \t]*/,
+        end: /[^A-Za-z0-9_ \t\->]/,
+        excludeBegin: true,
+        excludeEnd: true,
+        relevance: 0
+      },
+      {
+        className: "type",
+        // types
+        begin: /:[ \t]*/,
+        end: /\W/,
+        excludeBegin: true,
+        excludeEnd: true
+      },
+      {
+        className: "type",
+        // instantiation
+        beginKeywords: "new",
+        end: /\W/,
+        excludeBegin: true,
+        excludeEnd: true
+      },
+      {
+        className: "title.class",
+        // enums
+        beginKeywords: "enum",
+        end: /\{/,
+        contains: [hljs.TITLE_MODE]
+      },
+      {
+        className: "title.class",
+        // abstracts
+        begin: "\\babstract\\b(?=\\s*" + hljs.IDENT_RE + "\\s*\\()",
+        end: /[\{$]/,
+        contains: [
+          {
+            className: "type",
+            begin: /\(/,
+            end: /\)/,
+            excludeBegin: true,
+            excludeEnd: true
+          },
+          {
+            className: "type",
+            begin: /from +/,
+            end: /\W/,
+            excludeBegin: true,
+            excludeEnd: true
+          },
+          {
+            className: "type",
+            begin: /to +/,
+            end: /\W/,
+            excludeBegin: true,
+            excludeEnd: true
+          },
+          hljs.TITLE_MODE
+        ],
+        keywords: { keyword: "abstract from to" }
+      },
+      {
+        className: "title.class",
+        // classes
+        begin: /\b(class|interface) +/,
+        end: /[\{$]/,
+        excludeEnd: true,
+        keywords: "class interface",
+        contains: [
+          {
+            className: "keyword",
+            begin: /\b(extends|implements) +/,
+            keywords: "extends implements",
+            contains: [
+              {
+                className: "type",
+                begin: hljs.IDENT_RE,
+                relevance: 0
+              }
+            ]
+          },
+          hljs.TITLE_MODE
+        ]
+      },
+      {
+        className: "title.function",
+        beginKeywords: "function",
+        end: /\(/,
+        excludeEnd: true,
+        illegal: /\S/,
+        contains: [hljs.TITLE_MODE]
+      }
+    ],
+    illegal: /<\//
+  };
+}
+
+// es/languages/http.js
+function http(hljs) {
+  const regex = hljs.regex;
+  const VERSION = "HTTP/([32]|1\\.[01])";
+  const HEADER_NAME = /[A-Za-z][A-Za-z0-9-]*/;
+  const HEADER = {
+    className: "attribute",
+    begin: regex.concat("^", HEADER_NAME, "(?=\\:\\s)"),
+    starts: { contains: [
+      {
+        className: "punctuation",
+        begin: /: /,
+        relevance: 0,
+        starts: {
+          end: "$",
+          relevance: 0
+        }
+      }
+    ] }
+  };
+  const HEADERS_AND_BODY = [
+    HEADER,
+    {
+      begin: "\\n\\n",
+      starts: {
+        subLanguage: [],
+        endsWithParent: true
+      }
+    }
+  ];
+  return {
+    name: "HTTP",
+    aliases: ["https"],
+    illegal: /\S/,
+    contains: [
+      // response
+      {
+        begin: "^(?=" + VERSION + " \\d{3})",
+        end: /$/,
+        contains: [
+          {
+            className: "meta",
+            begin: VERSION
+          },
+          {
+            className: "number",
+            begin: "\\b\\d{3}\\b"
+          }
+        ],
+        starts: {
+          end: /\b\B/,
+          illegal: /\S/,
+          contains: HEADERS_AND_BODY
+        }
+      },
+      // request
+      {
+        begin: "(?=^[A-Z]+ (.*?) " + VERSION + "$)",
+        end: /$/,
+        contains: [
+          {
+            className: "string",
+            begin: " ",
+            end: " ",
+            excludeBegin: true,
+            excludeEnd: true
+          },
+          {
+            className: "meta",
+            begin: VERSION
+          },
+          {
+            className: "keyword",
+            begin: "[A-Z]+"
+          }
+        ],
+        starts: {
+          end: /\b\B/,
+          illegal: /\S/,
+          contains: HEADERS_AND_BODY
+        }
+      },
+      // to allow headers to work even without a preamble
+      hljs.inherit(HEADER, { relevance: 0 })
+    ]
+  };
+}
+
+// es/languages/kotlin.js
+var decimalDigits3 = "[0-9](_*[0-9])*";
+var frac3 = `\\.(${decimalDigits3})`;
+var hexDigits3 = "[0-9a-fA-F](_*[0-9a-fA-F])*";
+var NUMERIC3 = {
+  className: "number",
+  variants: [
+    // DecimalFloatingPointLiteral
+    // including ExponentPart
+    { begin: `(\\b(${decimalDigits3})((${frac3})|\\.)?|(${frac3}))[eE][+-]?(${decimalDigits3})[fFdD]?\\b` },
+    // excluding ExponentPart
+    { begin: `\\b(${decimalDigits3})((${frac3})[fFdD]?\\b|\\.([fFdD]\\b)?)` },
+    { begin: `(${frac3})[fFdD]?\\b` },
+    { begin: `\\b(${decimalDigits3})[fFdD]\\b` },
+    // HexadecimalFloatingPointLiteral
+    { begin: `\\b0[xX]((${hexDigits3})\\.?|(${hexDigits3})?\\.(${hexDigits3}))[pP][+-]?(${decimalDigits3})[fFdD]?\\b` },
+    // DecimalIntegerLiteral
+    { begin: "\\b(0|[1-9](_*[0-9])*)[lL]?\\b" },
+    // HexIntegerLiteral
+    { begin: `\\b0[xX](${hexDigits3})[lL]?\\b` },
+    // OctalIntegerLiteral
+    { begin: "\\b0(_*[0-7])*[lL]?\\b" },
+    // BinaryIntegerLiteral
+    { begin: "\\b0[bB][01](_*[01])*[lL]?\\b" }
+  ],
+  relevance: 0
+};
+function kotlin(hljs) {
+  const KEYWORDS5 = {
+    keyword: "abstract as val var vararg get set class object open private protected public noinline crossinline dynamic final enum if else do while for when throw try catch finally import package is in fun override companion reified inline lateinit init interface annotation data sealed internal infix operator out by constructor super tailrec where const inner suspend typealias external expect actual",
+    built_in: "Byte Short Char Int Long Boolean Float Double Void Unit Nothing",
+    literal: "true false null"
+  };
+  const KEYWORDS_WITH_LABEL = {
+    className: "keyword",
+    begin: /\b(break|continue|return|this)\b/,
+    starts: { contains: [
+      {
+        className: "symbol",
+        begin: /@\w+/
+      }
+    ] }
+  };
+  const LABEL = {
+    className: "symbol",
+    begin: hljs.UNDERSCORE_IDENT_RE + "@"
+  };
+  const SUBST = {
+    className: "subst",
+    begin: /\$\{/,
+    end: /\}/,
+    contains: [hljs.C_NUMBER_MODE]
+  };
+  const VARIABLE2 = {
+    className: "variable",
+    begin: "\\$" + hljs.UNDERSCORE_IDENT_RE
+  };
+  const STRING = {
+    className: "string",
+    variants: [
+      {
+        begin: '"""',
+        end: '"""(?=[^"])',
+        contains: [
+          VARIABLE2,
+          SUBST
+        ]
+      },
+      // Can't use built-in modes easily, as we want to use STRING in the meta
+      // context as 'meta-string' and there's no syntax to remove explicitly set
+      // classNames in built-in modes.
+      {
+        begin: "'",
+        end: "'",
+        illegal: /\n/,
+        contains: [hljs.BACKSLASH_ESCAPE]
+      },
+      {
+        begin: '"',
+        end: '"',
+        illegal: /\n/,
+        contains: [
+          hljs.BACKSLASH_ESCAPE,
+          VARIABLE2,
+          SUBST
+        ]
+      }
+    ]
+  };
+  SUBST.contains.push(STRING);
+  const ANNOTATION_USE_SITE = {
+    className: "meta",
+    begin: "@(?:file|property|field|get|set|receiver|param|setparam|delegate)\\s*:(?:\\s*" + hljs.UNDERSCORE_IDENT_RE + ")?"
+  };
+  const ANNOTATION = {
+    className: "meta",
+    begin: "@" + hljs.UNDERSCORE_IDENT_RE,
+    contains: [
+      {
+        begin: /\(/,
+        end: /\)/,
+        contains: [
+          hljs.inherit(STRING, { className: "string" }),
+          "self"
+        ]
+      }
+    ]
+  };
+  const KOTLIN_NUMBER_MODE = NUMERIC3;
+  const KOTLIN_NESTED_COMMENT = hljs.COMMENT(
+    "/\\*",
+    "\\*/",
+    { contains: [hljs.C_BLOCK_COMMENT_MODE] }
+  );
+  const KOTLIN_PAREN_TYPE = { variants: [
+    {
+      className: "type",
+      begin: hljs.UNDERSCORE_IDENT_RE
+    },
+    {
+      begin: /\(/,
+      end: /\)/,
+      contains: []
+      // defined later
+    }
+  ] };
+  const KOTLIN_PAREN_TYPE2 = KOTLIN_PAREN_TYPE;
+  KOTLIN_PAREN_TYPE2.variants[1].contains = [KOTLIN_PAREN_TYPE];
+  KOTLIN_PAREN_TYPE.variants[1].contains = [KOTLIN_PAREN_TYPE2];
+  return {
+    name: "Kotlin",
+    aliases: [
+      "kt",
+      "kts",
+      "ktm",
+      "ktx"
+    ],
+    keywords: KEYWORDS5,
+    contains: [
+      hljs.COMMENT(
+        "/\\*\\*",
+        "\\*/",
+        {
+          relevance: 0,
+          contains: [
+            {
+              className: "doctag",
+              begin: "@[A-Za-z]+"
+            }
+          ]
+        }
+      ),
+      hljs.C_LINE_COMMENT_MODE,
+      KOTLIN_NESTED_COMMENT,
+      KEYWORDS_WITH_LABEL,
+      LABEL,
+      ANNOTATION_USE_SITE,
+      ANNOTATION,
+      {
+        className: "function",
+        beginKeywords: "fun",
+        end: "[(]|$",
+        returnBegin: true,
+        excludeEnd: true,
+        keywords: KEYWORDS5,
+        relevance: 5,
+        contains: [
+          {
+            begin: hljs.UNDERSCORE_IDENT_RE + "\\s*\\(",
+            returnBegin: true,
+            relevance: 0,
+            contains: [hljs.UNDERSCORE_TITLE_MODE]
+          },
+          {
+            className: "type",
+            begin: /</,
+            end: />/,
+            keywords: "reified",
+            relevance: 0
+          },
+          {
+            className: "params",
+            begin: /\(/,
+            end: /\)/,
+            endsParent: true,
+            keywords: KEYWORDS5,
+            relevance: 0,
+            contains: [
+              {
+                begin: /:/,
+                end: /[=,\/]/,
+                endsWithParent: true,
+                contains: [
+                  KOTLIN_PAREN_TYPE,
+                  hljs.C_LINE_COMMENT_MODE,
+                  KOTLIN_NESTED_COMMENT
+                ],
+                relevance: 0
+              },
+              hljs.C_LINE_COMMENT_MODE,
+              KOTLIN_NESTED_COMMENT,
+              ANNOTATION_USE_SITE,
+              ANNOTATION,
+              STRING,
+              hljs.C_NUMBER_MODE
+            ]
+          },
+          KOTLIN_NESTED_COMMENT
+        ]
+      },
+      {
+        begin: [
+          /class|interface|trait/,
+          /\s+/,
+          hljs.UNDERSCORE_IDENT_RE
+        ],
+        beginScope: {
+          3: "title.class"
+        },
+        keywords: "class interface trait",
+        end: /[:\{(]|$/,
+        excludeEnd: true,
+        illegal: "extends implements",
+        contains: [
+          { beginKeywords: "public protected internal private constructor" },
+          hljs.UNDERSCORE_TITLE_MODE,
+          {
+            className: "type",
+            begin: /</,
+            end: />/,
+            excludeBegin: true,
+            excludeEnd: true,
+            relevance: 0
+          },
+          {
+            className: "type",
+            begin: /[,:]\s*/,
+            end: /[<\(,){\s]|$/,
+            excludeBegin: true,
+            returnEnd: true
+          },
+          ANNOTATION_USE_SITE,
+          ANNOTATION
+        ]
+      },
+      STRING,
+      {
+        className: "meta",
+        begin: "^#!/usr/bin/env",
+        end: "$",
+        illegal: "\n"
+      },
+      KOTLIN_NUMBER_MODE
+    ]
+  };
+}
+
+// es/languages/livescript.js
+var KEYWORDS4 = [
+  "as",
+  // for exports
+  "in",
+  "of",
+  "if",
+  "for",
+  "while",
+  "finally",
+  "var",
+  "new",
+  "function",
+  "do",
+  "return",
+  "void",
+  "else",
+  "break",
+  "catch",
+  "instanceof",
+  "with",
+  "throw",
+  "case",
+  "default",
+  "try",
+  "switch",
+  "continue",
+  "typeof",
+  "delete",
+  "let",
+  "yield",
+  "const",
+  "class",
+  // JS handles these with a special rule
+  // "get",
+  // "set",
+  "debugger",
+  "async",
+  "await",
+  "static",
+  "import",
+  "from",
+  "export",
+  "extends",
+  // It's reached stage 3, which is "recommended for implementation":
+  "using"
+];
+var LITERALS4 = [
+  "true",
+  "false",
+  "null",
+  "undefined",
+  "NaN",
+  "Infinity"
+];
+var TYPES4 = [
+  // Fundamental objects
+  "Object",
+  "Function",
+  "Boolean",
+  "Symbol",
+  // numbers and dates
+  "Math",
+  "Date",
+  "Number",
+  "BigInt",
+  // text
+  "String",
+  "RegExp",
+  // Indexed collections
+  "Array",
+  "Float32Array",
+  "Float64Array",
+  "Int8Array",
+  "Uint8Array",
+  "Uint8ClampedArray",
+  "Int16Array",
+  "Int32Array",
+  "Uint16Array",
+  "Uint32Array",
+  "BigInt64Array",
+  "BigUint64Array",
+  // Keyed collections
+  "Set",
+  "Map",
+  "WeakSet",
+  "WeakMap",
+  // Structured data
+  "ArrayBuffer",
+  "SharedArrayBuffer",
+  "Atomics",
+  "DataView",
+  "JSON",
+  // Control abstraction objects
+  "Promise",
+  "Generator",
+  "GeneratorFunction",
+  "AsyncFunction",
+  // Reflection
+  "Reflect",
+  "Proxy",
+  // Internationalization
+  "Intl",
+  // WebAssembly
+  "WebAssembly"
+];
+var ERROR_TYPES4 = [
+  "Error",
+  "EvalError",
+  "InternalError",
+  "RangeError",
+  "ReferenceError",
+  "SyntaxError",
+  "TypeError",
+  "URIError"
+];
+var BUILT_IN_GLOBALS4 = [
+  "setInterval",
+  "setTimeout",
+  "clearInterval",
+  "clearTimeout",
+  "require",
+  "exports",
+  "eval",
+  "isFinite",
+  "isNaN",
+  "parseFloat",
+  "parseInt",
+  "decodeURI",
+  "decodeURIComponent",
+  "encodeURI",
+  "encodeURIComponent",
+  "escape",
+  "unescape"
+];
+var BUILT_INS4 = [].concat(
+  BUILT_IN_GLOBALS4,
+  TYPES4,
+  ERROR_TYPES4
+);
+function livescript(hljs) {
+  const LIVESCRIPT_BUILT_INS = [
+    "npm",
+    "print"
+  ];
+  const LIVESCRIPT_LITERALS = [
+    "yes",
+    "no",
+    "on",
+    "off",
+    "it",
+    "that",
+    "void"
+  ];
+  const LIVESCRIPT_KEYWORDS = [
+    "then",
+    "unless",
+    "until",
+    "loop",
+    "of",
+    "by",
+    "when",
+    "and",
+    "or",
+    "is",
+    "isnt",
+    "not",
+    "it",
+    "that",
+    "otherwise",
+    "from",
+    "to",
+    "til",
+    "fallthrough",
+    "case",
+    "enum",
+    "native",
+    "list",
+    "map",
+    "__hasProp",
+    "__extends",
+    "__slice",
+    "__bind",
+    "__indexOf"
+  ];
+  const KEYWORDS$1 = {
+    keyword: KEYWORDS4.concat(LIVESCRIPT_KEYWORDS),
+    literal: LITERALS4.concat(LIVESCRIPT_LITERALS),
+    built_in: BUILT_INS4.concat(LIVESCRIPT_BUILT_INS)
+  };
+  const JS_IDENT_RE = "[A-Za-z$_](?:-[0-9A-Za-z$_]|[0-9A-Za-z$_])*";
+  const TITLE = hljs.inherit(hljs.TITLE_MODE, { begin: JS_IDENT_RE });
+  const SUBST = {
+    className: "subst",
+    begin: /#\{/,
+    end: /\}/,
+    keywords: KEYWORDS$1
+  };
+  const SUBST_SIMPLE = {
+    className: "subst",
+    begin: /#[A-Za-z$_]/,
+    end: /(?:-[0-9A-Za-z$_]|[0-9A-Za-z$_])*/,
+    keywords: KEYWORDS$1
+  };
+  const EXPRESSIONS = [
+    hljs.BINARY_NUMBER_MODE,
+    {
+      className: "number",
+      begin: "(\\b0[xX][a-fA-F0-9_]+)|(\\b\\d(\\d|_\\d)*(\\.(\\d(\\d|_\\d)*)?)?(_*[eE]([-+]\\d(_\\d|\\d)*)?)?[_a-z]*)",
+      relevance: 0,
+      starts: {
+        end: "(\\s*/)?",
+        relevance: 0
+      }
+      // a number tries to eat the following slash to prevent treating it as a regexp
+    },
+    {
+      className: "string",
+      variants: [
+        {
+          begin: /'''/,
+          end: /'''/,
+          contains: [hljs.BACKSLASH_ESCAPE]
+        },
+        {
+          begin: /'/,
+          end: /'/,
+          contains: [hljs.BACKSLASH_ESCAPE]
+        },
+        {
+          begin: /"""/,
+          end: /"""/,
+          contains: [
+            hljs.BACKSLASH_ESCAPE,
+            SUBST,
+            SUBST_SIMPLE
+          ]
+        },
+        {
+          begin: /"/,
+          end: /"/,
+          contains: [
+            hljs.BACKSLASH_ESCAPE,
+            SUBST,
+            SUBST_SIMPLE
+          ]
+        },
+        {
+          begin: /\\/,
+          end: /(\s|$)/,
+          excludeEnd: true
+        }
+      ]
+    },
+    {
+      className: "regexp",
+      variants: [
+        {
+          begin: "//",
+          end: "//[gim]*",
+          contains: [
+            SUBST,
+            hljs.HASH_COMMENT_MODE
+          ]
+        },
+        {
+          // regex can't start with space to parse x / 2 / 3 as two divisions
+          // regex can't start with *, and it supports an "illegal" in the main mode
+          begin: /\/(?![ *])(\\.|[^\\\n])*?\/[gim]*(?=\W)/
+        }
+      ]
+    },
+    { begin: "@" + JS_IDENT_RE },
+    {
+      begin: "``",
+      end: "``",
+      excludeBegin: true,
+      excludeEnd: true,
+      subLanguage: "javascript"
+    }
+  ];
+  SUBST.contains = EXPRESSIONS;
+  const PARAMS = {
+    className: "params",
+    begin: "\\(",
+    returnBegin: true,
+    /* We need another contained nameless mode to not have every nested
+    pair of parens to be called "params" */
+    contains: [
+      {
+        begin: /\(/,
+        end: /\)/,
+        keywords: KEYWORDS$1,
+        contains: ["self"].concat(EXPRESSIONS)
+      }
+    ]
+  };
+  const SYMBOLS = { begin: "(#=>|=>|\\|>>|-?->|!->)" };
+  const CLASS_DEFINITION = {
+    variants: [
+      { match: [
+        /class\s+/,
+        JS_IDENT_RE,
+        /\s+extends\s+/,
+        JS_IDENT_RE
+      ] },
+      { match: [
+        /class\s+/,
+        JS_IDENT_RE
+      ] }
+    ],
+    scope: {
+      2: "title.class",
+      4: "title.class.inherited"
+    },
+    keywords: KEYWORDS$1
+  };
+  return {
+    name: "LiveScript",
+    aliases: ["ls"],
+    keywords: KEYWORDS$1,
+    illegal: /\/\*/,
+    contains: EXPRESSIONS.concat([
+      hljs.COMMENT("\\/\\*", "\\*\\/"),
+      hljs.HASH_COMMENT_MODE,
+      SYMBOLS,
+      // relevance booster
+      {
+        className: "function",
+        contains: [
+          TITLE,
+          PARAMS
+        ],
+        returnBegin: true,
+        variants: [
+          {
+            begin: "(" + JS_IDENT_RE + "\\s*(?:=|:=)\\s*)?(\\(.*\\)\\s*)?\\B->\\*?",
+            end: "->\\*?"
+          },
+          {
+            begin: "(" + JS_IDENT_RE + "\\s*(?:=|:=)\\s*)?!?(\\(.*\\)\\s*)?\\B[-~]{1,2}>\\*?",
+            end: "[-~]{1,2}>\\*?"
+          },
+          {
+            begin: "(" + JS_IDENT_RE + "\\s*(?:=|:=)\\s*)?(\\(.*\\)\\s*)?\\B!?[-~]{1,2}>\\*?",
+            end: "!?[-~]{1,2}>\\*?"
+          }
+        ]
+      },
+      CLASS_DEFINITION,
+      {
+        begin: JS_IDENT_RE + ":",
+        end: ":",
+        returnBegin: true,
+        returnEnd: true,
+        relevance: 0
+      }
+    ])
+  };
+}
+
+// es/languages/lua.js
+function lua(hljs) {
+  const OPENING_LONG_BRACKET = "\\[=*\\[";
+  const CLOSING_LONG_BRACKET = "\\]=*\\]";
+  const LONG_BRACKETS = {
+    begin: OPENING_LONG_BRACKET,
+    end: CLOSING_LONG_BRACKET,
+    contains: ["self"]
+  };
+  const COMMENTS = [
+    hljs.COMMENT("--(?!" + OPENING_LONG_BRACKET + ")", "$"),
+    hljs.COMMENT(
+      "--" + OPENING_LONG_BRACKET,
+      CLOSING_LONG_BRACKET,
+      {
+        contains: [LONG_BRACKETS],
+        relevance: 10
+      }
+    )
+  ];
+  return {
+    name: "Lua",
+    aliases: ["pluto"],
+    keywords: {
+      $pattern: hljs.UNDERSCORE_IDENT_RE,
+      literal: "true false nil",
+      keyword: "and break do else elseif end for goto if in local global not or repeat return then until while",
+      built_in: (
+        // Metatags and globals:
+        "_G _ENV _VERSION __index __newindex __mode __call __metatable __tostring __len __gc __add __sub __mul __div __mod __pow __concat __unm __eq __lt __le assert collectgarbage dofile error getfenv getmetatable ipairs load loadfile loadstring module next pairs pcall print rawequal rawget rawset require select setfenv setmetatable tonumber tostring type unpack xpcall arg self coroutine resume yield status wrap create running debug getupvalue debug sethook getmetatable gethook setmetatable setlocal traceback setfenv getinfo setupvalue getlocal getregistry getfenv io lines write close flush open output type read stderr stdin input stdout popen tmpfile math log max acos huge ldexp pi cos tanh pow deg tan cosh sinh random randomseed frexp ceil floor rad abs sqrt modf asin min mod fmod log10 atan2 exp sin atan os exit setlocale date getenv difftime remove time clock tmpname rename execute package preload loadlib loaded loaders cpath config path seeall string sub upper len gfind rep find match char dump gmatch reverse byte format gsub lower table setn insert getn foreachi maxn foreach concat sort remove"
+      )
+    },
+    contains: COMMENTS.concat([
+      {
+        className: "function",
+        beginKeywords: "function",
+        end: "\\)",
+        contains: [
+          hljs.inherit(hljs.TITLE_MODE, { begin: "([_a-zA-Z]\\w*\\.)*([_a-zA-Z]\\w*:)?[_a-zA-Z]\\w*" }),
+          {
+            className: "params",
+            begin: "\\(",
+            endsWithParent: true,
+            contains: COMMENTS
+          }
+        ].concat(COMMENTS)
+      },
+      hljs.C_NUMBER_MODE,
+      hljs.APOS_STRING_MODE,
+      hljs.QUOTE_STRING_MODE,
+      {
+        className: "string",
+        begin: OPENING_LONG_BRACKET,
+        end: CLOSING_LONG_BRACKET,
+        contains: [LONG_BRACKETS],
+        relevance: 5
+      }
+    ])
+  };
+}
+
+// es/languages/mathematica.js
+var SYSTEM_SYMBOLS = [
+  "AASTriangle",
+  "AbelianGroup",
+  "Abort",
+  "AbortKernels",
+  "AbortProtect",
+  "AbortScheduledTask",
+  "Above",
+  "Abs",
+  "AbsArg",
+  "AbsArgPlot",
+  "Absolute",
+  "AbsoluteCorrelation",
+  "AbsoluteCorrelationFunction",
+  "AbsoluteCurrentValue",
+  "AbsoluteDashing",
+  "AbsoluteFileName",
+  "AbsoluteOptions",
+  "AbsolutePointSize",
+  "AbsoluteThickness",
+  "AbsoluteTime",
+  "AbsoluteTiming",
+  "AcceptanceThreshold",
+  "AccountingForm",
+  "Accumulate",
+  "Accuracy",
+  "AccuracyGoal",
+  "AcousticAbsorbingValue",
+  "AcousticImpedanceValue",
+  "AcousticNormalVelocityValue",
+  "AcousticPDEComponent",
+  "AcousticPressureCondition",
+  "AcousticRadiationValue",
+  "AcousticSoundHardValue",
+  "AcousticSoundSoftCondition",
+  "ActionDelay",
+  "ActionMenu",
+  "ActionMenuBox",
+  "ActionMenuBoxOptions",
+  "Activate",
+  "Active",
+  "ActiveClassification",
+  "ActiveClassificationObject",
+  "ActiveItem",
+  "ActivePrediction",
+  "ActivePredictionObject",
+  "ActiveStyle",
+  "AcyclicGraphQ",
+  "AddOnHelpPath",
+  "AddSides",
+  "AddTo",
+  "AddToSearchIndex",
+  "AddUsers",
+  "AdjacencyGraph",
+  "AdjacencyList",
+  "AdjacencyMatrix",
+  "AdjacentMeshCells",
+  "Adjugate",
+  "AdjustmentBox",
+  "AdjustmentBoxOptions",
+  "AdjustTimeSeriesForecast",
+  "AdministrativeDivisionData",
+  "AffineHalfSpace",
+  "AffineSpace",
+  "AffineStateSpaceModel",
+  "AffineTransform",
+  "After",
+  "AggregatedEntityClass",
+  "AggregationLayer",
+  "AircraftData",
+  "AirportData",
+  "AirPressureData",
+  "AirSoundAttenuation",
+  "AirTemperatureData",
+  "AiryAi",
+  "AiryAiPrime",
+  "AiryAiZero",
+  "AiryBi",
+  "AiryBiPrime",
+  "AiryBiZero",
+  "AlgebraicIntegerQ",
+  "AlgebraicNumber",
+  "AlgebraicNumberDenominator",
+  "AlgebraicNumberNorm",
+  "AlgebraicNumberPolynomial",
+  "AlgebraicNumberTrace",
+  "AlgebraicRules",
+  "AlgebraicRulesData",
+  "Algebraics",
+  "AlgebraicUnitQ",
+  "Alignment",
+  "AlignmentMarker",
+  "AlignmentPoint",
+  "All",
+  "AllowAdultContent",
+  "AllowChatServices",
+  "AllowedCloudExtraParameters",
+  "AllowedCloudParameterExtensions",
+  "AllowedDimensions",
+  "AllowedFrequencyRange",
+  "AllowedHeads",
+  "AllowGroupClose",
+  "AllowIncomplete",
+  "AllowInlineCells",
+  "AllowKernelInitialization",
+  "AllowLooseGrammar",
+  "AllowReverseGroupClose",
+  "AllowScriptLevelChange",
+  "AllowVersionUpdate",
+  "AllTrue",
+  "Alphabet",
+  "AlphabeticOrder",
+  "AlphabeticSort",
+  "AlphaChannel",
+  "AlternateImage",
+  "AlternatingFactorial",
+  "AlternatingGroup",
+  "AlternativeHypothesis",
+  "Alternatives",
+  "AltitudeMethod",
+  "AmbientLight",
+  "AmbiguityFunction",
+  "AmbiguityList",
+  "Analytic",
+  "AnatomyData",
+  "AnatomyForm",
+  "AnatomyPlot3D",
+  "AnatomySkinStyle",
+  "AnatomyStyling",
+  "AnchoredSearch",
+  "And",
+  "AndersonDarlingTest",
+  "AngerJ",
+  "AngleBisector",
+  "AngleBracket",
+  "AnglePath",
+  "AnglePath3D",
+  "AngleVector",
+  "AngularGauge",
+  "Animate",
+  "AnimatedImage",
+  "AnimationCycleOffset",
+  "AnimationCycleRepetitions",
+  "AnimationDirection",
+  "AnimationDisplayTime",
+  "AnimationRate",
+  "AnimationRepetitions",
+  "AnimationRunning",
+  "AnimationRunTime",
+  "AnimationTimeIndex",
+  "AnimationVideo",
+  "Animator",
+  "AnimatorBox",
+  "AnimatorBoxOptions",
+  "AnimatorElements",
+  "Annotate",
+  "Annotation",
+  "AnnotationDelete",
+  "AnnotationKeys",
+  "AnnotationRules",
+  "AnnotationValue",
+  "Annuity",
+  "AnnuityDue",
+  "Annulus",
+  "AnomalyDetection",
+  "AnomalyDetector",
+  "AnomalyDetectorFunction",
+  "Anonymous",
+  "Antialiasing",
+  "Antihermitian",
+  "AntihermitianMatrixQ",
+  "Antisymmetric",
+  "AntisymmetricMatrixQ",
+  "Antonyms",
+  "AnyOrder",
+  "AnySubset",
+  "AnyTrue",
+  "Apart",
+  "ApartSquareFree",
+  "APIFunction",
+  "Appearance",
+  "AppearanceElements",
+  "AppearanceRules",
+  "AppellF1",
+  "Append",
+  "AppendCheck",
+  "AppendLayer",
+  "AppendTo",
+  "Application",
+  "Apply",
+  "ApplyReaction",
+  "ApplySides",
+  "ApplyTo",
+  "ArcCos",
+  "ArcCosh",
+  "ArcCot",
+  "ArcCoth",
+  "ArcCsc",
+  "ArcCsch",
+  "ArcCurvature",
+  "ARCHProcess",
+  "ArcLength",
+  "ArcSec",
+  "ArcSech",
+  "ArcSin",
+  "ArcSinDistribution",
+  "ArcSinh",
+  "ArcTan",
+  "ArcTanh",
+  "Area",
+  "Arg",
+  "ArgMax",
+  "ArgMin",
+  "ArgumentCountQ",
+  "ArgumentsOptions",
+  "ARIMAProcess",
+  "ArithmeticGeometricMean",
+  "ARMAProcess",
+  "Around",
+  "AroundReplace",
+  "ARProcess",
+  "Array",
+  "ArrayComponents",
+  "ArrayDepth",
+  "ArrayFilter",
+  "ArrayFlatten",
+  "ArrayMesh",
+  "ArrayPad",
+  "ArrayPlot",
+  "ArrayPlot3D",
+  "ArrayQ",
+  "ArrayReduce",
+  "ArrayResample",
+  "ArrayReshape",
+  "ArrayRules",
+  "Arrays",
+  "Arrow",
+  "Arrow3DBox",
+  "ArrowBox",
+  "Arrowheads",
+  "ASATriangle",
+  "Ask",
+  "AskAppend",
+  "AskConfirm",
+  "AskDisplay",
+  "AskedQ",
+  "AskedValue",
+  "AskFunction",
+  "AskState",
+  "AskTemplateDisplay",
+  "AspectRatio",
+  "AspectRatioFixed",
+  "Assert",
+  "AssessmentFunction",
+  "AssessmentResultObject",
+  "AssociateTo",
+  "Association",
+  "AssociationFormat",
+  "AssociationMap",
+  "AssociationQ",
+  "AssociationThread",
+  "AssumeDeterministic",
+  "Assuming",
+  "Assumptions",
+  "AstroAngularSeparation",
+  "AstroBackground",
+  "AstroCenter",
+  "AstroDistance",
+  "AstroGraphics",
+  "AstroGridLines",
+  "AstroGridLinesStyle",
+  "AstronomicalData",
+  "AstroPosition",
+  "AstroProjection",
+  "AstroRange",
+  "AstroRangePadding",
+  "AstroReferenceFrame",
+  "AstroStyling",
+  "AstroZoomLevel",
+  "Asymptotic",
+  "AsymptoticDSolveValue",
+  "AsymptoticEqual",
+  "AsymptoticEquivalent",
+  "AsymptoticExpectation",
+  "AsymptoticGreater",
+  "AsymptoticGreaterEqual",
+  "AsymptoticIntegrate",
+  "AsymptoticLess",
+  "AsymptoticLessEqual",
+  "AsymptoticOutputTracker",
+  "AsymptoticProbability",
+  "AsymptoticProduct",
+  "AsymptoticRSolveValue",
+  "AsymptoticSolve",
+  "AsymptoticSum",
+  "Asynchronous",
+  "AsynchronousTaskObject",
+  "AsynchronousTasks",
+  "Atom",
+  "AtomCoordinates",
+  "AtomCount",
+  "AtomDiagramCoordinates",
+  "AtomLabels",
+  "AtomLabelStyle",
+  "AtomList",
+  "AtomQ",
+  "AttachCell",
+  "AttachedCell",
+  "AttentionLayer",
+  "Attributes",
+  "Audio",
+  "AudioAmplify",
+  "AudioAnnotate",
+  "AudioAnnotationLookup",
+  "AudioBlockMap",
+  "AudioCapture",
+  "AudioChannelAssignment",
+  "AudioChannelCombine",
+  "AudioChannelMix",
+  "AudioChannels",
+  "AudioChannelSeparate",
+  "AudioData",
+  "AudioDelay",
+  "AudioDelete",
+  "AudioDevice",
+  "AudioDistance",
+  "AudioEncoding",
+  "AudioFade",
+  "AudioFrequencyShift",
+  "AudioGenerator",
+  "AudioIdentify",
+  "AudioInputDevice",
+  "AudioInsert",
+  "AudioInstanceQ",
+  "AudioIntervals",
+  "AudioJoin",
+  "AudioLabel",
+  "AudioLength",
+  "AudioLocalMeasurements",
+  "AudioLooping",
+  "AudioLoudness",
+  "AudioMeasurements",
+  "AudioNormalize",
+  "AudioOutputDevice",
+  "AudioOverlay",
+  "AudioPad",
+  "AudioPan",
+  "AudioPartition",
+  "AudioPause",
+  "AudioPitchShift",
+  "AudioPlay",
+  "AudioPlot",
+  "AudioQ",
+  "AudioRecord",
+  "AudioReplace",
+  "AudioResample",
+  "AudioReverb",
+  "AudioReverse",
+  "AudioSampleRate",
+  "AudioSpectralMap",
+  "AudioSpectralTransformation",
+  "AudioSplit",
+  "AudioStop",
+  "AudioStream",
+  "AudioStreams",
+  "AudioTimeStretch",
+  "AudioTrackApply",
+  "AudioTrackSelection",
+  "AudioTrim",
+  "AudioType",
+  "AugmentedPolyhedron",
+  "AugmentedSymmetricPolynomial",
+  "Authenticate",
+  "Authentication",
+  "AuthenticationDialog",
+  "AutoAction",
+  "Autocomplete",
+  "AutocompletionFunction",
+  "AutoCopy",
+  "AutocorrelationTest",
+  "AutoDelete",
+  "AutoEvaluateEvents",
+  "AutoGeneratedPackage",
+  "AutoIndent",
+  "AutoIndentSpacings",
+  "AutoItalicWords",
+  "AutoloadPath",
+  "AutoMatch",
+  "Automatic",
+  "AutomaticImageSize",
+  "AutoMultiplicationSymbol",
+  "AutoNumberFormatting",
+  "AutoOpenNotebooks",
+  "AutoOpenPalettes",
+  "AutoOperatorRenderings",
+  "AutoQuoteCharacters",
+  "AutoRefreshed",
+  "AutoRemove",
+  "AutorunSequencing",
+  "AutoScaling",
+  "AutoScroll",
+  "AutoSpacing",
+  "AutoStyleOptions",
+  "AutoStyleWords",
+  "AutoSubmitting",
+  "Axes",
+  "AxesEdge",
+  "AxesLabel",
+  "AxesOrigin",
+  "AxesStyle",
+  "AxiomaticTheory",
+  "Axis",
+  "Axis3DBox",
+  "Axis3DBoxOptions",
+  "AxisBox",
+  "AxisBoxOptions",
+  "AxisLabel",
+  "AxisObject",
+  "AxisStyle",
+  "BabyMonsterGroupB",
+  "Back",
+  "BackFaceColor",
+  "BackFaceGlowColor",
+  "BackFaceOpacity",
+  "BackFaceSpecularColor",
+  "BackFaceSpecularExponent",
+  "BackFaceSurfaceAppearance",
+  "BackFaceTexture",
+  "Background",
+  "BackgroundAppearance",
+  "BackgroundTasksSettings",
+  "Backslash",
+  "Backsubstitution",
+  "Backward",
+  "Ball",
+  "Band",
+  "BandpassFilter",
+  "BandstopFilter",
+  "BarabasiAlbertGraphDistribution",
+  "BarChart",
+  "BarChart3D",
+  "BarcodeImage",
+  "BarcodeRecognize",
+  "BaringhausHenzeTest",
+  "BarLegend",
+  "BarlowProschanImportance",
+  "BarnesG",
+  "BarOrigin",
+  "BarSpacing",
+  "BartlettHannWindow",
+  "BartlettWindow",
+  "BaseDecode",
+  "BaseEncode",
+  "BaseForm",
+  "Baseline",
+  "BaselinePosition",
+  "BaseStyle",
+  "BasicRecurrentLayer",
+  "BatchNormalizationLayer",
+  "BatchSize",
+  "BatesDistribution",
+  "BattleLemarieWavelet",
+  "BayesianMaximization",
+  "BayesianMaximizationObject",
+  "BayesianMinimization",
+  "BayesianMinimizationObject",
+  "Because",
+  "BeckmannDistribution",
+  "Beep",
+  "Before",
+  "Begin",
+  "BeginDialogPacket",
+  "BeginPackage",
+  "BellB",
+  "BellY",
+  "Below",
+  "BenfordDistribution",
+  "BeniniDistribution",
+  "BenktanderGibratDistribution",
+  "BenktanderWeibullDistribution",
+  "BernoulliB",
+  "BernoulliDistribution",
+  "BernoulliGraphDistribution",
+  "BernoulliProcess",
+  "BernsteinBasis",
+  "BesagL",
+  "BesselFilterModel",
+  "BesselI",
+  "BesselJ",
+  "BesselJZero",
+  "BesselK",
+  "BesselY",
+  "BesselYZero",
+  "Beta",
+  "BetaBinomialDistribution",
+  "BetaDistribution",
+  "BetaNegativeBinomialDistribution",
+  "BetaPrimeDistribution",
+  "BetaRegularized",
+  "Between",
+  "BetweennessCentrality",
+  "Beveled",
+  "BeveledPolyhedron",
+  "BezierCurve",
+  "BezierCurve3DBox",
+  "BezierCurve3DBoxOptions",
+  "BezierCurveBox",
+  "BezierCurveBoxOptions",
+  "BezierFunction",
+  "BilateralFilter",
+  "BilateralLaplaceTransform",
+  "BilateralZTransform",
+  "Binarize",
+  "BinaryDeserialize",
+  "BinaryDistance",
+  "BinaryFormat",
+  "BinaryImageQ",
+  "BinaryRead",
+  "BinaryReadList",
+  "BinarySerialize",
+  "BinaryWrite",
+  "BinCounts",
+  "BinLists",
+  "BinnedVariogramList",
+  "Binomial",
+  "BinomialDistribution",
+  "BinomialPointProcess",
+  "BinomialProcess",
+  "BinormalDistribution",
+  "BiorthogonalSplineWavelet",
+  "BioSequence",
+  "BioSequenceBackTranslateList",
+  "BioSequenceComplement",
+  "BioSequenceInstances",
+  "BioSequenceModify",
+  "BioSequencePlot",
+  "BioSequenceQ",
+  "BioSequenceReverseComplement",
+  "BioSequenceTranscribe",
+  "BioSequenceTranslate",
+  "BipartiteGraphQ",
+  "BiquadraticFilterModel",
+  "BirnbaumImportance",
+  "BirnbaumSaundersDistribution",
+  "BitAnd",
+  "BitClear",
+  "BitGet",
+  "BitLength",
+  "BitNot",
+  "BitOr",
+  "BitRate",
+  "BitSet",
+  "BitShiftLeft",
+  "BitShiftRight",
+  "BitXor",
+  "BiweightLocation",
+  "BiweightMidvariance",
+  "Black",
+  "BlackmanHarrisWindow",
+  "BlackmanNuttallWindow",
+  "BlackmanWindow",
+  "Blank",
+  "BlankForm",
+  "BlankNullSequence",
+  "BlankSequence",
+  "Blend",
+  "Block",
+  "BlockchainAddressData",
+  "BlockchainBase",
+  "BlockchainBlockData",
+  "BlockchainContractValue",
+  "BlockchainData",
+  "BlockchainGet",
+  "BlockchainKeyEncode",
+  "BlockchainPut",
+  "BlockchainTokenData",
+  "BlockchainTransaction",
+  "BlockchainTransactionData",
+  "BlockchainTransactionSign",
+  "BlockchainTransactionSubmit",
+  "BlockDiagonalMatrix",
+  "BlockLowerTriangularMatrix",
+  "BlockMap",
+  "BlockRandom",
+  "BlockUpperTriangularMatrix",
+  "BlomqvistBeta",
+  "BlomqvistBetaTest",
+  "Blue",
+  "Blur",
+  "Blurring",
+  "BodePlot",
+  "BohmanWindow",
+  "Bold",
+  "Bond",
+  "BondCount",
+  "BondLabels",
+  "BondLabelStyle",
+  "BondList",
+  "BondQ",
+  "Bookmarks",
+  "Boole",
+  "BooleanConsecutiveFunction",
+  "BooleanConvert",
+  "BooleanCountingFunction",
+  "BooleanFunction",
+  "BooleanGraph",
+  "BooleanMaxterms",
+  "BooleanMinimize",
+  "BooleanMinterms",
+  "BooleanQ",
+  "BooleanRegion",
+  "Booleans",
+  "BooleanStrings",
+  "BooleanTable",
+  "BooleanVariables",
+  "BorderDimensions",
+  "BorelTannerDistribution",
+  "Bottom",
+  "BottomHatTransform",
+  "BoundaryDiscretizeGraphics",
+  "BoundaryDiscretizeRegion",
+  "BoundaryMesh",
+  "BoundaryMeshRegion",
+  "BoundaryMeshRegionQ",
+  "BoundaryStyle",
+  "BoundedRegionQ",
+  "BoundingRegion",
+  "Bounds",
+  "Box",
+  "BoxBaselineShift",
+  "BoxData",
+  "BoxDimensions",
+  "Boxed",
+  "Boxes",
+  "BoxForm",
+  "BoxFormFormatTypes",
+  "BoxFrame",
+  "BoxID",
+  "BoxMargins",
+  "BoxMatrix",
+  "BoxObject",
+  "BoxRatios",
+  "BoxRotation",
+  "BoxRotationPoint",
+  "BoxStyle",
+  "BoxWhiskerChart",
+  "Bra",
+  "BracketingBar",
+  "BraKet",
+  "BrayCurtisDistance",
+  "BreadthFirstScan",
+  "Break",
+  "BridgeData",
+  "BrightnessEqualize",
+  "BroadcastStationData",
+  "Brown",
+  "BrownForsytheTest",
+  "BrownianBridgeProcess",
+  "BrowserCategory",
+  "BSplineBasis",
+  "BSplineCurve",
+  "BSplineCurve3DBox",
+  "BSplineCurve3DBoxOptions",
+  "BSplineCurveBox",
+  "BSplineCurveBoxOptions",
+  "BSplineFunction",
+  "BSplineSurface",
+  "BSplineSurface3DBox",
+  "BSplineSurface3DBoxOptions",
+  "BubbleChart",
+  "BubbleChart3D",
+  "BubbleScale",
+  "BubbleSizes",
+  "BuckyballGraph",
+  "BuildCompiledComponent",
+  "BuildingData",
+  "BulletGauge",
+  "BusinessDayQ",
+  "ButterflyGraph",
+  "ButterworthFilterModel",
+  "Button",
+  "ButtonBar",
+  "ButtonBox",
+  "ButtonBoxOptions",
+  "ButtonCell",
+  "ButtonContents",
+  "ButtonData",
+  "ButtonEvaluator",
+  "ButtonExpandable",
+  "ButtonFrame",
+  "ButtonFunction",
+  "ButtonMargins",
+  "ButtonMinHeight",
+  "ButtonNote",
+  "ButtonNotebook",
+  "ButtonSource",
+  "ButtonStyle",
+  "ButtonStyleMenuListing",
+  "Byte",
+  "ByteArray",
+  "ByteArrayFormat",
+  "ByteArrayFormatQ",
+  "ByteArrayQ",
+  "ByteArrayToString",
+  "ByteCount",
+  "ByteOrdering",
+  "C",
+  "CachedValue",
+  "CacheGraphics",
+  "CachePersistence",
+  "CalendarConvert",
+  "CalendarData",
+  "CalendarType",
+  "Callout",
+  "CalloutMarker",
+  "CalloutStyle",
+  "CallPacket",
+  "CanberraDistance",
+  "Cancel",
+  "CancelButton",
+  "CandlestickChart",
+  "CanonicalGraph",
+  "CanonicalizePolygon",
+  "CanonicalizePolyhedron",
+  "CanonicalizeRegion",
+  "CanonicalName",
+  "CanonicalWarpingCorrespondence",
+  "CanonicalWarpingDistance",
+  "CantorMesh",
+  "CantorStaircase",
+  "Canvas",
+  "Cap",
+  "CapForm",
+  "CapitalDifferentialD",
+  "Capitalize",
+  "CapsuleShape",
+  "CaptureRunning",
+  "CaputoD",
+  "CardinalBSplineBasis",
+  "CarlemanLinearize",
+  "CarlsonRC",
+  "CarlsonRD",
+  "CarlsonRE",
+  "CarlsonRF",
+  "CarlsonRG",
+  "CarlsonRJ",
+  "CarlsonRK",
+  "CarlsonRM",
+  "CarmichaelLambda",
+  "CaseOrdering",
+  "Cases",
+  "CaseSensitive",
+  "Cashflow",
+  "Casoratian",
+  "Cast",
+  "Catalan",
+  "CatalanNumber",
+  "Catch",
+  "CategoricalDistribution",
+  "Catenate",
+  "CatenateLayer",
+  "CauchyDistribution",
+  "CauchyMatrix",
+  "CauchyPointProcess",
+  "CauchyWindow",
+  "CayleyGraph",
+  "CDF",
+  "CDFDeploy",
+  "CDFInformation",
+  "CDFWavelet",
+  "Ceiling",
+  "CelestialSystem",
+  "Cell",
+  "CellAutoOverwrite",
+  "CellBaseline",
+  "CellBoundingBox",
+  "CellBracketOptions",
+  "CellChangeTimes",
+  "CellContents",
+  "CellContext",
+  "CellDingbat",
+  "CellDingbatMargin",
+  "CellDynamicExpression",
+  "CellEditDuplicate",
+  "CellElementsBoundingBox",
+  "CellElementSpacings",
+  "CellEpilog",
+  "CellEvaluationDuplicate",
+  "CellEvaluationFunction",
+  "CellEvaluationLanguage",
+  "CellEventActions",
+  "CellFrame",
+  "CellFrameColor",
+  "CellFrameLabelMargins",
+  "CellFrameLabels",
+  "CellFrameMargins",
+  "CellFrameStyle",
+  "CellGroup",
+  "CellGroupData",
+  "CellGrouping",
+  "CellGroupingRules",
+  "CellHorizontalScrolling",
+  "CellID",
+  "CellInsertionPointCell",
+  "CellLabel",
+  "CellLabelAutoDelete",
+  "CellLabelMargins",
+  "CellLabelPositioning",
+  "CellLabelStyle",
+  "CellLabelTemplate",
+  "CellMargins",
+  "CellObject",
+  "CellOpen",
+  "CellPrint",
+  "CellProlog",
+  "Cells",
+  "CellSize",
+  "CellStyle",
+  "CellTags",
+  "CellTrayPosition",
+  "CellTrayWidgets",
+  "CellularAutomaton",
+  "CensoredDistribution",
+  "Censoring",
+  "Center",
+  "CenterArray",
+  "CenterDot",
+  "CenteredInterval",
+  "CentralFeature",
+  "CentralMoment",
+  "CentralMomentGeneratingFunction",
+  "Cepstrogram",
+  "CepstrogramArray",
+  "CepstrumArray",
+  "CForm",
+  "ChampernowneNumber",
+  "ChangeOptions",
+  "ChannelBase",
+  "ChannelBrokerAction",
+  "ChannelDatabin",
+  "ChannelHistoryLength",
+  "ChannelListen",
+  "ChannelListener",
+  "ChannelListeners",
+  "ChannelListenerWait",
+  "ChannelObject",
+  "ChannelPreSendFunction",
+  "ChannelReceiverFunction",
+  "ChannelSend",
+  "ChannelSubscribers",
+  "ChanVeseBinarize",
+  "Character",
+  "CharacterCounts",
+  "CharacterEncoding",
+  "CharacterEncodingsPath",
+  "CharacteristicFunction",
+  "CharacteristicPolynomial",
+  "CharacterName",
+  "CharacterNormalize",
+  "CharacterRange",
+  "Characters",
+  "ChartBaseStyle",
+  "ChartElementData",
+  "ChartElementDataFunction",
+  "ChartElementFunction",
+  "ChartElements",
+  "ChartLabels",
+  "ChartLayout",
+  "ChartLegends",
+  "ChartStyle",
+  "Chebyshev1FilterModel",
+  "Chebyshev2FilterModel",
+  "ChebyshevDistance",
+  "ChebyshevT",
+  "ChebyshevU",
+  "Check",
+  "CheckAbort",
+  "CheckAll",
+  "CheckArguments",
+  "Checkbox",
+  "CheckboxBar",
+  "CheckboxBox",
+  "CheckboxBoxOptions",
+  "ChemicalConvert",
+  "ChemicalData",
+  "ChemicalFormula",
+  "ChemicalInstance",
+  "ChemicalReaction",
+  "ChessboardDistance",
+  "ChiDistribution",
+  "ChineseRemainder",
+  "ChiSquareDistribution",
+  "ChoiceButtons",
+  "ChoiceDialog",
+  "CholeskyDecomposition",
+  "Chop",
+  "ChromaticityPlot",
+  "ChromaticityPlot3D",
+  "ChromaticPolynomial",
+  "Circle",
+  "CircleBox",
+  "CircleDot",
+  "CircleMinus",
+  "CirclePlus",
+  "CirclePoints",
+  "CircleThrough",
+  "CircleTimes",
+  "CirculantGraph",
+  "CircularArcThrough",
+  "CircularOrthogonalMatrixDistribution",
+  "CircularQuaternionMatrixDistribution",
+  "CircularRealMatrixDistribution",
+  "CircularSymplecticMatrixDistribution",
+  "CircularUnitaryMatrixDistribution",
+  "Circumsphere",
+  "CityData",
+  "ClassifierFunction",
+  "ClassifierInformation",
+  "ClassifierMeasurements",
+  "ClassifierMeasurementsObject",
+  "Classify",
+  "ClassPriors",
+  "Clear",
+  "ClearAll",
+  "ClearAttributes",
+  "ClearCookies",
+  "ClearPermissions",
+  "ClearSystemCache",
+  "ClebschGordan",
+  "ClickPane",
+  "ClickToCopy",
+  "ClickToCopyEnabled",
+  "Clip",
+  "ClipboardNotebook",
+  "ClipFill",
+  "ClippingStyle",
+  "ClipPlanes",
+  "ClipPlanesStyle",
+  "ClipRange",
+  "Clock",
+  "ClockGauge",
+  "ClockwiseContourIntegral",
+  "Close",
+  "Closed",
+  "CloseKernels",
+  "ClosenessCentrality",
+  "Closing",
+  "ClosingAutoSave",
+  "ClosingEvent",
+  "CloudAccountData",
+  "CloudBase",
+  "CloudConnect",
+  "CloudConnections",
+  "CloudDeploy",
+  "CloudDirectory",
+  "CloudDisconnect",
+  "CloudEvaluate",
+  "CloudExport",
+  "CloudExpression",
+  "CloudExpressions",
+  "CloudFunction",
+  "CloudGet",
+  "CloudImport",
+  "CloudLoggingData",
+  "CloudObject",
+  "CloudObjectInformation",
+  "CloudObjectInformationData",
+  "CloudObjectNameFormat",
+  "CloudObjects",
+  "CloudObjectURLType",
+  "CloudPublish",
+  "CloudPut",
+  "CloudRenderingMethod",
+  "CloudSave",
+  "CloudShare",
+  "CloudSubmit",
+  "CloudSymbol",
+  "CloudUnshare",
+  "CloudUserID",
+  "ClusterClassify",
+  "ClusterDissimilarityFunction",
+  "ClusteringComponents",
+  "ClusteringMeasurements",
+  "ClusteringTree",
+  "CMYKColor",
+  "Coarse",
+  "CodeAssistOptions",
+  "Coefficient",
+  "CoefficientArrays",
+  "CoefficientDomain",
+  "CoefficientList",
+  "CoefficientRules",
+  "CoifletWavelet",
+  "Collect",
+  "CollinearPoints",
+  "Colon",
+  "ColonForm",
+  "ColorBalance",
+  "ColorCombine",
+  "ColorConvert",
+  "ColorCoverage",
+  "ColorData",
+  "ColorDataFunction",
+  "ColorDetect",
+  "ColorDistance",
+  "ColorFunction",
+  "ColorFunctionBinning",
+  "ColorFunctionScaling",
+  "Colorize",
+  "ColorNegate",
+  "ColorOutput",
+  "ColorProfileData",
+  "ColorQ",
+  "ColorQuantize",
+  "ColorReplace",
+  "ColorRules",
+  "ColorSelectorSettings",
+  "ColorSeparate",
+  "ColorSetter",
+  "ColorSetterBox",
+  "ColorSetterBoxOptions",
+  "ColorSlider",
+  "ColorsNear",
+  "ColorSpace",
+  "ColorToneMapping",
+  "Column",
+  "ColumnAlignments",
+  "ColumnBackgrounds",
+  "ColumnForm",
+  "ColumnLines",
+  "ColumnsEqual",
+  "ColumnSpacings",
+  "ColumnWidths",
+  "CombinatorB",
+  "CombinatorC",
+  "CombinatorI",
+  "CombinatorK",
+  "CombinatorS",
+  "CombinatorW",
+  "CombinatorY",
+  "CombinedEntityClass",
+  "CombinerFunction",
+  "CometData",
+  "CommonDefaultFormatTypes",
+  "Commonest",
+  "CommonestFilter",
+  "CommonName",
+  "CommonUnits",
+  "CommunityBoundaryStyle",
+  "CommunityGraphPlot",
+  "CommunityLabels",
+  "CommunityRegionStyle",
+  "CompanyData",
+  "CompatibleUnitQ",
+  "CompilationOptions",
+  "CompilationTarget",
+  "Compile",
+  "Compiled",
+  "CompiledCodeFunction",
+  "CompiledComponent",
+  "CompiledExpressionDeclaration",
+  "CompiledFunction",
+  "CompiledLayer",
+  "CompilerCallback",
+  "CompilerEnvironment",
+  "CompilerEnvironmentAppend",
+  "CompilerEnvironmentAppendTo",
+  "CompilerEnvironmentObject",
+  "CompilerOptions",
+  "Complement",
+  "ComplementedEntityClass",
+  "CompleteGraph",
+  "CompleteGraphQ",
+  "CompleteIntegral",
+  "CompleteKaryTree",
+  "CompletionsListPacket",
+  "Complex",
+  "ComplexArrayPlot",
+  "ComplexContourPlot",
+  "Complexes",
+  "ComplexExpand",
+  "ComplexInfinity",
+  "ComplexityFunction",
+  "ComplexListPlot",
+  "ComplexPlot",
+  "ComplexPlot3D",
+  "ComplexRegionPlot",
+  "ComplexStreamPlot",
+  "ComplexVectorPlot",
+  "ComponentMeasurements",
+  "ComponentwiseContextMenu",
+  "Compose",
+  "ComposeList",
+  "ComposeSeries",
+  "CompositeQ",
+  "Composition",
+  "CompoundElement",
+  "CompoundExpression",
+  "CompoundPoissonDistribution",
+  "CompoundPoissonProcess",
+  "CompoundRenewalProcess",
+  "Compress",
+  "CompressedData",
+  "CompressionLevel",
+  "ComputeUncertainty",
+  "ConcaveHullMesh",
+  "Condition",
+  "ConditionalExpression",
+  "Conditioned",
+  "Cone",
+  "ConeBox",
+  "ConfidenceLevel",
+  "ConfidenceRange",
+  "ConfidenceTransform",
+  "ConfigurationPath",
+  "Confirm",
+  "ConfirmAssert",
+  "ConfirmBy",
+  "ConfirmMatch",
+  "ConfirmQuiet",
+  "ConformationMethod",
+  "ConformAudio",
+  "ConformImages",
+  "Congruent",
+  "ConicGradientFilling",
+  "ConicHullRegion",
+  "ConicHullRegion3DBox",
+  "ConicHullRegion3DBoxOptions",
+  "ConicHullRegionBox",
+  "ConicHullRegionBoxOptions",
+  "ConicOptimization",
+  "Conjugate",
+  "ConjugateTranspose",
+  "Conjunction",
+  "Connect",
+  "ConnectedComponents",
+  "ConnectedGraphComponents",
+  "ConnectedGraphQ",
+  "ConnectedMeshComponents",
+  "ConnectedMoleculeComponents",
+  "ConnectedMoleculeQ",
+  "ConnectionSettings",
+  "ConnectLibraryCallbackFunction",
+  "ConnectSystemModelComponents",
+  "ConnectSystemModelController",
+  "ConnesWindow",
+  "ConoverTest",
+  "ConservativeConvectionPDETerm",
+  "ConsoleMessage",
+  "Constant",
+  "ConstantArray",
+  "ConstantArrayLayer",
+  "ConstantImage",
+  "ConstantPlusLayer",
+  "ConstantRegionQ",
+  "Constants",
+  "ConstantTimesLayer",
+  "ConstellationData",
+  "ConstrainedMax",
+  "ConstrainedMin",
+  "Construct",
+  "Containing",
+  "ContainsAll",
+  "ContainsAny",
+  "ContainsExactly",
+  "ContainsNone",
+  "ContainsOnly",
+  "ContentDetectorFunction",
+  "ContentFieldOptions",
+  "ContentLocationFunction",
+  "ContentObject",
+  "ContentPadding",
+  "ContentsBoundingBox",
+  "ContentSelectable",
+  "ContentSize",
+  "Context",
+  "ContextMenu",
+  "Contexts",
+  "ContextToFileName",
+  "Continuation",
+  "Continue",
+  "ContinuedFraction",
+  "ContinuedFractionK",
+  "ContinuousAction",
+  "ContinuousMarkovProcess",
+  "ContinuousTask",
+  "ContinuousTimeModelQ",
+  "ContinuousWaveletData",
+  "ContinuousWaveletTransform",
+  "ContourDetect",
+  "ContourGraphics",
+  "ContourIntegral",
+  "ContourLabels",
+  "ContourLines",
+  "ContourPlot",
+  "ContourPlot3D",
+  "Contours",
+  "ContourShading",
+  "ContourSmoothing",
+  "ContourStyle",
+  "ContraharmonicMean",
+  "ContrastiveLossLayer",
+  "Control",
+  "ControlActive",
+  "ControlAlignment",
+  "ControlGroupContentsBox",
+  "ControllabilityGramian",
+  "ControllabilityMatrix",
+  "ControllableDecomposition",
+  "ControllableModelQ",
+  "ControllerDuration",
+  "ControllerInformation",
+  "ControllerInformationData",
+  "ControllerLinking",
+  "ControllerManipulate",
+  "ControllerMethod",
+  "ControllerPath",
+  "ControllerState",
+  "ControlPlacement",
+  "ControlsRendering",
+  "ControlType",
+  "ConvectionPDETerm",
+  "Convergents",
+  "ConversionOptions",
+  "ConversionRules",
+  "ConvertToPostScript",
+  "ConvertToPostScriptPacket",
+  "ConvexHullMesh",
+  "ConvexHullRegion",
+  "ConvexOptimization",
+  "ConvexPolygonQ",
+  "ConvexPolyhedronQ",
+  "ConvexRegionQ",
+  "ConvolutionLayer",
+  "Convolve",
+  "ConwayGroupCo1",
+  "ConwayGroupCo2",
+  "ConwayGroupCo3",
+  "CookieFunction",
+  "Cookies",
+  "CoordinateBoundingBox",
+  "CoordinateBoundingBoxArray",
+  "CoordinateBounds",
+  "CoordinateBoundsArray",
+  "CoordinateChartData",
+  "CoordinatesToolOptions",
+  "CoordinateTransform",
+  "CoordinateTransformData",
+  "CoplanarPoints",
+  "CoprimeQ",
+  "Coproduct",
+  "CopulaDistribution",
+  "Copyable",
+  "CopyDatabin",
+  "CopyDirectory",
+  "CopyFile",
+  "CopyFunction",
+  "CopyTag",
+  "CopyToClipboard",
+  "CoreNilpotentDecomposition",
+  "CornerFilter",
+  "CornerNeighbors",
+  "Correlation",
+  "CorrelationDistance",
+  "CorrelationFunction",
+  "CorrelationTest",
+  "Cos",
+  "Cosh",
+  "CoshIntegral",
+  "CosineDistance",
+  "CosineWindow",
+  "CosIntegral",
+  "Cot",
+  "Coth",
+  "CoulombF",
+  "CoulombG",
+  "CoulombH1",
+  "CoulombH2",
+  "Count",
+  "CountDistinct",
+  "CountDistinctBy",
+  "CounterAssignments",
+  "CounterBox",
+  "CounterBoxOptions",
+  "CounterClockwiseContourIntegral",
+  "CounterEvaluator",
+  "CounterFunction",
+  "CounterIncrements",
+  "CounterStyle",
+  "CounterStyleMenuListing",
+  "CountRoots",
+  "CountryData",
+  "Counts",
+  "CountsBy",
+  "Covariance",
+  "CovarianceEstimatorFunction",
+  "CovarianceFunction",
+  "CoxianDistribution",
+  "CoxIngersollRossProcess",
+  "CoxModel",
+  "CoxModelFit",
+  "CramerVonMisesTest",
+  "CreateArchive",
+  "CreateCellID",
+  "CreateChannel",
+  "CreateCloudExpression",
+  "CreateCompilerEnvironment",
+  "CreateDatabin",
+  "CreateDataStructure",
+  "CreateDataSystemModel",
+  "CreateDialog",
+  "CreateDirectory",
+  "CreateDocument",
+  "CreateFile",
+  "CreateIntermediateDirectories",
+  "CreateLicenseEntitlement",
+  "CreateManagedLibraryExpression",
+  "CreateNotebook",
+  "CreatePacletArchive",
+  "CreatePalette",
+  "CreatePermissionsGroup",
+  "CreateScheduledTask",
+  "CreateSearchIndex",
+  "CreateSystemModel",
+  "CreateTemporary",
+  "CreateTypeInstance",
+  "CreateUUID",
+  "CreateWindow",
+  "CriterionFunction",
+  "CriticalityFailureImportance",
+  "CriticalitySuccessImportance",
+  "CriticalSection",
+  "Cross",
+  "CrossEntropyLossLayer",
+  "CrossingCount",
+  "CrossingDetect",
+  "CrossingPolygon",
+  "CrossMatrix",
+  "Csc",
+  "Csch",
+  "CSGRegion",
+  "CSGRegionQ",
+  "CSGRegionTree",
+  "CTCLossLayer",
+  "Cube",
+  "CubeRoot",
+  "Cubics",
+  "Cuboid",
+  "CuboidBox",
+  "CuboidBoxOptions",
+  "Cumulant",
+  "CumulantGeneratingFunction",
+  "CumulativeFeatureImpactPlot",
+  "Cup",
+  "CupCap",
+  "Curl",
+  "CurlyDoubleQuote",
+  "CurlyQuote",
+  "CurrencyConvert",
+  "CurrentDate",
+  "CurrentImage",
+  "CurrentNotebookImage",
+  "CurrentScreenImage",
+  "CurrentValue",
+  "Curry",
+  "CurryApplied",
+  "CurvatureFlowFilter",
+  "CurveClosed",
+  "Cyan",
+  "CycleGraph",
+  "CycleIndexPolynomial",
+  "Cycles",
+  "CyclicGroup",
+  "Cyclotomic",
+  "Cylinder",
+  "CylinderBox",
+  "CylinderBoxOptions",
+  "CylindricalDecomposition",
+  "CylindricalDecompositionFunction",
+  "D",
+  "DagumDistribution",
+  "DamData",
+  "DamerauLevenshteinDistance",
+  "DampingFactor",
+  "Darker",
+  "Dashed",
+  "Dashing",
+  "DatabaseConnect",
+  "DatabaseDisconnect",
+  "DatabaseReference",
+  "Databin",
+  "DatabinAdd",
+  "DatabinRemove",
+  "Databins",
+  "DatabinSubmit",
+  "DatabinUpload",
+  "DataCompression",
+  "DataDistribution",
+  "DataRange",
+  "DataReversed",
+  "Dataset",
+  "DatasetDisplayPanel",
+  "DatasetTheme",
+  "DataStructure",
+  "DataStructureQ",
+  "Date",
+  "DateBounds",
+  "Dated",
+  "DateDelimiters",
+  "DateDifference",
+  "DatedUnit",
+  "DateFormat",
+  "DateFunction",
+  "DateGranularity",
+  "DateHistogram",
+  "DateInterval",
+  "DateList",
+  "DateListLogPlot",
+  "DateListPlot",
+  "DateListStepPlot",
+  "DateObject",
+  "DateObjectQ",
+  "DateOverlapsQ",
+  "DatePattern",
+  "DatePlus",
+  "DateRange",
+  "DateReduction",
+  "DateScale",
+  "DateSelect",
+  "DateString",
+  "DateTicksFormat",
+  "DateValue",
+  "DateWithinQ",
+  "DaubechiesWavelet",
+  "DavisDistribution",
+  "DawsonF",
+  "DayCount",
+  "DayCountConvention",
+  "DayHemisphere",
+  "DaylightQ",
+  "DayMatchQ",
+  "DayName",
+  "DayNightTerminator",
+  "DayPlus",
+  "DayRange",
+  "DayRound",
+  "DeBruijnGraph",
+  "DeBruijnSequence",
+  "Debug",
+  "DebugTag",
+  "Decapitalize",
+  "Decimal",
+  "DecimalForm",
+  "DeclareCompiledComponent",
+  "DeclareKnownSymbols",
+  "DeclarePackage",
+  "Decompose",
+  "DeconvolutionLayer",
+  "Decrement",
+  "Decrypt",
+  "DecryptFile",
+  "DedekindEta",
+  "DeepSpaceProbeData",
+  "Default",
+  "Default2DTool",
+  "Default3DTool",
+  "DefaultAttachedCellStyle",
+  "DefaultAxesStyle",
+  "DefaultBaseStyle",
+  "DefaultBoxStyle",
+  "DefaultButton",
+  "DefaultColor",
+  "DefaultControlPlacement",
+  "DefaultDockedCellStyle",
+  "DefaultDuplicateCellStyle",
+  "DefaultDuration",
+  "DefaultElement",
+  "DefaultFaceGridsStyle",
+  "DefaultFieldHintStyle",
+  "DefaultFont",
+  "DefaultFontProperties",
+  "DefaultFormatType",
+  "DefaultFrameStyle",
+  "DefaultFrameTicksStyle",
+  "DefaultGridLinesStyle",
+  "DefaultInlineFormatType",
+  "DefaultInputFormatType",
+  "DefaultLabelStyle",
+  "DefaultMenuStyle",
+  "DefaultNaturalLanguage",
+  "DefaultNewCellStyle",
+  "DefaultNewInlineCellStyle",
+  "DefaultNotebook",
+  "DefaultOptions",
+  "DefaultOutputFormatType",
+  "DefaultPrintPrecision",
+  "DefaultStyle",
+  "DefaultStyleDefinitions",
+  "DefaultTextFormatType",
+  "DefaultTextInlineFormatType",
+  "DefaultTicksStyle",
+  "DefaultTooltipStyle",
+  "DefaultValue",
+  "DefaultValues",
+  "Defer",
+  "DefineExternal",
+  "DefineInputStreamMethod",
+  "DefineOutputStreamMethod",
+  "DefineResourceFunction",
+  "Definition",
+  "Degree",
+  "DegreeCentrality",
+  "DegreeGraphDistribution",
+  "DegreeLexicographic",
+  "DegreeReverseLexicographic",
+  "DEigensystem",
+  "DEigenvalues",
+  "Deinitialization",
+  "Del",
+  "DelaunayMesh",
+  "Delayed",
+  "Deletable",
+  "Delete",
+  "DeleteAdjacentDuplicates",
+  "DeleteAnomalies",
+  "DeleteBorderComponents",
+  "DeleteCases",
+  "DeleteChannel",
+  "DeleteCloudExpression",
+  "DeleteContents",
+  "DeleteDirectory",
+  "DeleteDuplicates",
+  "DeleteDuplicatesBy",
+  "DeleteElements",
+  "DeleteFile",
+  "DeleteMissing",
+  "DeleteObject",
+  "DeletePermissionsKey",
+  "DeleteSearchIndex",
+  "DeleteSmallComponents",
+  "DeleteStopwords",
+  "DeleteWithContents",
+  "DeletionWarning",
+  "DelimitedArray",
+  "DelimitedSequence",
+  "Delimiter",
+  "DelimiterAutoMatching",
+  "DelimiterFlashTime",
+  "DelimiterMatching",
+  "Delimiters",
+  "DeliveryFunction",
+  "Dendrogram",
+  "Denominator",
+  "DensityGraphics",
+  "DensityHistogram",
+  "DensityPlot",
+  "DensityPlot3D",
+  "DependentVariables",
+  "Deploy",
+  "Deployed",
+  "Depth",
+  "DepthFirstScan",
+  "Derivative",
+  "DerivativeFilter",
+  "DerivativePDETerm",
+  "DerivedKey",
+  "DescriptorStateSpace",
+  "DesignMatrix",
+  "DestroyAfterEvaluation",
+  "Det",
+  "DeviceClose",
+  "DeviceConfigure",
+  "DeviceExecute",
+  "DeviceExecuteAsynchronous",
+  "DeviceObject",
+  "DeviceOpen",
+  "DeviceOpenQ",
+  "DeviceRead",
+  "DeviceReadBuffer",
+  "DeviceReadLatest",
+  "DeviceReadList",
+  "DeviceReadTimeSeries",
+  "Devices",
+  "DeviceStreams",
+  "DeviceWrite",
+  "DeviceWriteBuffer",
+  "DGaussianWavelet",
+  "DiacriticalPositioning",
+  "Diagonal",
+  "DiagonalizableMatrixQ",
+  "DiagonalMatrix",
+  "DiagonalMatrixQ",
+  "Dialog",
+  "DialogIndent",
+  "DialogInput",
+  "DialogLevel",
+  "DialogNotebook",
+  "DialogProlog",
+  "DialogReturn",
+  "DialogSymbols",
+  "Diamond",
+  "DiamondMatrix",
+  "DiceDissimilarity",
+  "DictionaryLookup",
+  "DictionaryWordQ",
+  "DifferenceDelta",
+  "DifferenceOrder",
+  "DifferenceQuotient",
+  "DifferenceRoot",
+  "DifferenceRootReduce",
+  "Differences",
+  "DifferentialD",
+  "DifferentialRoot",
+  "DifferentialRootReduce",
+  "DifferentiatorFilter",
+  "DiffusionPDETerm",
+  "DiggleGatesPointProcess",
+  "DiggleGrattonPointProcess",
+  "DigitalSignature",
+  "DigitBlock",
+  "DigitBlockMinimum",
+  "DigitCharacter",
+  "DigitCount",
+  "DigitQ",
+  "DihedralAngle",
+  "DihedralGroup",
+  "Dilation",
+  "DimensionalCombinations",
+  "DimensionalMeshComponents",
+  "DimensionReduce",
+  "DimensionReducerFunction",
+  "DimensionReduction",
+  "Dimensions",
+  "DiracComb",
+  "DiracDelta",
+  "DirectedEdge",
+  "DirectedEdges",
+  "DirectedGraph",
+  "DirectedGraphQ",
+  "DirectedInfinity",
+  "Direction",
+  "DirectionalLight",
+  "Directive",
+  "Directory",
+  "DirectoryName",
+  "DirectoryQ",
+  "DirectoryStack",
+  "DirichletBeta",
+  "DirichletCharacter",
+  "DirichletCondition",
+  "DirichletConvolve",
+  "DirichletDistribution",
+  "DirichletEta",
+  "DirichletL",
+  "DirichletLambda",
+  "DirichletTransform",
+  "DirichletWindow",
+  "DisableConsolePrintPacket",
+  "DisableFormatting",
+  "DiscreteAsymptotic",
+  "DiscreteChirpZTransform",
+  "DiscreteConvolve",
+  "DiscreteDelta",
+  "DiscreteHadamardTransform",
+  "DiscreteIndicator",
+  "DiscreteInputOutputModel",
+  "DiscreteLimit",
+  "DiscreteLQEstimatorGains",
+  "DiscreteLQRegulatorGains",
+  "DiscreteLyapunovSolve",
+  "DiscreteMarkovProcess",
+  "DiscreteMaxLimit",
+  "DiscreteMinLimit",
+  "DiscretePlot",
+  "DiscretePlot3D",
+  "DiscreteRatio",
+  "DiscreteRiccatiSolve",
+  "DiscreteShift",
+  "DiscreteTimeModelQ",
+  "DiscreteUniformDistribution",
+  "DiscreteVariables",
+  "DiscreteWaveletData",
+  "DiscreteWaveletPacketTransform",
+  "DiscreteWaveletTransform",
+  "DiscretizeGraphics",
+  "DiscretizeRegion",
+  "Discriminant",
+  "DisjointQ",
+  "Disjunction",
+  "Disk",
+  "DiskBox",
+  "DiskBoxOptions",
+  "DiskMatrix",
+  "DiskSegment",
+  "Dispatch",
+  "DispatchQ",
+  "DispersionEstimatorFunction",
+  "Display",
+  "DisplayAllSteps",
+  "DisplayEndPacket",
+  "DisplayForm",
+  "DisplayFunction",
+  "DisplayPacket",
+  "DisplayRules",
+  "DisplayString",
+  "DisplayTemporary",
+  "DisplayWith",
+  "DisplayWithRef",
+  "DisplayWithVariable",
+  "DistanceFunction",
+  "DistanceMatrix",
+  "DistanceTransform",
+  "Distribute",
+  "Distributed",
+  "DistributedContexts",
+  "DistributeDefinitions",
+  "DistributionChart",
+  "DistributionDomain",
+  "DistributionFitTest",
+  "DistributionParameterAssumptions",
+  "DistributionParameterQ",
+  "Dithering",
+  "Div",
+  "Divergence",
+  "Divide",
+  "DivideBy",
+  "Dividers",
+  "DivideSides",
+  "Divisible",
+  "Divisors",
+  "DivisorSigma",
+  "DivisorSum",
+  "DMSList",
+  "DMSString",
+  "Do",
+  "DockedCell",
+  "DockedCells",
+  "DocumentGenerator",
+  "DocumentGeneratorInformation",
+  "DocumentGeneratorInformationData",
+  "DocumentGenerators",
+  "DocumentNotebook",
+  "DocumentWeightingRules",
+  "Dodecahedron",
+  "DomainRegistrationInformation",
+  "DominantColors",
+  "DominatorTreeGraph",
+  "DominatorVertexList",
+  "DOSTextFormat",
+  "Dot",
+  "DotDashed",
+  "DotEqual",
+  "DotLayer",
+  "DotPlusLayer",
+  "Dotted",
+  "DoubleBracketingBar",
+  "DoubleContourIntegral",
+  "DoubleDownArrow",
+  "DoubleLeftArrow",
+  "DoubleLeftRightArrow",
+  "DoubleLeftTee",
+  "DoubleLongLeftArrow",
+  "DoubleLongLeftRightArrow",
+  "DoubleLongRightArrow",
+  "DoubleRightArrow",
+  "DoubleRightTee",
+  "DoubleUpArrow",
+  "DoubleUpDownArrow",
+  "DoubleVerticalBar",
+  "DoublyInfinite",
+  "Down",
+  "DownArrow",
+  "DownArrowBar",
+  "DownArrowUpArrow",
+  "DownLeftRightVector",
+  "DownLeftTeeVector",
+  "DownLeftVector",
+  "DownLeftVectorBar",
+  "DownRightTeeVector",
+  "DownRightVector",
+  "DownRightVectorBar",
+  "Downsample",
+  "DownTee",
+  "DownTeeArrow",
+  "DownValues",
+  "DownValuesFunction",
+  "DragAndDrop",
+  "DrawBackFaces",
+  "DrawEdges",
+  "DrawFrontFaces",
+  "DrawHighlighted",
+  "DrazinInverse",
+  "Drop",
+  "DropoutLayer",
+  "DropShadowing",
+  "DSolve",
+  "DSolveChangeVariables",
+  "DSolveValue",
+  "Dt",
+  "DualLinearProgramming",
+  "DualPlanarGraph",
+  "DualPolyhedron",
+  "DualSystemsModel",
+  "DumpGet",
+  "DumpSave",
+  "DuplicateFreeQ",
+  "Duration",
+  "Dynamic",
+  "DynamicBox",
+  "DynamicBoxOptions",
+  "DynamicEvaluationTimeout",
+  "DynamicGeoGraphics",
+  "DynamicImage",
+  "DynamicLocation",
+  "DynamicModule",
+  "DynamicModuleBox",
+  "DynamicModuleBoxOptions",
+  "DynamicModuleParent",
+  "DynamicModuleValues",
+  "DynamicName",
+  "DynamicNamespace",
+  "DynamicReference",
+  "DynamicSetting",
+  "DynamicUpdating",
+  "DynamicWrapper",
+  "DynamicWrapperBox",
+  "DynamicWrapperBoxOptions",
+  "E",
+  "EarthImpactData",
+  "EarthquakeData",
+  "EccentricityCentrality",
+  "Echo",
+  "EchoEvaluation",
+  "EchoFunction",
+  "EchoLabel",
+  "EchoTiming",
+  "EclipseType",
+  "EdgeAdd",
+  "EdgeBetweennessCentrality",
+  "EdgeCapacity",
+  "EdgeCapForm",
+  "EdgeChromaticNumber",
+  "EdgeColor",
+  "EdgeConnectivity",
+  "EdgeContract",
+  "EdgeCost",
+  "EdgeCount",
+  "EdgeCoverQ",
+  "EdgeCycleMatrix",
+  "EdgeDashing",
+  "EdgeDelete",
+  "EdgeDetect",
+  "EdgeForm",
+  "EdgeIndex",
+  "EdgeJoinForm",
+  "EdgeLabeling",
+  "EdgeLabels",
+  "EdgeLabelStyle",
+  "EdgeList",
+  "EdgeOpacity",
+  "EdgeQ",
+  "EdgeRenderingFunction",
+  "EdgeRules",
+  "EdgeShapeFunction",
+  "EdgeStyle",
+  "EdgeTaggedGraph",
+  "EdgeTaggedGraphQ",
+  "EdgeTags",
+  "EdgeThickness",
+  "EdgeTransitiveGraphQ",
+  "EdgeValueRange",
+  "EdgeValueSizes",
+  "EdgeWeight",
+  "EdgeWeightedGraphQ",
+  "Editable",
+  "EditButtonSettings",
+  "EditCellTagsSettings",
+  "EditDistance",
+  "EffectiveInterest",
+  "Eigensystem",
+  "Eigenvalues",
+  "EigenvectorCentrality",
+  "Eigenvectors",
+  "Element",
+  "ElementData",
+  "ElementwiseLayer",
+  "ElidedForms",
+  "Eliminate",
+  "EliminationOrder",
+  "Ellipsoid",
+  "EllipticE",
+  "EllipticExp",
+  "EllipticExpPrime",
+  "EllipticF",
+  "EllipticFilterModel",
+  "EllipticK",
+  "EllipticLog",
+  "EllipticNomeQ",
+  "EllipticPi",
+  "EllipticReducedHalfPeriods",
+  "EllipticTheta",
+  "EllipticThetaPrime",
+  "EmbedCode",
+  "EmbeddedHTML",
+  "EmbeddedService",
+  "EmbeddedSQLEntityClass",
+  "EmbeddedSQLExpression",
+  "EmbeddingLayer",
+  "EmbeddingObject",
+  "EmitSound",
+  "EmphasizeSyntaxErrors",
+  "EmpiricalDistribution",
+  "Empty",
+  "EmptyGraphQ",
+  "EmptyRegion",
+  "EmptySpaceF",
+  "EnableConsolePrintPacket",
+  "Enabled",
+  "Enclose",
+  "Encode",
+  "Encrypt",
+  "EncryptedObject",
+  "EncryptFile",
+  "End",
+  "EndAdd",
+  "EndDialogPacket",
+  "EndOfBuffer",
+  "EndOfFile",
+  "EndOfLine",
+  "EndOfString",
+  "EndPackage",
+  "EngineEnvironment",
+  "EngineeringForm",
+  "Enter",
+  "EnterExpressionPacket",
+  "EnterTextPacket",
+  "Entity",
+  "EntityClass",
+  "EntityClassList",
+  "EntityCopies",
+  "EntityFunction",
+  "EntityGroup",
+  "EntityInstance",
+  "EntityList",
+  "EntityPrefetch",
+  "EntityProperties",
+  "EntityProperty",
+  "EntityPropertyClass",
+  "EntityRegister",
+  "EntityStore",
+  "EntityStores",
+  "EntityTypeName",
+  "EntityUnregister",
+  "EntityValue",
+  "Entropy",
+  "EntropyFilter",
+  "Environment",
+  "Epilog",
+  "EpilogFunction",
+  "Equal",
+  "EqualColumns",
+  "EqualRows",
+  "EqualTilde",
+  "EqualTo",
+  "EquatedTo",
+  "Equilibrium",
+  "EquirippleFilterKernel",
+  "Equivalent",
+  "Erf",
+  "Erfc",
+  "Erfi",
+  "ErlangB",
+  "ErlangC",
+  "ErlangDistribution",
+  "Erosion",
+  "ErrorBox",
+  "ErrorBoxOptions",
+  "ErrorNorm",
+  "ErrorPacket",
+  "ErrorsDialogSettings",
+  "EscapeRadius",
+  "EstimatedBackground",
+  "EstimatedDistribution",
+  "EstimatedPointNormals",
+  "EstimatedPointProcess",
+  "EstimatedProcess",
+  "EstimatedVariogramModel",
+  "EstimatorGains",
+  "EstimatorRegulator",
+  "EuclideanDistance",
+  "EulerAngles",
+  "EulerCharacteristic",
+  "EulerE",
+  "EulerGamma",
+  "EulerianGraphQ",
+  "EulerMatrix",
+  "EulerPhi",
+  "Evaluatable",
+  "Evaluate",
+  "Evaluated",
+  "EvaluatePacket",
+  "EvaluateScheduledTask",
+  "EvaluationBox",
+  "EvaluationCell",
+  "EvaluationCompletionAction",
+  "EvaluationData",
+  "EvaluationElements",
+  "EvaluationEnvironment",
+  "EvaluationMode",
+  "EvaluationMonitor",
+  "EvaluationNotebook",
+  "EvaluationObject",
+  "EvaluationOrder",
+  "EvaluationPrivileges",
+  "EvaluationRateLimit",
+  "Evaluator",
+  "EvaluatorNames",
+  "EvenQ",
+  "EventData",
+  "EventEvaluator",
+  "EventHandler",
+  "EventHandlerTag",
+  "EventLabels",
+  "EventSeries",
+  "ExactBlackmanWindow",
+  "ExactNumberQ",
+  "ExactRootIsolation",
+  "ExampleData",
+  "Except",
+  "ExcludedContexts",
+  "ExcludedForms",
+  "ExcludedLines",
+  "ExcludedPhysicalQuantities",
+  "ExcludePods",
+  "Exclusions",
+  "ExclusionsStyle",
+  "Exists",
+  "Exit",
+  "ExitDialog",
+  "ExoplanetData",
+  "Exp",
+  "Expand",
+  "ExpandAll",
+  "ExpandDenominator",
+  "ExpandFileName",
+  "ExpandNumerator",
+  "Expectation",
+  "ExpectationE",
+  "ExpectedValue",
+  "ExpGammaDistribution",
+  "ExpIntegralE",
+  "ExpIntegralEi",
+  "ExpirationDate",
+  "Exponent",
+  "ExponentFunction",
+  "ExponentialDistribution",
+  "ExponentialFamily",
+  "ExponentialGeneratingFunction",
+  "ExponentialMovingAverage",
+  "ExponentialPowerDistribution",
+  "ExponentPosition",
+  "ExponentStep",
+  "Export",
+  "ExportAutoReplacements",
+  "ExportByteArray",
+  "ExportForm",
+  "ExportPacket",
+  "ExportString",
+  "Expression",
+  "ExpressionCell",
+  "ExpressionGraph",
+  "ExpressionPacket",
+  "ExpressionTree",
+  "ExpressionUUID",
+  "ExpToTrig",
+  "ExtendedEntityClass",
+  "ExtendedGCD",
+  "Extension",
+  "ExtentElementFunction",
+  "ExtentMarkers",
+  "ExtentSize",
+  "ExternalBundle",
+  "ExternalCall",
+  "ExternalDataCharacterEncoding",
+  "ExternalEvaluate",
+  "ExternalFunction",
+  "ExternalFunctionName",
+  "ExternalIdentifier",
+  "ExternalObject",
+  "ExternalOptions",
+  "ExternalSessionObject",
+  "ExternalSessions",
+  "ExternalStorageBase",
+  "ExternalStorageDownload",
+  "ExternalStorageGet",
+  "ExternalStorageObject",
+  "ExternalStoragePut",
+  "ExternalStorageUpload",
+  "ExternalTypeSignature",
+  "ExternalValue",
+  "Extract",
+  "ExtractArchive",
+  "ExtractLayer",
+  "ExtractPacletArchive",
+  "ExtremeValueDistribution",
+  "FaceAlign",
+  "FaceForm",
+  "FaceGrids",
+  "FaceGridsStyle",
+  "FaceRecognize",
+  "FacialFeatures",
+  "Factor",
+  "FactorComplete",
+  "Factorial",
+  "Factorial2",
+  "FactorialMoment",
+  "FactorialMomentGeneratingFunction",
+  "FactorialPower",
+  "FactorInteger",
+  "FactorList",
+  "FactorSquareFree",
+  "FactorSquareFreeList",
+  "FactorTerms",
+  "FactorTermsList",
+  "Fail",
+  "Failure",
+  "FailureAction",
+  "FailureDistribution",
+  "FailureQ",
+  "False",
+  "FareySequence",
+  "FARIMAProcess",
+  "FeatureDistance",
+  "FeatureExtract",
+  "FeatureExtraction",
+  "FeatureExtractor",
+  "FeatureExtractorFunction",
+  "FeatureImpactPlot",
+  "FeatureNames",
+  "FeatureNearest",
+  "FeatureSpacePlot",
+  "FeatureSpacePlot3D",
+  "FeatureTypes",
+  "FeatureValueDependencyPlot",
+  "FeatureValueImpactPlot",
+  "FEDisableConsolePrintPacket",
+  "FeedbackLinearize",
+  "FeedbackSector",
+  "FeedbackSectorStyle",
+  "FeedbackType",
+  "FEEnableConsolePrintPacket",
+  "FetalGrowthData",
+  "Fibonacci",
+  "Fibonorial",
+  "FieldCompletionFunction",
+  "FieldHint",
+  "FieldHintStyle",
+  "FieldMasked",
+  "FieldSize",
+  "File",
+  "FileBaseName",
+  "FileByteCount",
+  "FileConvert",
+  "FileDate",
+  "FileExistsQ",
+  "FileExtension",
+  "FileFormat",
+  "FileFormatProperties",
+  "FileFormatQ",
+  "FileHandler",
+  "FileHash",
+  "FileInformation",
+  "FileName",
+  "FileNameDepth",
+  "FileNameDialogSettings",
+  "FileNameDrop",
+  "FileNameForms",
+  "FileNameJoin",
+  "FileNames",
+  "FileNameSetter",
+  "FileNameSplit",
+  "FileNameTake",
+  "FileNameToFormatList",
+  "FilePrint",
+  "FileSize",
+  "FileSystemMap",
+  "FileSystemScan",
+  "FileSystemTree",
+  "FileTemplate",
+  "FileTemplateApply",
+  "FileType",
+  "FilledCurve",
+  "FilledCurveBox",
+  "FilledCurveBoxOptions",
+  "FilledTorus",
+  "FillForm",
+  "Filling",
+  "FillingStyle",
+  "FillingTransform",
+  "FilteredEntityClass",
+  "FilterRules",
+  "FinancialBond",
+  "FinancialData",
+  "FinancialDerivative",
+  "FinancialIndicator",
+  "Find",
+  "FindAnomalies",
+  "FindArgMax",
+  "FindArgMin",
+  "FindChannels",
+  "FindClique",
+  "FindClusters",
+  "FindCookies",
+  "FindCurvePath",
+  "FindCycle",
+  "FindDevices",
+  "FindDistribution",
+  "FindDistributionParameters",
+  "FindDivisions",
+  "FindEdgeColoring",
+  "FindEdgeCover",
+  "FindEdgeCut",
+  "FindEdgeIndependentPaths",
+  "FindEquationalProof",
+  "FindEulerianCycle",
+  "FindExternalEvaluators",
+  "FindFaces",
+  "FindFile",
+  "FindFit",
+  "FindFormula",
+  "FindFundamentalCycles",
+  "FindGeneratingFunction",
+  "FindGeoLocation",
+  "FindGeometricConjectures",
+  "FindGeometricTransform",
+  "FindGraphCommunities",
+  "FindGraphIsomorphism",
+  "FindGraphPartition",
+  "FindHamiltonianCycle",
+  "FindHamiltonianPath",
+  "FindHiddenMarkovStates",
+  "FindImageText",
+  "FindIndependentEdgeSet",
+  "FindIndependentVertexSet",
+  "FindInstance",
+  "FindIntegerNullVector",
+  "FindIsomers",
+  "FindIsomorphicSubgraph",
+  "FindKClan",
+  "FindKClique",
+  "FindKClub",
+  "FindKPlex",
+  "FindLibrary",
+  "FindLinearRecurrence",
+  "FindList",
+  "FindMatchingColor",
+  "FindMaximum",
+  "FindMaximumCut",
+  "FindMaximumFlow",
+  "FindMaxValue",
+  "FindMeshDefects",
+  "FindMinimum",
+  "FindMinimumCostFlow",
+  "FindMinimumCut",
+  "FindMinValue",
+  "FindMoleculeSubstructure",
+  "FindPath",
+  "FindPeaks",
+  "FindPermutation",
+  "FindPlanarColoring",
+  "FindPointProcessParameters",
+  "FindPostmanTour",
+  "FindProcessParameters",
+  "FindRegionTransform",
+  "FindRepeat",
+  "FindRoot",
+  "FindSequenceFunction",
+  "FindSettings",
+  "FindShortestPath",
+  "FindShortestTour",
+  "FindSpanningTree",
+  "FindSubgraphIsomorphism",
+  "FindSystemModelEquilibrium",
+  "FindTextualAnswer",
+  "FindThreshold",
+  "FindTransientRepeat",
+  "FindVertexColoring",
+  "FindVertexCover",
+  "FindVertexCut",
+  "FindVertexIndependentPaths",
+  "Fine",
+  "FinishDynamic",
+  "FiniteAbelianGroupCount",
+  "FiniteGroupCount",
+  "FiniteGroupData",
+  "First",
+  "FirstCase",
+  "FirstPassageTimeDistribution",
+  "FirstPosition",
+  "FischerGroupFi22",
+  "FischerGroupFi23",
+  "FischerGroupFi24Prime",
+  "FisherHypergeometricDistribution",
+  "FisherRatioTest",
+  "FisherZDistribution",
+  "Fit",
+  "FitAll",
+  "FitRegularization",
+  "FittedModel",
+  "FixedOrder",
+  "FixedPoint",
+  "FixedPointList",
+  "FlashSelection",
+  "Flat",
+  "FlatShading",
+  "Flatten",
+  "FlattenAt",
+  "FlattenLayer",
+  "FlatTopWindow",
+  "FlightData",
+  "FlipView",
+  "Floor",
+  "FlowPolynomial",
+  "Fold",
+  "FoldList",
+  "FoldPair",
+  "FoldPairList",
+  "FoldWhile",
+  "FoldWhileList",
+  "FollowRedirects",
+  "Font",
+  "FontColor",
+  "FontFamily",
+  "FontForm",
+  "FontName",
+  "FontOpacity",
+  "FontPostScriptName",
+  "FontProperties",
+  "FontReencoding",
+  "FontSize",
+  "FontSlant",
+  "FontSubstitutions",
+  "FontTracking",
+  "FontVariations",
+  "FontWeight",
+  "For",
+  "ForAll",
+  "ForAllType",
+  "ForceVersionInstall",
+  "Format",
+  "FormatRules",
+  "FormatType",
+  "FormatTypeAutoConvert",
+  "FormatValues",
+  "FormBox",
+  "FormBoxOptions",
+  "FormControl",
+  "FormFunction",
+  "FormLayoutFunction",
+  "FormObject",
+  "FormPage",
+  "FormProtectionMethod",
+  "FormTheme",
+  "FormulaData",
+  "FormulaLookup",
+  "FortranForm",
+  "Forward",
+  "ForwardBackward",
+  "ForwardCloudCredentials",
+  "Fourier",
+  "FourierCoefficient",
+  "FourierCosCoefficient",
+  "FourierCosSeries",
+  "FourierCosTransform",
+  "FourierDCT",
+  "FourierDCTFilter",
+  "FourierDCTMatrix",
+  "FourierDST",
+  "FourierDSTMatrix",
+  "FourierMatrix",
+  "FourierParameters",
+  "FourierSequenceTransform",
+  "FourierSeries",
+  "FourierSinCoefficient",
+  "FourierSinSeries",
+  "FourierSinTransform",
+  "FourierTransform",
+  "FourierTrigSeries",
+  "FoxH",
+  "FoxHReduce",
+  "FractionalBrownianMotionProcess",
+  "FractionalD",
+  "FractionalGaussianNoiseProcess",
+  "FractionalPart",
+  "FractionBox",
+  "FractionBoxOptions",
+  "FractionLine",
+  "Frame",
+  "FrameBox",
+  "FrameBoxOptions",
+  "Framed",
+  "FrameInset",
+  "FrameLabel",
+  "Frameless",
+  "FrameListVideo",
+  "FrameMargins",
+  "FrameRate",
+  "FrameStyle",
+  "FrameTicks",
+  "FrameTicksStyle",
+  "FRatioDistribution",
+  "FrechetDistribution",
+  "FreeQ",
+  "FrenetSerretSystem",
+  "FrequencySamplingFilterKernel",
+  "FresnelC",
+  "FresnelF",
+  "FresnelG",
+  "FresnelS",
+  "Friday",
+  "FrobeniusNumber",
+  "FrobeniusSolve",
+  "FromAbsoluteTime",
+  "FromCharacterCode",
+  "FromCoefficientRules",
+  "FromContinuedFraction",
+  "FromDate",
+  "FromDateString",
+  "FromDigits",
+  "FromDMS",
+  "FromEntity",
+  "FromJulianDate",
+  "FromLetterNumber",
+  "FromPolarCoordinates",
+  "FromRawPointer",
+  "FromRomanNumeral",
+  "FromSphericalCoordinates",
+  "FromUnixTime",
+  "Front",
+  "FrontEndDynamicExpression",
+  "FrontEndEventActions",
+  "FrontEndExecute",
+  "FrontEndObject",
+  "FrontEndResource",
+  "FrontEndResourceString",
+  "FrontEndStackSize",
+  "FrontEndToken",
+  "FrontEndTokenExecute",
+  "FrontEndValueCache",
+  "FrontEndVersion",
+  "FrontFaceColor",
+  "FrontFaceGlowColor",
+  "FrontFaceOpacity",
+  "FrontFaceSpecularColor",
+  "FrontFaceSpecularExponent",
+  "FrontFaceSurfaceAppearance",
+  "FrontFaceTexture",
+  "Full",
+  "FullAxes",
+  "FullDefinition",
+  "FullForm",
+  "FullGraphics",
+  "FullInformationOutputRegulator",
+  "FullOptions",
+  "FullRegion",
+  "FullSimplify",
+  "Function",
+  "FunctionAnalytic",
+  "FunctionBijective",
+  "FunctionCompile",
+  "FunctionCompileExport",
+  "FunctionCompileExportByteArray",
+  "FunctionCompileExportLibrary",
+  "FunctionCompileExportString",
+  "FunctionContinuous",
+  "FunctionConvexity",
+  "FunctionDeclaration",
+  "FunctionDiscontinuities",
+  "FunctionDomain",
+  "FunctionExpand",
+  "FunctionInjective",
+  "FunctionInterpolation",
+  "FunctionLayer",
+  "FunctionMeromorphic",
+  "FunctionMonotonicity",
+  "FunctionPeriod",
+  "FunctionPoles",
+  "FunctionRange",
+  "FunctionSign",
+  "FunctionSingularities",
+  "FunctionSpace",
+  "FunctionSurjective",
+  "FussellVeselyImportance",
+  "GaborFilter",
+  "GaborMatrix",
+  "GaborWavelet",
+  "GainMargins",
+  "GainPhaseMargins",
+  "GalaxyData",
+  "GalleryView",
+  "Gamma",
+  "GammaDistribution",
+  "GammaRegularized",
+  "GapPenalty",
+  "GARCHProcess",
+  "GatedRecurrentLayer",
+  "Gather",
+  "GatherBy",
+  "GaugeFaceElementFunction",
+  "GaugeFaceStyle",
+  "GaugeFrameElementFunction",
+  "GaugeFrameSize",
+  "GaugeFrameStyle",
+  "GaugeLabels",
+  "GaugeMarkers",
+  "GaugeStyle",
+  "GaussianFilter",
+  "GaussianIntegers",
+  "GaussianMatrix",
+  "GaussianOrthogonalMatrixDistribution",
+  "GaussianSymplecticMatrixDistribution",
+  "GaussianUnitaryMatrixDistribution",
+  "GaussianWindow",
+  "GCD",
+  "GegenbauerC",
+  "General",
+  "GeneralizedLinearModelFit",
+  "GenerateAsymmetricKeyPair",
+  "GenerateConditions",
+  "GeneratedAssetFormat",
+  "GeneratedAssetLocation",
+  "GeneratedCell",
+  "GeneratedCellStyles",
+  "GeneratedDocumentBinding",
+  "GenerateDerivedKey",
+  "GenerateDigitalSignature",
+  "GenerateDocument",
+  "GeneratedParameters",
+  "GeneratedQuantityMagnitudes",
+  "GenerateFileSignature",
+  "GenerateHTTPResponse",
+  "GenerateSecuredAuthenticationKey",
+  "GenerateSymmetricKey",
+  "GeneratingFunction",
+  "GeneratorDescription",
+  "GeneratorHistoryLength",
+  "GeneratorOutputType",
+  "Generic",
+  "GenericCylindricalDecomposition",
+  "GenomeData",
+  "GenomeLookup",
+  "GeoAntipode",
+  "GeoArea",
+  "GeoArraySize",
+  "GeoBackground",
+  "GeoBoundary",
+  "GeoBoundingBox",
+  "GeoBounds",
+  "GeoBoundsRegion",
+  "GeoBoundsRegionBoundary",
+  "GeoBubbleChart",
+  "GeoCenter",
+  "GeoCircle",
+  "GeoContourPlot",
+  "GeoDensityPlot",
+  "GeodesicClosing",
+  "GeodesicDilation",
+  "GeodesicErosion",
+  "GeodesicOpening",
+  "GeodesicPolyhedron",
+  "GeoDestination",
+  "GeodesyData",
+  "GeoDirection",
+  "GeoDisk",
+  "GeoDisplacement",
+  "GeoDistance",
+  "GeoDistanceList",
+  "GeoElevationData",
+  "GeoEntities",
+  "GeoGraphics",
+  "GeoGraphPlot",
+  "GeoGraphValuePlot",
+  "GeogravityModelData",
+  "GeoGridDirectionDifference",
+  "GeoGridLines",
+  "GeoGridLinesStyle",
+  "GeoGridPosition",
+  "GeoGridRange",
+  "GeoGridRangePadding",
+  "GeoGridUnitArea",
+  "GeoGridUnitDistance",
+  "GeoGridVector",
+  "GeoGroup",
+  "GeoHemisphere",
+  "GeoHemisphereBoundary",
+  "GeoHistogram",
+  "GeoIdentify",
+  "GeoImage",
+  "GeoLabels",
+  "GeoLength",
+  "GeoListPlot",
+  "GeoLocation",
+  "GeologicalPeriodData",
+  "GeomagneticModelData",
+  "GeoMarker",
+  "GeometricAssertion",
+  "GeometricBrownianMotionProcess",
+  "GeometricDistribution",
+  "GeometricMean",
+  "GeometricMeanFilter",
+  "GeometricOptimization",
+  "GeometricScene",
+  "GeometricStep",
+  "GeometricStylingRules",
+  "GeometricTest",
+  "GeometricTransformation",
+  "GeometricTransformation3DBox",
+  "GeometricTransformation3DBoxOptions",
+  "GeometricTransformationBox",
+  "GeometricTransformationBoxOptions",
+  "GeoModel",
+  "GeoNearest",
+  "GeoOrientationData",
+  "GeoPath",
+  "GeoPolygon",
+  "GeoPosition",
+  "GeoPositionENU",
+  "GeoPositionXYZ",
+  "GeoProjection",
+  "GeoProjectionData",
+  "GeoRange",
+  "GeoRangePadding",
+  "GeoRegionValuePlot",
+  "GeoResolution",
+  "GeoScaleBar",
+  "GeoServer",
+  "GeoSmoothHistogram",
+  "GeoStreamPlot",
+  "GeoStyling",
+  "GeoStylingImageFunction",
+  "GeoVariant",
+  "GeoVector",
+  "GeoVectorENU",
+  "GeoVectorPlot",
+  "GeoVectorXYZ",
+  "GeoVisibleRegion",
+  "GeoVisibleRegionBoundary",
+  "GeoWithinQ",
+  "GeoZoomLevel",
+  "GestureHandler",
+  "GestureHandlerTag",
+  "Get",
+  "GetContext",
+  "GetEnvironment",
+  "GetFileName",
+  "GetLinebreakInformationPacket",
+  "GibbsPointProcess",
+  "Glaisher",
+  "GlobalClusteringCoefficient",
+  "GlobalPreferences",
+  "GlobalSession",
+  "Glow",
+  "GoldenAngle",
+  "GoldenRatio",
+  "GompertzMakehamDistribution",
+  "GoochShading",
+  "GoodmanKruskalGamma",
+  "GoodmanKruskalGammaTest",
+  "Goto",
+  "GouraudShading",
+  "Grad",
+  "Gradient",
+  "GradientFilter",
+  "GradientFittedMesh",
+  "GradientOrientationFilter",
+  "GrammarApply",
+  "GrammarRules",
+  "GrammarToken",
+  "Graph",
+  "Graph3D",
+  "GraphAssortativity",
+  "GraphAutomorphismGroup",
+  "GraphCenter",
+  "GraphComplement",
+  "GraphData",
+  "GraphDensity",
+  "GraphDiameter",
+  "GraphDifference",
+  "GraphDisjointUnion",
+  "GraphDistance",
+  "GraphDistanceMatrix",
+  "GraphEmbedding",
+  "GraphHighlight",
+  "GraphHighlightStyle",
+  "GraphHub",
+  "Graphics",
+  "Graphics3D",
+  "Graphics3DBox",
+  "Graphics3DBoxOptions",
+  "GraphicsArray",
+  "GraphicsBaseline",
+  "GraphicsBox",
+  "GraphicsBoxOptions",
+  "GraphicsColor",
+  "GraphicsColumn",
+  "GraphicsComplex",
+  "GraphicsComplex3DBox",
+  "GraphicsComplex3DBoxOptions",
+  "GraphicsComplexBox",
+  "GraphicsComplexBoxOptions",
+  "GraphicsContents",
+  "GraphicsData",
+  "GraphicsGrid",
+  "GraphicsGridBox",
+  "GraphicsGroup",
+  "GraphicsGroup3DBox",
+  "GraphicsGroup3DBoxOptions",
+  "GraphicsGroupBox",
+  "GraphicsGroupBoxOptions",
+  "GraphicsGrouping",
+  "GraphicsHighlightColor",
+  "GraphicsRow",
+  "GraphicsSpacing",
+  "GraphicsStyle",
+  "GraphIntersection",
+  "GraphJoin",
+  "GraphLayerLabels",
+  "GraphLayers",
+  "GraphLayerStyle",
+  "GraphLayout",
+  "GraphLinkEfficiency",
+  "GraphPeriphery",
+  "GraphPlot",
+  "GraphPlot3D",
+  "GraphPower",
+  "GraphProduct",
+  "GraphPropertyDistribution",
+  "GraphQ",
+  "GraphRadius",
+  "GraphReciprocity",
+  "GraphRoot",
+  "GraphStyle",
+  "GraphSum",
+  "GraphTree",
+  "GraphUnion",
+  "Gray",
+  "GrayLevel",
+  "Greater",
+  "GreaterEqual",
+  "GreaterEqualLess",
+  "GreaterEqualThan",
+  "GreaterFullEqual",
+  "GreaterGreater",
+  "GreaterLess",
+  "GreaterSlantEqual",
+  "GreaterThan",
+  "GreaterTilde",
+  "GreekStyle",
+  "Green",
+  "GreenFunction",
+  "Grid",
+  "GridBaseline",
+  "GridBox",
+  "GridBoxAlignment",
+  "GridBoxBackground",
+  "GridBoxDividers",
+  "GridBoxFrame",
+  "GridBoxItemSize",
+  "GridBoxItemStyle",
+  "GridBoxOptions",
+  "GridBoxSpacings",
+  "GridCreationSettings",
+  "GridDefaultElement",
+  "GridElementStyleOptions",
+  "GridFrame",
+  "GridFrameMargins",
+  "GridGraph",
+  "GridLines",
+  "GridLinesStyle",
+  "GridVideo",
+  "GroebnerBasis",
+  "GroupActionBase",
+  "GroupBy",
+  "GroupCentralizer",
+  "GroupElementFromWord",
+  "GroupElementPosition",
+  "GroupElementQ",
+  "GroupElements",
+  "GroupElementToWord",
+  "GroupGenerators",
+  "Groupings",
+  "GroupMultiplicationTable",
+  "GroupOpenerColor",
+  "GroupOpenerInsideFrame",
+  "GroupOrbits",
+  "GroupOrder",
+  "GroupPageBreakWithin",
+  "GroupSetwiseStabilizer",
+  "GroupStabilizer",
+  "GroupStabilizerChain",
+  "GroupTogetherGrouping",
+  "GroupTogetherNestedGrouping",
+  "GrowCutComponents",
+  "Gudermannian",
+  "GuidedFilter",
+  "GumbelDistribution",
+  "HaarWavelet",
+  "HadamardMatrix",
+  "HalfLine",
+  "HalfNormalDistribution",
+  "HalfPlane",
+  "HalfSpace",
+  "HalftoneShading",
+  "HamiltonianGraphQ",
+  "HammingDistance",
+  "HammingWindow",
+  "HandlerFunctions",
+  "HandlerFunctionsKeys",
+  "HankelH1",
+  "HankelH2",
+  "HankelMatrix",
+  "HankelTransform",
+  "HannPoissonWindow",
+  "HannWindow",
+  "HaradaNortonGroupHN",
+  "HararyGraph",
+  "HardcorePointProcess",
+  "HarmonicMean",
+  "HarmonicMeanFilter",
+  "HarmonicNumber",
+  "Hash",
+  "HatchFilling",
+  "HatchShading",
+  "Haversine",
+  "HazardFunction",
+  "Head",
+  "HeadCompose",
+  "HeaderAlignment",
+  "HeaderBackground",
+  "HeaderDisplayFunction",
+  "HeaderLines",
+  "Headers",
+  "HeaderSize",
+  "HeaderStyle",
+  "Heads",
+  "HeatFluxValue",
+  "HeatInsulationValue",
+  "HeatOutflowValue",
+  "HeatRadiationValue",
+  "HeatSymmetryValue",
+  "HeatTemperatureCondition",
+  "HeatTransferPDEComponent",
+  "HeatTransferValue",
+  "HeavisideLambda",
+  "HeavisidePi",
+  "HeavisideTheta",
+  "HeldGroupHe",
+  "HeldPart",
+  "HelmholtzPDEComponent",
+  "HelpBrowserLookup",
+  "HelpBrowserNotebook",
+  "HelpBrowserSettings",
+  "HelpViewerSettings",
+  "Here",
+  "HermiteDecomposition",
+  "HermiteH",
+  "Hermitian",
+  "HermitianMatrixQ",
+  "HessenbergDecomposition",
+  "Hessian",
+  "HeunB",
+  "HeunBPrime",
+  "HeunC",
+  "HeunCPrime",
+  "HeunD",
+  "HeunDPrime",
+  "HeunG",
+  "HeunGPrime",
+  "HeunT",
+  "HeunTPrime",
+  "HexadecimalCharacter",
+  "Hexahedron",
+  "HexahedronBox",
+  "HexahedronBoxOptions",
+  "HiddenItems",
+  "HiddenMarkovProcess",
+  "HiddenSurface",
+  "Highlighted",
+  "HighlightGraph",
+  "HighlightImage",
+  "HighlightMesh",
+  "HighlightString",
+  "HighpassFilter",
+  "HigmanSimsGroupHS",
+  "HilbertCurve",
+  "HilbertFilter",
+  "HilbertMatrix",
+  "Histogram",
+  "Histogram3D",
+  "HistogramDistribution",
+  "HistogramList",
+  "HistogramPointDensity",
+  "HistogramTransform",
+  "HistogramTransformInterpolation",
+  "HistoricalPeriodData",
+  "HitMissTransform",
+  "HITSCentrality",
+  "HjorthDistribution",
+  "HodgeDual",
+  "HoeffdingD",
+  "HoeffdingDTest",
+  "Hold",
+  "HoldAll",
+  "HoldAllComplete",
+  "HoldComplete",
+  "HoldFirst",
+  "HoldForm",
+  "HoldPattern",
+  "HoldRest",
+  "HolidayCalendar",
+  "HomeDirectory",
+  "HomePage",
+  "Horizontal",
+  "HorizontalForm",
+  "HorizontalGauge",
+  "HorizontalScrollPosition",
+  "HornerForm",
+  "HostLookup",
+  "HotellingTSquareDistribution",
+  "HoytDistribution",
+  "HTMLSave",
+  "HTTPErrorResponse",
+  "HTTPRedirect",
+  "HTTPRequest",
+  "HTTPRequestData",
+  "HTTPResponse",
+  "Hue",
+  "HumanGrowthData",
+  "HumpDownHump",
+  "HumpEqual",
+  "HurwitzLerchPhi",
+  "HurwitzZeta",
+  "HyperbolicDistribution",
+  "HypercubeGraph",
+  "HyperexponentialDistribution",
+  "Hyperfactorial",
+  "Hypergeometric0F1",
+  "Hypergeometric0F1Regularized",
+  "Hypergeometric1F1",
+  "Hypergeometric1F1Regularized",
+  "Hypergeometric2F1",
+  "Hypergeometric2F1Regularized",
+  "HypergeometricDistribution",
+  "HypergeometricPFQ",
+  "HypergeometricPFQRegularized",
+  "HypergeometricU",
+  "Hyperlink",
+  "HyperlinkAction",
+  "HyperlinkCreationSettings",
+  "Hyperplane",
+  "Hyphenation",
+  "HyphenationOptions",
+  "HypoexponentialDistribution",
+  "HypothesisTestData",
+  "I",
+  "IconData",
+  "Iconize",
+  "IconizedObject",
+  "IconRules",
+  "Icosahedron",
+  "Identity",
+  "IdentityMatrix",
+  "If",
+  "IfCompiled",
+  "IgnoreCase",
+  "IgnoreDiacritics",
+  "IgnoreIsotopes",
+  "IgnorePunctuation",
+  "IgnoreSpellCheck",
+  "IgnoreStereochemistry",
+  "IgnoringInactive",
+  "Im",
+  "Image",
+  "Image3D",
+  "Image3DProjection",
+  "Image3DSlices",
+  "ImageAccumulate",
+  "ImageAdd",
+  "ImageAdjust",
+  "ImageAlign",
+  "ImageApply",
+  "ImageApplyIndexed",
+  "ImageAspectRatio",
+  "ImageAssemble",
+  "ImageAugmentationLayer",
+  "ImageBoundingBoxes",
+  "ImageCache",
+  "ImageCacheValid",
+  "ImageCapture",
+  "ImageCaptureFunction",
+  "ImageCases",
+  "ImageChannels",
+  "ImageClip",
+  "ImageCollage",
+  "ImageColorSpace",
+  "ImageCompose",
+  "ImageContainsQ",
+  "ImageContents",
+  "ImageConvolve",
+  "ImageCooccurrence",
+  "ImageCorners",
+  "ImageCorrelate",
+  "ImageCorrespondingPoints",
+  "ImageCrop",
+  "ImageData",
+  "ImageDeconvolve",
+  "ImageDemosaic",
+  "ImageDifference",
+  "ImageDimensions",
+  "ImageDisplacements",
+  "ImageDistance",
+  "ImageEditMode",
+  "ImageEffect",
+  "ImageExposureCombine",
+  "ImageFeatureTrack",
+  "ImageFileApply",
+  "ImageFileFilter",
+  "ImageFileScan",
+  "ImageFilter",
+  "ImageFocusCombine",
+  "ImageForestingComponents",
+  "ImageFormattingWidth",
+  "ImageForwardTransformation",
+  "ImageGraphics",
+  "ImageHistogram",
+  "ImageIdentify",
+  "ImageInstanceQ",
+  "ImageKeypoints",
+  "ImageLabels",
+  "ImageLegends",
+  "ImageLevels",
+  "ImageLines",
+  "ImageMargins",
+  "ImageMarker",
+  "ImageMarkers",
+  "ImageMeasurements",
+  "ImageMesh",
+  "ImageMultiply",
+  "ImageOffset",
+  "ImagePad",
+  "ImagePadding",
+  "ImagePartition",
+  "ImagePeriodogram",
+  "ImagePerspectiveTransformation",
+  "ImagePosition",
+  "ImagePreviewFunction",
+  "ImagePyramid",
+  "ImagePyramidApply",
+  "ImageQ",
+  "ImageRangeCache",
+  "ImageRecolor",
+  "ImageReflect",
+  "ImageRegion",
+  "ImageResize",
+  "ImageResolution",
+  "ImageRestyle",
+  "ImageRotate",
+  "ImageRotated",
+  "ImageSaliencyFilter",
+  "ImageScaled",
+  "ImageScan",
+  "ImageSize",
+  "ImageSizeAction",
+  "ImageSizeCache",
+  "ImageSizeMultipliers",
+  "ImageSizeRaw",
+  "ImageStitch",
+  "ImageSubtract",
+  "ImageTake",
+  "ImageTransformation",
+  "ImageTrim",
+  "ImageType",
+  "ImageValue",
+  "ImageValuePositions",
+  "ImageVectorscopePlot",
+  "ImageWaveformPlot",
+  "ImagingDevice",
+  "ImplicitD",
+  "ImplicitRegion",
+  "Implies",
+  "Import",
+  "ImportAutoReplacements",
+  "ImportByteArray",
+  "ImportedObject",
+  "ImportOptions",
+  "ImportString",
+  "ImprovementImportance",
+  "In",
+  "Inactivate",
+  "Inactive",
+  "InactiveStyle",
+  "IncidenceGraph",
+  "IncidenceList",
+  "IncidenceMatrix",
+  "IncludeAromaticBonds",
+  "IncludeConstantBasis",
+  "IncludedContexts",
+  "IncludeDefinitions",
+  "IncludeDirectories",
+  "IncludeFileExtension",
+  "IncludeGeneratorTasks",
+  "IncludeHydrogens",
+  "IncludeInflections",
+  "IncludeMetaInformation",
+  "IncludePods",
+  "IncludeQuantities",
+  "IncludeRelatedTables",
+  "IncludeSingularSolutions",
+  "IncludeSingularTerm",
+  "IncludeWindowTimes",
+  "Increment",
+  "IndefiniteMatrixQ",
+  "Indent",
+  "IndentingNewlineSpacings",
+  "IndentMaxFraction",
+  "IndependenceTest",
+  "IndependentEdgeSetQ",
+  "IndependentPhysicalQuantity",
+  "IndependentUnit",
+  "IndependentUnitDimension",
+  "IndependentVertexSetQ",
+  "Indeterminate",
+  "IndeterminateThreshold",
+  "IndexCreationOptions",
+  "Indexed",
+  "IndexEdgeTaggedGraph",
+  "IndexGraph",
+  "IndexTag",
+  "Inequality",
+  "InertEvaluate",
+  "InertExpression",
+  "InexactNumberQ",
+  "InexactNumbers",
+  "InfiniteFuture",
+  "InfiniteLine",
+  "InfiniteLineThrough",
+  "InfinitePast",
+  "InfinitePlane",
+  "Infinity",
+  "Infix",
+  "InflationAdjust",
+  "InflationMethod",
+  "Information",
+  "InformationData",
+  "InformationDataGrid",
+  "Inherited",
+  "InheritScope",
+  "InhomogeneousPoissonPointProcess",
+  "InhomogeneousPoissonProcess",
+  "InitialEvaluationHistory",
+  "Initialization",
+  "InitializationCell",
+  "InitializationCellEvaluation",
+  "InitializationCellWarning",
+  "InitializationObject",
+  "InitializationObjects",
+  "InitializationValue",
+  "Initialize",
+  "InitialSeeding",
+  "InlineCounterAssignments",
+  "InlineCounterIncrements",
+  "InlineRules",
+  "Inner",
+  "InnerPolygon",
+  "InnerPolyhedron",
+  "Inpaint",
+  "Input",
+  "InputAliases",
+  "InputAssumptions",
+  "InputAutoReplacements",
+  "InputField",
+  "InputFieldBox",
+  "InputFieldBoxOptions",
+  "InputForm",
+  "InputGrouping",
+  "InputNamePacket",
+  "InputNotebook",
+  "InputPacket",
+  "InputPorts",
+  "InputSettings",
+  "InputStream",
+  "InputString",
+  "InputStringPacket",
+  "InputToBoxFormPacket",
+  "Insert",
+  "InsertionFunction",
+  "InsertionPointObject",
+  "InsertLinebreaks",
+  "InsertResults",
+  "Inset",
+  "Inset3DBox",
+  "Inset3DBoxOptions",
+  "InsetBox",
+  "InsetBoxOptions",
+  "Insphere",
+  "Install",
+  "InstallService",
+  "InstanceNormalizationLayer",
+  "InString",
+  "Integer",
+  "IntegerDigits",
+  "IntegerExponent",
+  "IntegerLength",
+  "IntegerName",
+  "IntegerPart",
+  "IntegerPartitions",
+  "IntegerQ",
+  "IntegerReverse",
+  "Integers",
+  "IntegerString",
+  "Integral",
+  "Integrate",
+  "IntegrateChangeVariables",
+  "Interactive",
+  "InteractiveTradingChart",
+  "InterfaceSwitched",
+  "Interlaced",
+  "Interleaving",
+  "InternallyBalancedDecomposition",
+  "InterpolatingFunction",
+  "InterpolatingPolynomial",
+  "Interpolation",
+  "InterpolationOrder",
+  "InterpolationPoints",
+  "InterpolationPrecision",
+  "Interpretation",
+  "InterpretationBox",
+  "InterpretationBoxOptions",
+  "InterpretationFunction",
+  "Interpreter",
+  "InterpretTemplate",
+  "InterquartileRange",
+  "Interrupt",
+  "InterruptSettings",
+  "IntersectedEntityClass",
+  "IntersectingQ",
+  "Intersection",
+  "Interval",
+  "IntervalIntersection",
+  "IntervalMarkers",
+  "IntervalMarkersStyle",
+  "IntervalMemberQ",
+  "IntervalSlider",
+  "IntervalUnion",
+  "Into",
+  "Inverse",
+  "InverseBetaRegularized",
+  "InverseBilateralLaplaceTransform",
+  "InverseBilateralZTransform",
+  "InverseCDF",
+  "InverseChiSquareDistribution",
+  "InverseContinuousWaveletTransform",
+  "InverseDistanceTransform",
+  "InverseEllipticNomeQ",
+  "InverseErf",
+  "InverseErfc",
+  "InverseFourier",
+  "InverseFourierCosTransform",
+  "InverseFourierSequenceTransform",
+  "InverseFourierSinTransform",
+  "InverseFourierTransform",
+  "InverseFunction",
+  "InverseFunctions",
+  "InverseGammaDistribution",
+  "InverseGammaRegularized",
+  "InverseGaussianDistribution",
+  "InverseGudermannian",
+  "InverseHankelTransform",
+  "InverseHaversine",
+  "InverseImagePyramid",
+  "InverseJacobiCD",
+  "InverseJacobiCN",
+  "InverseJacobiCS",
+  "InverseJacobiDC",
+  "InverseJacobiDN",
+  "InverseJacobiDS",
+  "InverseJacobiNC",
+  "InverseJacobiND",
+  "InverseJacobiNS",
+  "InverseJacobiSC",
+  "InverseJacobiSD",
+  "InverseJacobiSN",
+  "InverseLaplaceTransform",
+  "InverseMellinTransform",
+  "InversePermutation",
+  "InverseRadon",
+  "InverseRadonTransform",
+  "InverseSeries",
+  "InverseShortTimeFourier",
+  "InverseSpectrogram",
+  "InverseSurvivalFunction",
+  "InverseTransformedRegion",
+  "InverseWaveletTransform",
+  "InverseWeierstrassP",
+  "InverseWishartMatrixDistribution",
+  "InverseZTransform",
+  "Invisible",
+  "InvisibleApplication",
+  "InvisibleTimes",
+  "IPAddress",
+  "IrreduciblePolynomialQ",
+  "IslandData",
+  "IsolatingInterval",
+  "IsomorphicGraphQ",
+  "IsomorphicSubgraphQ",
+  "IsotopeData",
+  "Italic",
+  "Item",
+  "ItemAspectRatio",
+  "ItemBox",
+  "ItemBoxOptions",
+  "ItemDisplayFunction",
+  "ItemSize",
+  "ItemStyle",
+  "ItoProcess",
+  "JaccardDissimilarity",
+  "JacobiAmplitude",
+  "Jacobian",
+  "JacobiCD",
+  "JacobiCN",
+  "JacobiCS",
+  "JacobiDC",
+  "JacobiDN",
+  "JacobiDS",
+  "JacobiEpsilon",
+  "JacobiNC",
+  "JacobiND",
+  "JacobiNS",
+  "JacobiP",
+  "JacobiSC",
+  "JacobiSD",
+  "JacobiSN",
+  "JacobiSymbol",
+  "JacobiZeta",
+  "JacobiZN",
+  "JankoGroupJ1",
+  "JankoGroupJ2",
+  "JankoGroupJ3",
+  "JankoGroupJ4",
+  "JarqueBeraALMTest",
+  "JohnsonDistribution",
+  "Join",
+  "JoinAcross",
+  "Joined",
+  "JoinedCurve",
+  "JoinedCurveBox",
+  "JoinedCurveBoxOptions",
+  "JoinForm",
+  "JordanDecomposition",
+  "JordanModelDecomposition",
+  "JulianDate",
+  "JuliaSetBoettcher",
+  "JuliaSetIterationCount",
+  "JuliaSetPlot",
+  "JuliaSetPoints",
+  "K",
+  "KagiChart",
+  "KaiserBesselWindow",
+  "KaiserWindow",
+  "KalmanEstimator",
+  "KalmanFilter",
+  "KarhunenLoeveDecomposition",
+  "KaryTree",
+  "KatzCentrality",
+  "KCoreComponents",
+  "KDistribution",
+  "KEdgeConnectedComponents",
+  "KEdgeConnectedGraphQ",
+  "KeepExistingVersion",
+  "KelvinBei",
+  "KelvinBer",
+  "KelvinKei",
+  "KelvinKer",
+  "KendallTau",
+  "KendallTauTest",
+  "KernelConfiguration",
+  "KernelExecute",
+  "KernelFunction",
+  "KernelMixtureDistribution",
+  "KernelObject",
+  "Kernels",
+  "Ket",
+  "Key",
+  "KeyCollisionFunction",
+  "KeyComplement",
+  "KeyDrop",
+  "KeyDropFrom",
+  "KeyExistsQ",
+  "KeyFreeQ",
+  "KeyIntersection",
+  "KeyMap",
+  "KeyMemberQ",
+  "KeypointStrength",
+  "Keys",
+  "KeySelect",
+  "KeySort",
+  "KeySortBy",
+  "KeyTake",
+  "KeyUnion",
+  "KeyValueMap",
+  "KeyValuePattern",
+  "Khinchin",
+  "KillProcess",
+  "KirchhoffGraph",
+  "KirchhoffMatrix",
+  "KleinInvariantJ",
+  "KnapsackSolve",
+  "KnightTourGraph",
+  "KnotData",
+  "KnownUnitQ",
+  "KochCurve",
+  "KolmogorovSmirnovTest",
+  "KroneckerDelta",
+  "KroneckerModelDecomposition",
+  "KroneckerProduct",
+  "KroneckerSymbol",
+  "KuiperTest",
+  "KumaraswamyDistribution",
+  "Kurtosis",
+  "KuwaharaFilter",
+  "KVertexConnectedComponents",
+  "KVertexConnectedGraphQ",
+  "LABColor",
+  "Label",
+  "Labeled",
+  "LabeledSlider",
+  "LabelingFunction",
+  "LabelingSize",
+  "LabelStyle",
+  "LabelVisibility",
+  "LaguerreL",
+  "LakeData",
+  "LambdaComponents",
+  "LambertW",
+  "LameC",
+  "LameCPrime",
+  "LameEigenvalueA",
+  "LameEigenvalueB",
+  "LameS",
+  "LameSPrime",
+  "LaminaData",
+  "LanczosWindow",
+  "LandauDistribution",
+  "Language",
+  "LanguageCategory",
+  "LanguageData",
+  "LanguageIdentify",
+  "LanguageOptions",
+  "LaplaceDistribution",
+  "LaplaceTransform",
+  "Laplacian",
+  "LaplacianFilter",
+  "LaplacianGaussianFilter",
+  "LaplacianPDETerm",
+  "Large",
+  "Larger",
+  "Last",
+  "Latitude",
+  "LatitudeLongitude",
+  "LatticeData",
+  "LatticeReduce",
+  "Launch",
+  "LaunchKernels",
+  "LayeredGraphPlot",
+  "LayeredGraphPlot3D",
+  "LayerSizeFunction",
+  "LayoutInformation",
+  "LCHColor",
+  "LCM",
+  "LeaderSize",
+  "LeafCount",
+  "LeapVariant",
+  "LeapYearQ",
+  "LearnDistribution",
+  "LearnedDistribution",
+  "LearningRate",
+  "LearningRateMultipliers",
+  "LeastSquares",
+  "LeastSquaresFilterKernel",
+  "Left",
+  "LeftArrow",
+  "LeftArrowBar",
+  "LeftArrowRightArrow",
+  "LeftDownTeeVector",
+  "LeftDownVector",
+  "LeftDownVectorBar",
+  "LeftRightArrow",
+  "LeftRightVector",
+  "LeftTee",
+  "LeftTeeArrow",
+  "LeftTeeVector",
+  "LeftTriangle",
+  "LeftTriangleBar",
+  "LeftTriangleEqual",
+  "LeftUpDownVector",
+  "LeftUpTeeVector",
+  "LeftUpVector",
+  "LeftUpVectorBar",
+  "LeftVector",
+  "LeftVectorBar",
+  "LegendAppearance",
+  "Legended",
+  "LegendFunction",
+  "LegendLabel",
+  "LegendLayout",
+  "LegendMargins",
+  "LegendMarkers",
+  "LegendMarkerSize",
+  "LegendreP",
+  "LegendreQ",
+  "LegendreType",
+  "Length",
+  "LengthWhile",
+  "LerchPhi",
+  "Less",
+  "LessEqual",
+  "LessEqualGreater",
+  "LessEqualThan",
+  "LessFullEqual",
+  "LessGreater",
+  "LessLess",
+  "LessSlantEqual",
+  "LessThan",
+  "LessTilde",
+  "LetterCharacter",
+  "LetterCounts",
+  "LetterNumber",
+  "LetterQ",
+  "Level",
+  "LeveneTest",
+  "LeviCivitaTensor",
+  "LevyDistribution",
+  "Lexicographic",
+  "LexicographicOrder",
+  "LexicographicSort",
+  "LibraryDataType",
+  "LibraryFunction",
+  "LibraryFunctionDeclaration",
+  "LibraryFunctionError",
+  "LibraryFunctionInformation",
+  "LibraryFunctionLoad",
+  "LibraryFunctionUnload",
+  "LibraryLoad",
+  "LibraryUnload",
+  "LicenseEntitlementObject",
+  "LicenseEntitlements",
+  "LicenseID",
+  "LicensingSettings",
+  "LiftingFilterData",
+  "LiftingWaveletTransform",
+  "LightBlue",
+  "LightBrown",
+  "LightCyan",
+  "Lighter",
+  "LightGray",
+  "LightGreen",
+  "Lighting",
+  "LightingAngle",
+  "LightMagenta",
+  "LightOrange",
+  "LightPink",
+  "LightPurple",
+  "LightRed",
+  "LightSources",
+  "LightYellow",
+  "Likelihood",
+  "Limit",
+  "LimitsPositioning",
+  "LimitsPositioningTokens",
+  "LindleyDistribution",
+  "Line",
+  "Line3DBox",
+  "Line3DBoxOptions",
+  "LinearFilter",
+  "LinearFractionalOptimization",
+  "LinearFractionalTransform",
+  "LinearGradientFilling",
+  "LinearGradientImage",
+  "LinearizingTransformationData",
+  "LinearLayer",
+  "LinearModelFit",
+  "LinearOffsetFunction",
+  "LinearOptimization",
+  "LinearProgramming",
+  "LinearRecurrence",
+  "LinearSolve",
+  "LinearSolveFunction",
+  "LineBox",
+  "LineBoxOptions",
+  "LineBreak",
+  "LinebreakAdjustments",
+  "LineBreakChart",
+  "LinebreakSemicolonWeighting",
+  "LineBreakWithin",
+  "LineColor",
+  "LineGraph",
+  "LineIndent",
+  "LineIndentMaxFraction",
+  "LineIntegralConvolutionPlot",
+  "LineIntegralConvolutionScale",
+  "LineLegend",
+  "LineOpacity",
+  "LineSpacing",
+  "LineWrapParts",
+  "LinkActivate",
+  "LinkClose",
+  "LinkConnect",
+  "LinkConnectedQ",
+  "LinkCreate",
+  "LinkError",
+  "LinkFlush",
+  "LinkFunction",
+  "LinkHost",
+  "LinkInterrupt",
+  "LinkLaunch",
+  "LinkMode",
+  "LinkObject",
+  "LinkOpen",
+  "LinkOptions",
+  "LinkPatterns",
+  "LinkProtocol",
+  "LinkRankCentrality",
+  "LinkRead",
+  "LinkReadHeld",
+  "LinkReadyQ",
+  "Links",
+  "LinkService",
+  "LinkWrite",
+  "LinkWriteHeld",
+  "LiouvilleLambda",
+  "List",
+  "Listable",
+  "ListAnimate",
+  "ListContourPlot",
+  "ListContourPlot3D",
+  "ListConvolve",
+  "ListCorrelate",
+  "ListCurvePathPlot",
+  "ListDeconvolve",
+  "ListDensityPlot",
+  "ListDensityPlot3D",
+  "Listen",
+  "ListFormat",
+  "ListFourierSequenceTransform",
+  "ListInterpolation",
+  "ListLineIntegralConvolutionPlot",
+  "ListLinePlot",
+  "ListLinePlot3D",
+  "ListLogLinearPlot",
+  "ListLogLogPlot",
+  "ListLogPlot",
+  "ListPicker",
+  "ListPickerBox",
+  "ListPickerBoxBackground",
+  "ListPickerBoxOptions",
+  "ListPlay",
+  "ListPlot",
+  "ListPlot3D",
+  "ListPointPlot3D",
+  "ListPolarPlot",
+  "ListQ",
+  "ListSliceContourPlot3D",
+  "ListSliceDensityPlot3D",
+  "ListSliceVectorPlot3D",
+  "ListStepPlot",
+  "ListStreamDensityPlot",
+  "ListStreamPlot",
+  "ListStreamPlot3D",
+  "ListSurfacePlot3D",
+  "ListVectorDensityPlot",
+  "ListVectorDisplacementPlot",
+  "ListVectorDisplacementPlot3D",
+  "ListVectorPlot",
+  "ListVectorPlot3D",
+  "ListZTransform",
+  "Literal",
+  "LiteralSearch",
+  "LiteralType",
+  "LoadCompiledComponent",
+  "LocalAdaptiveBinarize",
+  "LocalCache",
+  "LocalClusteringCoefficient",
+  "LocalEvaluate",
+  "LocalizeDefinitions",
+  "LocalizeVariables",
+  "LocalObject",
+  "LocalObjects",
+  "LocalResponseNormalizationLayer",
+  "LocalSubmit",
+  "LocalSymbol",
+  "LocalTime",
+  "LocalTimeZone",
+  "LocationEquivalenceTest",
+  "LocationTest",
+  "Locator",
+  "LocatorAutoCreate",
+  "LocatorBox",
+  "LocatorBoxOptions",
+  "LocatorCentering",
+  "LocatorPane",
+  "LocatorPaneBox",
+  "LocatorPaneBoxOptions",
+  "LocatorRegion",
+  "Locked",
+  "Log",
+  "Log10",
+  "Log2",
+  "LogBarnesG",
+  "LogGamma",
+  "LogGammaDistribution",
+  "LogicalExpand",
+  "LogIntegral",
+  "LogisticDistribution",
+  "LogisticSigmoid",
+  "LogitModelFit",
+  "LogLikelihood",
+  "LogLinearPlot",
+  "LogLogisticDistribution",
+  "LogLogPlot",
+  "LogMultinormalDistribution",
+  "LogNormalDistribution",
+  "LogPlot",
+  "LogRankTest",
+  "LogSeriesDistribution",
+  "LongEqual",
+  "Longest",
+  "LongestCommonSequence",
+  "LongestCommonSequencePositions",
+  "LongestCommonSubsequence",
+  "LongestCommonSubsequencePositions",
+  "LongestMatch",
+  "LongestOrderedSequence",
+  "LongForm",
+  "Longitude",
+  "LongLeftArrow",
+  "LongLeftRightArrow",
+  "LongRightArrow",
+  "LongShortTermMemoryLayer",
+  "Lookup",
+  "Loopback",
+  "LoopFreeGraphQ",
+  "Looping",
+  "LossFunction",
+  "LowerCaseQ",
+  "LowerLeftArrow",
+  "LowerRightArrow",
+  "LowerTriangularize",
+  "LowerTriangularMatrix",
+  "LowerTriangularMatrixQ",
+  "LowpassFilter",
+  "LQEstimatorGains",
+  "LQGRegulator",
+  "LQOutputRegulatorGains",
+  "LQRegulatorGains",
+  "LUBackSubstitution",
+  "LucasL",
+  "LuccioSamiComponents",
+  "LUDecomposition",
+  "LunarEclipse",
+  "LUVColor",
+  "LyapunovSolve",
+  "LyonsGroupLy",
+  "MachineID",
+  "MachineName",
+  "MachineNumberQ",
+  "MachinePrecision",
+  "MacintoshSystemPageSetup",
+  "Magenta",
+  "Magnification",
+  "Magnify",
+  "MailAddressValidation",
+  "MailExecute",
+  "MailFolder",
+  "MailItem",
+  "MailReceiverFunction",
+  "MailResponseFunction",
+  "MailSearch",
+  "MailServerConnect",
+  "MailServerConnection",
+  "MailSettings",
+  "MainSolve",
+  "MaintainDynamicCaches",
+  "Majority",
+  "MakeBoxes",
+  "MakeExpression",
+  "MakeRules",
+  "ManagedLibraryExpressionID",
+  "ManagedLibraryExpressionQ",
+  "MandelbrotSetBoettcher",
+  "MandelbrotSetDistance",
+  "MandelbrotSetIterationCount",
+  "MandelbrotSetMemberQ",
+  "MandelbrotSetPlot",
+  "MangoldtLambda",
+  "ManhattanDistance",
+  "Manipulate",
+  "Manipulator",
+  "MannedSpaceMissionData",
+  "MannWhitneyTest",
+  "MantissaExponent",
+  "Manual",
+  "Map",
+  "MapAll",
+  "MapApply",
+  "MapAt",
+  "MapIndexed",
+  "MAProcess",
+  "MapThread",
+  "MarchenkoPasturDistribution",
+  "MarcumQ",
+  "MardiaCombinedTest",
+  "MardiaKurtosisTest",
+  "MardiaSkewnessTest",
+  "MarginalDistribution",
+  "MarkovProcessProperties",
+  "Masking",
+  "MassConcentrationCondition",
+  "MassFluxValue",
+  "MassImpermeableBoundaryValue",
+  "MassOutflowValue",
+  "MassSymmetryValue",
+  "MassTransferValue",
+  "MassTransportPDEComponent",
+  "MatchingDissimilarity",
+  "MatchLocalNameQ",
+  "MatchLocalNames",
+  "MatchQ",
+  "Material",
+  "MaterialShading",
+  "MaternPointProcess",
+  "MathematicalFunctionData",
+  "MathematicaNotation",
+  "MathieuC",
+  "MathieuCharacteristicA",
+  "MathieuCharacteristicB",
+  "MathieuCharacteristicExponent",
+  "MathieuCPrime",
+  "MathieuGroupM11",
+  "MathieuGroupM12",
+  "MathieuGroupM22",
+  "MathieuGroupM23",
+  "MathieuGroupM24",
+  "MathieuS",
+  "MathieuSPrime",
+  "MathMLForm",
+  "MathMLText",
+  "Matrices",
+  "MatrixExp",
+  "MatrixForm",
+  "MatrixFunction",
+  "MatrixLog",
+  "MatrixNormalDistribution",
+  "MatrixPlot",
+  "MatrixPower",
+  "MatrixPropertyDistribution",
+  "MatrixQ",
+  "MatrixRank",
+  "MatrixTDistribution",
+  "Max",
+  "MaxBend",
+  "MaxCellMeasure",
+  "MaxColorDistance",
+  "MaxDate",
+  "MaxDetect",
+  "MaxDisplayedChildren",
+  "MaxDuration",
+  "MaxExtraBandwidths",
+  "MaxExtraConditions",
+  "MaxFeatureDisplacement",
+  "MaxFeatures",
+  "MaxFilter",
+  "MaximalBy",
+  "Maximize",
+  "MaxItems",
+  "MaxIterations",
+  "MaxLimit",
+  "MaxMemoryUsed",
+  "MaxMixtureKernels",
+  "MaxOverlapFraction",
+  "MaxPlotPoints",
+  "MaxPoints",
+  "MaxRecursion",
+  "MaxStableDistribution",
+  "MaxStepFraction",
+  "MaxSteps",
+  "MaxStepSize",
+  "MaxTrainingRounds",
+  "MaxValue",
+  "MaxwellDistribution",
+  "MaxWordGap",
+  "McLaughlinGroupMcL",
+  "Mean",
+  "MeanAbsoluteLossLayer",
+  "MeanAround",
+  "MeanClusteringCoefficient",
+  "MeanDegreeConnectivity",
+  "MeanDeviation",
+  "MeanFilter",
+  "MeanGraphDistance",
+  "MeanNeighborDegree",
+  "MeanPointDensity",
+  "MeanShift",
+  "MeanShiftFilter",
+  "MeanSquaredLossLayer",
+  "Median",
+  "MedianDeviation",
+  "MedianFilter",
+  "MedicalTestData",
+  "Medium",
+  "MeijerG",
+  "MeijerGReduce",
+  "MeixnerDistribution",
+  "MellinConvolve",
+  "MellinTransform",
+  "MemberQ",
+  "MemoryAvailable",
+  "MemoryConstrained",
+  "MemoryConstraint",
+  "MemoryInUse",
+  "MengerMesh",
+  "Menu",
+  "MenuAppearance",
+  "MenuCommandKey",
+  "MenuEvaluator",
+  "MenuItem",
+  "MenuList",
+  "MenuPacket",
+  "MenuSortingValue",
+  "MenuStyle",
+  "MenuView",
+  "Merge",
+  "MergeDifferences",
+  "MergingFunction",
+  "MersennePrimeExponent",
+  "MersennePrimeExponentQ",
+  "Mesh",
+  "MeshCellCentroid",
+  "MeshCellCount",
+  "MeshCellHighlight",
+  "MeshCellIndex",
+  "MeshCellLabel",
+  "MeshCellMarker",
+  "MeshCellMeasure",
+  "MeshCellQuality",
+  "MeshCells",
+  "MeshCellShapeFunction",
+  "MeshCellStyle",
+  "MeshConnectivityGraph",
+  "MeshCoordinates",
+  "MeshFunctions",
+  "MeshPrimitives",
+  "MeshQualityGoal",
+  "MeshRange",
+  "MeshRefinementFunction",
+  "MeshRegion",
+  "MeshRegionQ",
+  "MeshShading",
+  "MeshStyle",
+  "Message",
+  "MessageDialog",
+  "MessageList",
+  "MessageName",
+  "MessageObject",
+  "MessageOptions",
+  "MessagePacket",
+  "Messages",
+  "MessagesNotebook",
+  "MetaCharacters",
+  "MetaInformation",
+  "MeteorShowerData",
+  "Method",
+  "MethodOptions",
+  "MexicanHatWavelet",
+  "MeyerWavelet",
+  "Midpoint",
+  "MIMETypeToFormatList",
+  "Min",
+  "MinColorDistance",
+  "MinDate",
+  "MinDetect",
+  "MineralData",
+  "MinFilter",
+  "MinimalBy",
+  "MinimalPolynomial",
+  "MinimalStateSpaceModel",
+  "Minimize",
+  "MinimumTimeIncrement",
+  "MinIntervalSize",
+  "MinkowskiQuestionMark",
+  "MinLimit",
+  "MinMax",
+  "MinorPlanetData",
+  "Minors",
+  "MinPointSeparation",
+  "MinRecursion",
+  "MinSize",
+  "MinStableDistribution",
+  "Minus",
+  "MinusPlus",
+  "MinValue",
+  "Missing",
+  "MissingBehavior",
+  "MissingDataMethod",
+  "MissingDataRules",
+  "MissingQ",
+  "MissingString",
+  "MissingStyle",
+  "MissingValuePattern",
+  "MissingValueSynthesis",
+  "MittagLefflerE",
+  "MixedFractionParts",
+  "MixedGraphQ",
+  "MixedMagnitude",
+  "MixedRadix",
+  "MixedRadixQuantity",
+  "MixedUnit",
+  "MixtureDistribution",
+  "Mod",
+  "Modal",
+  "Mode",
+  "ModelPredictiveController",
+  "Modular",
+  "ModularInverse",
+  "ModularLambda",
+  "Module",
+  "Modulus",
+  "MoebiusMu",
+  "Molecule",
+  "MoleculeAlign",
+  "MoleculeContainsQ",
+  "MoleculeDraw",
+  "MoleculeEquivalentQ",
+  "MoleculeFreeQ",
+  "MoleculeGraph",
+  "MoleculeMatchQ",
+  "MoleculeMaximumCommonSubstructure",
+  "MoleculeModify",
+  "MoleculeName",
+  "MoleculePattern",
+  "MoleculePlot",
+  "MoleculePlot3D",
+  "MoleculeProperty",
+  "MoleculeQ",
+  "MoleculeRecognize",
+  "MoleculeSubstructureCount",
+  "MoleculeValue",
+  "Moment",
+  "MomentConvert",
+  "MomentEvaluate",
+  "MomentGeneratingFunction",
+  "MomentOfInertia",
+  "Monday",
+  "Monitor",
+  "MonomialList",
+  "MonomialOrder",
+  "MonsterGroupM",
+  "MoonPhase",
+  "MoonPosition",
+  "MorletWavelet",
+  "MorphologicalBinarize",
+  "MorphologicalBranchPoints",
+  "MorphologicalComponents",
+  "MorphologicalEulerNumber",
+  "MorphologicalGraph",
+  "MorphologicalPerimeter",
+  "MorphologicalTransform",
+  "MortalityData",
+  "Most",
+  "MountainData",
+  "MouseAnnotation",
+  "MouseAppearance",
+  "MouseAppearanceTag",
+  "MouseButtons",
+  "Mouseover",
+  "MousePointerNote",
+  "MousePosition",
+  "MovieData",
+  "MovingAverage",
+  "MovingMap",
+  "MovingMedian",
+  "MoyalDistribution",
+  "MultiaxisArrangement",
+  "Multicolumn",
+  "MultiedgeStyle",
+  "MultigraphQ",
+  "MultilaunchWarning",
+  "MultiLetterItalics",
+  "MultiLetterStyle",
+  "MultilineFunction",
+  "Multinomial",
+  "MultinomialDistribution",
+  "MultinormalDistribution",
+  "MultiplicativeOrder",
+  "Multiplicity",
+  "MultiplySides",
+  "MultiscriptBoxOptions",
+  "Multiselection",
+  "MultivariateHypergeometricDistribution",
+  "MultivariatePoissonDistribution",
+  "MultivariateTDistribution",
+  "N",
+  "NakagamiDistribution",
+  "NameQ",
+  "Names",
+  "NamespaceBox",
+  "NamespaceBoxOptions",
+  "Nand",
+  "NArgMax",
+  "NArgMin",
+  "NBernoulliB",
+  "NBodySimulation",
+  "NBodySimulationData",
+  "NCache",
+  "NCaputoD",
+  "NDEigensystem",
+  "NDEigenvalues",
+  "NDSolve",
+  "NDSolveValue",
+  "Nearest",
+  "NearestFunction",
+  "NearestMeshCells",
+  "NearestNeighborG",
+  "NearestNeighborGraph",
+  "NearestTo",
+  "NebulaData",
+  "NeedlemanWunschSimilarity",
+  "Needs",
+  "Negative",
+  "NegativeBinomialDistribution",
+  "NegativeDefiniteMatrixQ",
+  "NegativeIntegers",
+  "NegativelyOrientedPoints",
+  "NegativeMultinomialDistribution",
+  "NegativeRationals",
+  "NegativeReals",
+  "NegativeSemidefiniteMatrixQ",
+  "NeighborhoodData",
+  "NeighborhoodGraph",
+  "Nest",
+  "NestedGreaterGreater",
+  "NestedLessLess",
+  "NestedScriptRules",
+  "NestGraph",
+  "NestList",
+  "NestTree",
+  "NestWhile",
+  "NestWhileList",
+  "NetAppend",
+  "NetArray",
+  "NetArrayLayer",
+  "NetBidirectionalOperator",
+  "NetChain",
+  "NetDecoder",
+  "NetDelete",
+  "NetDrop",
+  "NetEncoder",
+  "NetEvaluationMode",
+  "NetExternalObject",
+  "NetExtract",
+  "NetFlatten",
+  "NetFoldOperator",
+  "NetGANOperator",
+  "NetGraph",
+  "NetInformation",
+  "NetInitialize",
+  "NetInsert",
+  "NetInsertSharedArrays",
+  "NetJoin",
+  "NetMapOperator",
+  "NetMapThreadOperator",
+  "NetMeasurements",
+  "NetModel",
+  "NetNestOperator",
+  "NetPairEmbeddingOperator",
+  "NetPort",
+  "NetPortGradient",
+  "NetPrepend",
+  "NetRename",
+  "NetReplace",
+  "NetReplacePart",
+  "NetSharedArray",
+  "NetStateObject",
+  "NetTake",
+  "NetTrain",
+  "NetTrainResultsObject",
+  "NetUnfold",
+  "NetworkPacketCapture",
+  "NetworkPacketRecording",
+  "NetworkPacketRecordingDuring",
+  "NetworkPacketTrace",
+  "NeumannValue",
+  "NevilleThetaC",
+  "NevilleThetaD",
+  "NevilleThetaN",
+  "NevilleThetaS",
+  "NewPrimitiveStyle",
+  "NExpectation",
+  "Next",
+  "NextCell",
+  "NextDate",
+  "NextPrime",
+  "NextScheduledTaskTime",
+  "NeymanScottPointProcess",
+  "NFractionalD",
+  "NHoldAll",
+  "NHoldFirst",
+  "NHoldRest",
+  "NicholsGridLines",
+  "NicholsPlot",
+  "NightHemisphere",
+  "NIntegrate",
+  "NMaximize",
+  "NMaxValue",
+  "NMinimize",
+  "NMinValue",
+  "NominalScale",
+  "NominalVariables",
+  "NonAssociative",
+  "NoncentralBetaDistribution",
+  "NoncentralChiSquareDistribution",
+  "NoncentralFRatioDistribution",
+  "NoncentralStudentTDistribution",
+  "NonCommutativeMultiply",
+  "NonConstants",
+  "NondimensionalizationTransform",
+  "None",
+  "NoneTrue",
+  "NonlinearModelFit",
+  "NonlinearStateSpaceModel",
+  "NonlocalMeansFilter",
+  "NonNegative",
+  "NonNegativeIntegers",
+  "NonNegativeRationals",
+  "NonNegativeReals",
+  "NonPositive",
+  "NonPositiveIntegers",
+  "NonPositiveRationals",
+  "NonPositiveReals",
+  "Nor",
+  "NorlundB",
+  "Norm",
+  "Normal",
+  "NormalDistribution",
+  "NormalGrouping",
+  "NormalizationLayer",
+  "Normalize",
+  "Normalized",
+  "NormalizedSquaredEuclideanDistance",
+  "NormalMatrixQ",
+  "NormalsFunction",
+  "NormFunction",
+  "Not",
+  "NotCongruent",
+  "NotCupCap",
+  "NotDoubleVerticalBar",
+  "Notebook",
+  "NotebookApply",
+  "NotebookAutoSave",
+  "NotebookBrowseDirectory",
+  "NotebookClose",
+  "NotebookConvertSettings",
+  "NotebookCreate",
+  "NotebookDefault",
+  "NotebookDelete",
+  "NotebookDirectory",
+  "NotebookDynamicExpression",
+  "NotebookEvaluate",
+  "NotebookEventActions",
+  "NotebookFileName",
+  "NotebookFind",
+  "NotebookGet",
+  "NotebookImport",
+  "NotebookInformation",
+  "NotebookInterfaceObject",
+  "NotebookLocate",
+  "NotebookObject",
+  "NotebookOpen",
+  "NotebookPath",
+  "NotebookPrint",
+  "NotebookPut",
+  "NotebookRead",
+  "Notebooks",
+  "NotebookSave",
+  "NotebookSelection",
+  "NotebooksMenu",
+  "NotebookTemplate",
+  "NotebookWrite",
+  "NotElement",
+  "NotEqualTilde",
+  "NotExists",
+  "NotGreater",
+  "NotGreaterEqual",
+  "NotGreaterFullEqual",
+  "NotGreaterGreater",
+  "NotGreaterLess",
+  "NotGreaterSlantEqual",
+  "NotGreaterTilde",
+  "Nothing",
+  "NotHumpDownHump",
+  "NotHumpEqual",
+  "NotificationFunction",
+  "NotLeftTriangle",
+  "NotLeftTriangleBar",
+  "NotLeftTriangleEqual",
+  "NotLess",
+  "NotLessEqual",
+  "NotLessFullEqual",
+  "NotLessGreater",
+  "NotLessLess",
+  "NotLessSlantEqual",
+  "NotLessTilde",
+  "NotNestedGreaterGreater",
+  "NotNestedLessLess",
+  "NotPrecedes",
+  "NotPrecedesEqual",
+  "NotPrecedesSlantEqual",
+  "NotPrecedesTilde",
+  "NotReverseElement",
+  "NotRightTriangle",
+  "NotRightTriangleBar",
+  "NotRightTriangleEqual",
+  "NotSquareSubset",
+  "NotSquareSubsetEqual",
+  "NotSquareSuperset",
+  "NotSquareSupersetEqual",
+  "NotSubset",
+  "NotSubsetEqual",
+  "NotSucceeds",
+  "NotSucceedsEqual",
+  "NotSucceedsSlantEqual",
+  "NotSucceedsTilde",
+  "NotSuperset",
+  "NotSupersetEqual",
+  "NotTilde",
+  "NotTildeEqual",
+  "NotTildeFullEqual",
+  "NotTildeTilde",
+  "NotVerticalBar",
+  "Now",
+  "NoWhitespace",
+  "NProbability",
+  "NProduct",
+  "NProductFactors",
+  "NRoots",
+  "NSolve",
+  "NSolveValues",
+  "NSum",
+  "NSumTerms",
+  "NuclearExplosionData",
+  "NuclearReactorData",
+  "Null",
+  "NullRecords",
+  "NullSpace",
+  "NullWords",
+  "Number",
+  "NumberCompose",
+  "NumberDecompose",
+  "NumberDigit",
+  "NumberExpand",
+  "NumberFieldClassNumber",
+  "NumberFieldDiscriminant",
+  "NumberFieldFundamentalUnits",
+  "NumberFieldIntegralBasis",
+  "NumberFieldNormRepresentatives",
+  "NumberFieldRegulator",
+  "NumberFieldRootsOfUnity",
+  "NumberFieldSignature",
+  "NumberForm",
+  "NumberFormat",
+  "NumberLinePlot",
+  "NumberMarks",
+  "NumberMultiplier",
+  "NumberPadding",
+  "NumberPoint",
+  "NumberQ",
+  "NumberSeparator",
+  "NumberSigns",
+  "NumberString",
+  "Numerator",
+  "NumeratorDenominator",
+  "NumericalOrder",
+  "NumericalSort",
+  "NumericArray",
+  "NumericArrayQ",
+  "NumericArrayType",
+  "NumericFunction",
+  "NumericQ",
+  "NuttallWindow",
+  "NValues",
+  "NyquistGridLines",
+  "NyquistPlot",
+  "O",
+  "ObjectExistsQ",
+  "ObservabilityGramian",
+  "ObservabilityMatrix",
+  "ObservableDecomposition",
+  "ObservableModelQ",
+  "OceanData",
+  "Octahedron",
+  "OddQ",
+  "Off",
+  "Offset",
+  "OLEData",
+  "On",
+  "ONanGroupON",
+  "Once",
+  "OneIdentity",
+  "Opacity",
+  "OpacityFunction",
+  "OpacityFunctionScaling",
+  "Open",
+  "OpenAppend",
+  "Opener",
+  "OpenerBox",
+  "OpenerBoxOptions",
+  "OpenerView",
+  "OpenFunctionInspectorPacket",
+  "Opening",
+  "OpenRead",
+  "OpenSpecialOptions",
+  "OpenTemporary",
+  "OpenWrite",
+  "Operate",
+  "OperatingSystem",
+  "OperatorApplied",
+  "OptimumFlowData",
+  "Optional",
+  "OptionalElement",
+  "OptionInspectorSettings",
+  "OptionQ",
+  "Options",
+  "OptionsPacket",
+  "OptionsPattern",
+  "OptionValue",
+  "OptionValueBox",
+  "OptionValueBoxOptions",
+  "Or",
+  "Orange",
+  "Order",
+  "OrderDistribution",
+  "OrderedQ",
+  "Ordering",
+  "OrderingBy",
+  "OrderingLayer",
+  "Orderless",
+  "OrderlessPatternSequence",
+  "OrdinalScale",
+  "OrnsteinUhlenbeckProcess",
+  "Orthogonalize",
+  "OrthogonalMatrixQ",
+  "Out",
+  "Outer",
+  "OuterPolygon",
+  "OuterPolyhedron",
+  "OutputAutoOverwrite",
+  "OutputControllabilityMatrix",
+  "OutputControllableModelQ",
+  "OutputForm",
+  "OutputFormData",
+  "OutputGrouping",
+  "OutputMathEditExpression",
+  "OutputNamePacket",
+  "OutputPorts",
+  "OutputResponse",
+  "OutputSizeLimit",
+  "OutputStream",
+  "Over",
+  "OverBar",
+  "OverDot",
+  "Overflow",
+  "OverHat",
+  "Overlaps",
+  "Overlay",
+  "OverlayBox",
+  "OverlayBoxOptions",
+  "OverlayVideo",
+  "Overscript",
+  "OverscriptBox",
+  "OverscriptBoxOptions",
+  "OverTilde",
+  "OverVector",
+  "OverwriteTarget",
+  "OwenT",
+  "OwnValues",
+  "Package",
+  "PackingMethod",
+  "PackPaclet",
+  "PacletDataRebuild",
+  "PacletDirectoryAdd",
+  "PacletDirectoryLoad",
+  "PacletDirectoryRemove",
+  "PacletDirectoryUnload",
+  "PacletDisable",
+  "PacletEnable",
+  "PacletFind",
+  "PacletFindRemote",
+  "PacletInformation",
+  "PacletInstall",
+  "PacletInstallSubmit",
+  "PacletNewerQ",
+  "PacletObject",
+  "PacletObjectQ",
+  "PacletSite",
+  "PacletSiteObject",
+  "PacletSiteRegister",
+  "PacletSites",
+  "PacletSiteUnregister",
+  "PacletSiteUpdate",
+  "PacletSymbol",
+  "PacletUninstall",
+  "PacletUpdate",
+  "PaddedForm",
+  "Padding",
+  "PaddingLayer",
+  "PaddingSize",
+  "PadeApproximant",
+  "PadLeft",
+  "PadRight",
+  "PageBreakAbove",
+  "PageBreakBelow",
+  "PageBreakWithin",
+  "PageFooterLines",
+  "PageFooters",
+  "PageHeaderLines",
+  "PageHeaders",
+  "PageHeight",
+  "PageRankCentrality",
+  "PageTheme",
+  "PageWidth",
+  "Pagination",
+  "PairCorrelationG",
+  "PairedBarChart",
+  "PairedHistogram",
+  "PairedSmoothHistogram",
+  "PairedTTest",
+  "PairedZTest",
+  "PaletteNotebook",
+  "PalettePath",
+  "PalettesMenuSettings",
+  "PalindromeQ",
+  "Pane",
+  "PaneBox",
+  "PaneBoxOptions",
+  "Panel",
+  "PanelBox",
+  "PanelBoxOptions",
+  "Paneled",
+  "PaneSelector",
+  "PaneSelectorBox",
+  "PaneSelectorBoxOptions",
+  "PaperWidth",
+  "ParabolicCylinderD",
+  "ParagraphIndent",
+  "ParagraphSpacing",
+  "ParallelArray",
+  "ParallelAxisPlot",
+  "ParallelCombine",
+  "ParallelDo",
+  "Parallelepiped",
+  "ParallelEvaluate",
+  "Parallelization",
+  "Parallelize",
+  "ParallelKernels",
+  "ParallelMap",
+  "ParallelNeeds",
+  "Parallelogram",
+  "ParallelProduct",
+  "ParallelSubmit",
+  "ParallelSum",
+  "ParallelTable",
+  "ParallelTry",
+  "Parameter",
+  "ParameterEstimator",
+  "ParameterMixtureDistribution",
+  "ParameterVariables",
+  "ParametricConvexOptimization",
+  "ParametricFunction",
+  "ParametricNDSolve",
+  "ParametricNDSolveValue",
+  "ParametricPlot",
+  "ParametricPlot3D",
+  "ParametricRampLayer",
+  "ParametricRegion",
+  "ParentBox",
+  "ParentCell",
+  "ParentConnect",
+  "ParentDirectory",
+  "ParentEdgeLabel",
+  "ParentEdgeLabelFunction",
+  "ParentEdgeLabelStyle",
+  "ParentEdgeShapeFunction",
+  "ParentEdgeStyle",
+  "ParentEdgeStyleFunction",
+  "ParentForm",
+  "Parenthesize",
+  "ParentList",
+  "ParentNotebook",
+  "ParetoDistribution",
+  "ParetoPickandsDistribution",
+  "ParkData",
+  "Part",
+  "PartBehavior",
+  "PartialCorrelationFunction",
+  "PartialD",
+  "ParticleAcceleratorData",
+  "ParticleData",
+  "Partition",
+  "PartitionGranularity",
+  "PartitionsP",
+  "PartitionsQ",
+  "PartLayer",
+  "PartOfSpeech",
+  "PartProtection",
+  "ParzenWindow",
+  "PascalDistribution",
+  "PassEventsDown",
+  "PassEventsUp",
+  "Paste",
+  "PasteAutoQuoteCharacters",
+  "PasteBoxFormInlineCells",
+  "PasteButton",
+  "Path",
+  "PathGraph",
+  "PathGraphQ",
+  "Pattern",
+  "PatternFilling",
+  "PatternReaction",
+  "PatternSequence",
+  "PatternTest",
+  "PauliMatrix",
+  "PaulWavelet",
+  "Pause",
+  "PausedTime",
+  "PDF",
+  "PeakDetect",
+  "PeanoCurve",
+  "PearsonChiSquareTest",
+  "PearsonCorrelationTest",
+  "PearsonDistribution",
+  "PenttinenPointProcess",
+  "PercentForm",
+  "PerfectNumber",
+  "PerfectNumberQ",
+  "PerformanceGoal",
+  "Perimeter",
+  "PeriodicBoundaryCondition",
+  "PeriodicInterpolation",
+  "Periodogram",
+  "PeriodogramArray",
+  "Permanent",
+  "Permissions",
+  "PermissionsGroup",
+  "PermissionsGroupMemberQ",
+  "PermissionsGroups",
+  "PermissionsKey",
+  "PermissionsKeys",
+  "PermutationCycles",
+  "PermutationCyclesQ",
+  "PermutationGroup",
+  "PermutationLength",
+  "PermutationList",
+  "PermutationListQ",
+  "PermutationMatrix",
+  "PermutationMax",
+  "PermutationMin",
+  "PermutationOrder",
+  "PermutationPower",
+  "PermutationProduct",
+  "PermutationReplace",
+  "Permutations",
+  "PermutationSupport",
+  "Permute",
+  "PeronaMalikFilter",
+  "Perpendicular",
+  "PerpendicularBisector",
+  "PersistenceLocation",
+  "PersistenceTime",
+  "PersistentObject",
+  "PersistentObjects",
+  "PersistentSymbol",
+  "PersistentValue",
+  "PersonData",
+  "PERTDistribution",
+  "PetersenGraph",
+  "PhaseMargins",
+  "PhaseRange",
+  "PhongShading",
+  "PhysicalSystemData",
+  "Pi",
+  "Pick",
+  "PickedElements",
+  "PickMode",
+  "PIDData",
+  "PIDDerivativeFilter",
+  "PIDFeedforward",
+  "PIDTune",
+  "Piecewise",
+  "PiecewiseExpand",
+  "PieChart",
+  "PieChart3D",
+  "PillaiTrace",
+  "PillaiTraceTest",
+  "PingTime",
+  "Pink",
+  "PitchRecognize",
+  "Pivoting",
+  "PixelConstrained",
+  "PixelValue",
+  "PixelValuePositions",
+  "Placed",
+  "Placeholder",
+  "PlaceholderLayer",
+  "PlaceholderReplace",
+  "Plain",
+  "PlanarAngle",
+  "PlanarFaceList",
+  "PlanarGraph",
+  "PlanarGraphQ",
+  "PlanckRadiationLaw",
+  "PlaneCurveData",
+  "PlanetaryMoonData",
+  "PlanetData",
+  "PlantData",
+  "Play",
+  "PlaybackSettings",
+  "PlayRange",
+  "Plot",
+  "Plot3D",
+  "Plot3Matrix",
+  "PlotDivision",
+  "PlotJoined",
+  "PlotLabel",
+  "PlotLabels",
+  "PlotLayout",
+  "PlotLegends",
+  "PlotMarkers",
+  "PlotPoints",
+  "PlotRange",
+  "PlotRangeClipping",
+  "PlotRangeClipPlanesStyle",
+  "PlotRangePadding",
+  "PlotRegion",
+  "PlotStyle",
+  "PlotTheme",
+  "Pluralize",
+  "Plus",
+  "PlusMinus",
+  "Pochhammer",
+  "PodStates",
+  "PodWidth",
+  "Point",
+  "Point3DBox",
+  "Point3DBoxOptions",
+  "PointBox",
+  "PointBoxOptions",
+  "PointCountDistribution",
+  "PointDensity",
+  "PointDensityFunction",
+  "PointFigureChart",
+  "PointLegend",
+  "PointLight",
+  "PointProcessEstimator",
+  "PointProcessFitTest",
+  "PointProcessParameterAssumptions",
+  "PointProcessParameterQ",
+  "PointSize",
+  "PointStatisticFunction",
+  "PointValuePlot",
+  "PoissonConsulDistribution",
+  "PoissonDistribution",
+  "PoissonPDEComponent",
+  "PoissonPointProcess",
+  "PoissonProcess",
+  "PoissonWindow",
+  "PolarAxes",
+  "PolarAxesOrigin",
+  "PolarGridLines",
+  "PolarPlot",
+  "PolarTicks",
+  "PoleZeroMarkers",
+  "PolyaAeppliDistribution",
+  "PolyGamma",
+  "Polygon",
+  "Polygon3DBox",
+  "Polygon3DBoxOptions",
+  "PolygonalNumber",
+  "PolygonAngle",
+  "PolygonBox",
+  "PolygonBoxOptions",
+  "PolygonCoordinates",
+  "PolygonDecomposition",
+  "PolygonHoleScale",
+  "PolygonIntersections",
+  "PolygonScale",
+  "Polyhedron",
+  "PolyhedronAngle",
+  "PolyhedronBox",
+  "PolyhedronBoxOptions",
+  "PolyhedronCoordinates",
+  "PolyhedronData",
+  "PolyhedronDecomposition",
+  "PolyhedronGenus",
+  "PolyLog",
+  "PolynomialExpressionQ",
+  "PolynomialExtendedGCD",
+  "PolynomialForm",
+  "PolynomialGCD",
+  "PolynomialLCM",
+  "PolynomialMod",
+  "PolynomialQ",
+  "PolynomialQuotient",
+  "PolynomialQuotientRemainder",
+  "PolynomialReduce",
+  "PolynomialRemainder",
+  "Polynomials",
+  "PolynomialSumOfSquaresList",
+  "PoolingLayer",
+  "PopupMenu",
+  "PopupMenuBox",
+  "PopupMenuBoxOptions",
+  "PopupView",
+  "PopupWindow",
+  "Position",
+  "PositionIndex",
+  "PositionLargest",
+  "PositionSmallest",
+  "Positive",
+  "PositiveDefiniteMatrixQ",
+  "PositiveIntegers",
+  "PositivelyOrientedPoints",
+  "PositiveRationals",
+  "PositiveReals",
+  "PositiveSemidefiniteMatrixQ",
+  "PossibleZeroQ",
+  "Postfix",
+  "PostScript",
+  "Power",
+  "PowerDistribution",
+  "PowerExpand",
+  "PowerMod",
+  "PowerModList",
+  "PowerRange",
+  "PowerSpectralDensity",
+  "PowersRepresentations",
+  "PowerSymmetricPolynomial",
+  "Precedence",
+  "PrecedenceForm",
+  "Precedes",
+  "PrecedesEqual",
+  "PrecedesSlantEqual",
+  "PrecedesTilde",
+  "Precision",
+  "PrecisionGoal",
+  "PreDecrement",
+  "Predict",
+  "PredictionRoot",
+  "PredictorFunction",
+  "PredictorInformation",
+  "PredictorMeasurements",
+  "PredictorMeasurementsObject",
+  "PreemptProtect",
+  "PreferencesPath",
+  "PreferencesSettings",
+  "Prefix",
+  "PreIncrement",
+  "Prepend",
+  "PrependLayer",
+  "PrependTo",
+  "PreprocessingRules",
+  "PreserveColor",
+  "PreserveImageOptions",
+  "Previous",
+  "PreviousCell",
+  "PreviousDate",
+  "PriceGraphDistribution",
+  "PrimaryPlaceholder",
+  "Prime",
+  "PrimeNu",
+  "PrimeOmega",
+  "PrimePi",
+  "PrimePowerQ",
+  "PrimeQ",
+  "Primes",
+  "PrimeZetaP",
+  "PrimitivePolynomialQ",
+  "PrimitiveRoot",
+  "PrimitiveRootList",
+  "PrincipalComponents",
+  "PrincipalValue",
+  "Print",
+  "PrintableASCIIQ",
+  "PrintAction",
+  "PrintForm",
+  "PrintingCopies",
+  "PrintingOptions",
+  "PrintingPageRange",
+  "PrintingStartingPageNumber",
+  "PrintingStyleEnvironment",
+  "Printout3D",
+  "Printout3DPreviewer",
+  "PrintPrecision",
+  "PrintTemporary",
+  "Prism",
+  "PrismBox",
+  "PrismBoxOptions",
+  "PrivateCellOptions",
+  "PrivateEvaluationOptions",
+  "PrivateFontOptions",
+  "PrivateFrontEndOptions",
+  "PrivateKey",
+  "PrivateNotebookOptions",
+  "PrivatePaths",
+  "Probability",
+  "ProbabilityDistribution",
+  "ProbabilityPlot",
+  "ProbabilityPr",
+  "ProbabilityScalePlot",
+  "ProbitModelFit",
+  "ProcessConnection",
+  "ProcessDirectory",
+  "ProcessEnvironment",
+  "Processes",
+  "ProcessEstimator",
+  "ProcessInformation",
+  "ProcessObject",
+  "ProcessParameterAssumptions",
+  "ProcessParameterQ",
+  "ProcessStateDomain",
+  "ProcessStatus",
+  "ProcessTimeDomain",
+  "Product",
+  "ProductDistribution",
+  "ProductLog",
+  "ProgressIndicator",
+  "ProgressIndicatorBox",
+  "ProgressIndicatorBoxOptions",
+  "ProgressReporting",
+  "Projection",
+  "Prolog",
+  "PromptForm",
+  "ProofObject",
+  "PropagateAborts",
+  "Properties",
+  "Property",
+  "PropertyList",
+  "PropertyValue",
+  "Proportion",
+  "Proportional",
+  "Protect",
+  "Protected",
+  "ProteinData",
+  "Pruning",
+  "PseudoInverse",
+  "PsychrometricPropertyData",
+  "PublicKey",
+  "PublisherID",
+  "PulsarData",
+  "PunctuationCharacter",
+  "Purple",
+  "Put",
+  "PutAppend",
+  "Pyramid",
+  "PyramidBox",
+  "PyramidBoxOptions",
+  "QBinomial",
+  "QFactorial",
+  "QGamma",
+  "QHypergeometricPFQ",
+  "QnDispersion",
+  "QPochhammer",
+  "QPolyGamma",
+  "QRDecomposition",
+  "QuadraticIrrationalQ",
+  "QuadraticOptimization",
+  "Quantile",
+  "QuantilePlot",
+  "Quantity",
+  "QuantityArray",
+  "QuantityDistribution",
+  "QuantityForm",
+  "QuantityMagnitude",
+  "QuantityQ",
+  "QuantityUnit",
+  "QuantityVariable",
+  "QuantityVariableCanonicalUnit",
+  "QuantityVariableDimensions",
+  "QuantityVariableIdentifier",
+  "QuantityVariablePhysicalQuantity",
+  "Quartics",
+  "QuartileDeviation",
+  "Quartiles",
+  "QuartileSkewness",
+  "Query",
+  "QuestionGenerator",
+  "QuestionInterface",
+  "QuestionObject",
+  "QuestionSelector",
+  "QueueingNetworkProcess",
+  "QueueingProcess",
+  "QueueProperties",
+  "Quiet",
+  "QuietEcho",
+  "Quit",
+  "Quotient",
+  "QuotientRemainder",
+  "RadialAxisPlot",
+  "RadialGradientFilling",
+  "RadialGradientImage",
+  "RadialityCentrality",
+  "RadicalBox",
+  "RadicalBoxOptions",
+  "RadioButton",
+  "RadioButtonBar",
+  "RadioButtonBox",
+  "RadioButtonBoxOptions",
+  "Radon",
+  "RadonTransform",
+  "RamanujanTau",
+  "RamanujanTauL",
+  "RamanujanTauTheta",
+  "RamanujanTauZ",
+  "Ramp",
+  "Random",
+  "RandomArrayLayer",
+  "RandomChoice",
+  "RandomColor",
+  "RandomComplex",
+  "RandomDate",
+  "RandomEntity",
+  "RandomFunction",
+  "RandomGeneratorState",
+  "RandomGeoPosition",
+  "RandomGraph",
+  "RandomImage",
+  "RandomInstance",
+  "RandomInteger",
+  "RandomPermutation",
+  "RandomPoint",
+  "RandomPointConfiguration",
+  "RandomPolygon",
+  "RandomPolyhedron",
+  "RandomPrime",
+  "RandomReal",
+  "RandomSample",
+  "RandomSeed",
+  "RandomSeeding",
+  "RandomTime",
+  "RandomTree",
+  "RandomVariate",
+  "RandomWalkProcess",
+  "RandomWord",
+  "Range",
+  "RangeFilter",
+  "RangeSpecification",
+  "RankedMax",
+  "RankedMin",
+  "RarerProbability",
+  "Raster",
+  "Raster3D",
+  "Raster3DBox",
+  "Raster3DBoxOptions",
+  "RasterArray",
+  "RasterBox",
+  "RasterBoxOptions",
+  "Rasterize",
+  "RasterSize",
+  "Rational",
+  "RationalExpressionQ",
+  "RationalFunctions",
+  "Rationalize",
+  "Rationals",
+  "Ratios",
+  "RawArray",
+  "RawBoxes",
+  "RawData",
+  "RawMedium",
+  "RayleighDistribution",
+  "Re",
+  "ReactionBalance",
+  "ReactionBalancedQ",
+  "ReactionPDETerm",
+  "Read",
+  "ReadByteArray",
+  "ReadLine",
+  "ReadList",
+  "ReadProtected",
+  "ReadString",
+  "Real",
+  "RealAbs",
+  "RealBlockDiagonalForm",
+  "RealDigits",
+  "RealExponent",
+  "Reals",
+  "RealSign",
+  "Reap",
+  "RebuildPacletData",
+  "RecalibrationFunction",
+  "RecognitionPrior",
+  "RecognitionThreshold",
+  "ReconstructionMesh",
+  "Record",
+  "RecordLists",
+  "RecordSeparators",
+  "Rectangle",
+  "RectangleBox",
+  "RectangleBoxOptions",
+  "RectangleChart",
+  "RectangleChart3D",
+  "RectangularRepeatingElement",
+  "RecurrenceFilter",
+  "RecurrenceTable",
+  "RecurringDigitsForm",
+  "Red",
+  "Reduce",
+  "RefBox",
+  "ReferenceLineStyle",
+  "ReferenceMarkers",
+  "ReferenceMarkerStyle",
+  "Refine",
+  "ReflectionMatrix",
+  "ReflectionTransform",
+  "Refresh",
+  "RefreshRate",
+  "Region",
+  "RegionBinarize",
+  "RegionBoundary",
+  "RegionBoundaryStyle",
+  "RegionBounds",
+  "RegionCentroid",
+  "RegionCongruent",
+  "RegionConvert",
+  "RegionDifference",
+  "RegionDilation",
+  "RegionDimension",
+  "RegionDisjoint",
+  "RegionDistance",
+  "RegionDistanceFunction",
+  "RegionEmbeddingDimension",
+  "RegionEqual",
+  "RegionErosion",
+  "RegionFillingStyle",
+  "RegionFit",
+  "RegionFunction",
+  "RegionImage",
+  "RegionIntersection",
+  "RegionMeasure",
+  "RegionMember",
+  "RegionMemberFunction",
+  "RegionMoment",
+  "RegionNearest",
+  "RegionNearestFunction",
+  "RegionPlot",
+  "RegionPlot3D",
+  "RegionProduct",
+  "RegionQ",
+  "RegionResize",
+  "RegionSimilar",
+  "RegionSize",
+  "RegionSymmetricDifference",
+  "RegionUnion",
+  "RegionWithin",
+  "RegisterExternalEvaluator",
+  "RegularExpression",
+  "Regularization",
+  "RegularlySampledQ",
+  "RegularPolygon",
+  "ReIm",
+  "ReImLabels",
+  "ReImPlot",
+  "ReImStyle",
+  "Reinstall",
+  "RelationalDatabase",
+  "RelationGraph",
+  "Release",
+  "ReleaseHold",
+  "ReliabilityDistribution",
+  "ReliefImage",
+  "ReliefPlot",
+  "RemoteAuthorizationCaching",
+  "RemoteBatchJobAbort",
+  "RemoteBatchJobObject",
+  "RemoteBatchJobs",
+  "RemoteBatchMapSubmit",
+  "RemoteBatchSubmissionEnvironment",
+  "RemoteBatchSubmit",
+  "RemoteConnect",
+  "RemoteConnectionObject",
+  "RemoteEvaluate",
+  "RemoteFile",
+  "RemoteInputFiles",
+  "RemoteKernelObject",
+  "RemoteProviderSettings",
+  "RemoteRun",
+  "RemoteRunProcess",
+  "RemovalConditions",
+  "Remove",
+  "RemoveAlphaChannel",
+  "RemoveAsynchronousTask",
+  "RemoveAudioStream",
+  "RemoveBackground",
+  "RemoveChannelListener",
+  "RemoveChannelSubscribers",
+  "Removed",
+  "RemoveDiacritics",
+  "RemoveInputStreamMethod",
+  "RemoveOutputStreamMethod",
+  "RemoveProperty",
+  "RemoveScheduledTask",
+  "RemoveUsers",
+  "RemoveVideoStream",
+  "RenameDirectory",
+  "RenameFile",
+  "RenderAll",
+  "RenderingOptions",
+  "RenewalProcess",
+  "RenkoChart",
+  "RepairMesh",
+  "Repeated",
+  "RepeatedNull",
+  "RepeatedString",
+  "RepeatedTiming",
+  "RepeatingElement",
+  "Replace",
+  "ReplaceAll",
+  "ReplaceAt",
+  "ReplaceHeldPart",
+  "ReplaceImageValue",
+  "ReplaceList",
+  "ReplacePart",
+  "ReplacePixelValue",
+  "ReplaceRepeated",
+  "ReplicateLayer",
+  "RequiredPhysicalQuantities",
+  "Resampling",
+  "ResamplingAlgorithmData",
+  "ResamplingMethod",
+  "Rescale",
+  "RescalingTransform",
+  "ResetDirectory",
+  "ResetScheduledTask",
+  "ReshapeLayer",
+  "Residue",
+  "ResidueSum",
+  "ResizeLayer",
+  "Resolve",
+  "ResolveContextAliases",
+  "ResourceAcquire",
+  "ResourceData",
+  "ResourceFunction",
+  "ResourceObject",
+  "ResourceRegister",
+  "ResourceRemove",
+  "ResourceSearch",
+  "ResourceSubmissionObject",
+  "ResourceSubmit",
+  "ResourceSystemBase",
+  "ResourceSystemPath",
+  "ResourceUpdate",
+  "ResourceVersion",
+  "ResponseForm",
+  "Rest",
+  "RestartInterval",
+  "Restricted",
+  "Resultant",
+  "ResumePacket",
+  "Return",
+  "ReturnCreatesNewCell",
+  "ReturnEntersInput",
+  "ReturnExpressionPacket",
+  "ReturnInputFormPacket",
+  "ReturnPacket",
+  "ReturnReceiptFunction",
+  "ReturnTextPacket",
+  "Reverse",
+  "ReverseApplied",
+  "ReverseBiorthogonalSplineWavelet",
+  "ReverseElement",
+  "ReverseEquilibrium",
+  "ReverseGraph",
+  "ReverseSort",
+  "ReverseSortBy",
+  "ReverseUpEquilibrium",
+  "RevolutionAxis",
+  "RevolutionPlot3D",
+  "RGBColor",
+  "RiccatiSolve",
+  "RiceDistribution",
+  "RidgeFilter",
+  "RiemannR",
+  "RiemannSiegelTheta",
+  "RiemannSiegelZ",
+  "RiemannXi",
+  "Riffle",
+  "Right",
+  "RightArrow",
+  "RightArrowBar",
+  "RightArrowLeftArrow",
+  "RightComposition",
+  "RightCosetRepresentative",
+  "RightDownTeeVector",
+  "RightDownVector",
+  "RightDownVectorBar",
+  "RightTee",
+  "RightTeeArrow",
+  "RightTeeVector",
+  "RightTriangle",
+  "RightTriangleBar",
+  "RightTriangleEqual",
+  "RightUpDownVector",
+  "RightUpTeeVector",
+  "RightUpVector",
+  "RightUpVectorBar",
+  "RightVector",
+  "RightVectorBar",
+  "RipleyK",
+  "RipleyRassonRegion",
+  "RiskAchievementImportance",
+  "RiskReductionImportance",
+  "RobustConvexOptimization",
+  "RogersTanimotoDissimilarity",
+  "RollPitchYawAngles",
+  "RollPitchYawMatrix",
+  "RomanNumeral",
+  "Root",
+  "RootApproximant",
+  "RootIntervals",
+  "RootLocusPlot",
+  "RootMeanSquare",
+  "RootOfUnityQ",
+  "RootReduce",
+  "Roots",
+  "RootSum",
+  "RootTree",
+  "Rotate",
+  "RotateLabel",
+  "RotateLeft",
+  "RotateRight",
+  "RotationAction",
+  "RotationBox",
+  "RotationBoxOptions",
+  "RotationMatrix",
+  "RotationTransform",
+  "Round",
+  "RoundImplies",
+  "RoundingRadius",
+  "Row",
+  "RowAlignments",
+  "RowBackgrounds",
+  "RowBox",
+  "RowHeights",
+  "RowLines",
+  "RowMinHeight",
+  "RowReduce",
+  "RowsEqual",
+  "RowSpacings",
+  "RSolve",
+  "RSolveValue",
+  "RudinShapiro",
+  "RudvalisGroupRu",
+  "Rule",
+  "RuleCondition",
+  "RuleDelayed",
+  "RuleForm",
+  "RulePlot",
+  "RulerUnits",
+  "RulesTree",
+  "Run",
+  "RunProcess",
+  "RunScheduledTask",
+  "RunThrough",
+  "RuntimeAttributes",
+  "RuntimeOptions",
+  "RussellRaoDissimilarity",
+  "SameAs",
+  "SameQ",
+  "SameTest",
+  "SameTestProperties",
+  "SampledEntityClass",
+  "SampleDepth",
+  "SampledSoundFunction",
+  "SampledSoundList",
+  "SampleRate",
+  "SamplingPeriod",
+  "SARIMAProcess",
+  "SARMAProcess",
+  "SASTriangle",
+  "SatelliteData",
+  "SatisfiabilityCount",
+  "SatisfiabilityInstances",
+  "SatisfiableQ",
+  "Saturday",
+  "Save",
+  "Saveable",
+  "SaveAutoDelete",
+  "SaveConnection",
+  "SaveDefinitions",
+  "SavitzkyGolayMatrix",
+  "SawtoothWave",
+  "Scale",
+  "Scaled",
+  "ScaleDivisions",
+  "ScaledMousePosition",
+  "ScaleOrigin",
+  "ScalePadding",
+  "ScaleRanges",
+  "ScaleRangeStyle",
+  "ScalingFunctions",
+  "ScalingMatrix",
+  "ScalingTransform",
+  "Scan",
+  "ScheduledTask",
+  "ScheduledTaskActiveQ",
+  "ScheduledTaskInformation",
+  "ScheduledTaskInformationData",
+  "ScheduledTaskObject",
+  "ScheduledTasks",
+  "SchurDecomposition",
+  "ScientificForm",
+  "ScientificNotationThreshold",
+  "ScorerGi",
+  "ScorerGiPrime",
+  "ScorerHi",
+  "ScorerHiPrime",
+  "ScreenRectangle",
+  "ScreenStyleEnvironment",
+  "ScriptBaselineShifts",
+  "ScriptForm",
+  "ScriptLevel",
+  "ScriptMinSize",
+  "ScriptRules",
+  "ScriptSizeMultipliers",
+  "Scrollbars",
+  "ScrollingOptions",
+  "ScrollPosition",
+  "SearchAdjustment",
+  "SearchIndexObject",
+  "SearchIndices",
+  "SearchQueryString",
+  "SearchResultObject",
+  "Sec",
+  "Sech",
+  "SechDistribution",
+  "SecondOrderConeOptimization",
+  "SectionGrouping",
+  "SectorChart",
+  "SectorChart3D",
+  "SectorOrigin",
+  "SectorSpacing",
+  "SecuredAuthenticationKey",
+  "SecuredAuthenticationKeys",
+  "SecurityCertificate",
+  "SeedRandom",
+  "Select",
+  "Selectable",
+  "SelectComponents",
+  "SelectedCells",
+  "SelectedNotebook",
+  "SelectFirst",
+  "Selection",
+  "SelectionAnimate",
+  "SelectionCell",
+  "SelectionCellCreateCell",
+  "SelectionCellDefaultStyle",
+  "SelectionCellParentStyle",
+  "SelectionCreateCell",
+  "SelectionDebuggerTag",
+  "SelectionEvaluate",
+  "SelectionEvaluateCreateCell",
+  "SelectionMove",
+  "SelectionPlaceholder",
+  "SelectWithContents",
+  "SelfLoops",
+  "SelfLoopStyle",
+  "SemanticImport",
+  "SemanticImportString",
+  "SemanticInterpretation",
+  "SemialgebraicComponentInstances",
+  "SemidefiniteOptimization",
+  "SendMail",
+  "SendMessage",
+  "Sequence",
+  "SequenceAlignment",
+  "SequenceAttentionLayer",
+  "SequenceCases",
+  "SequenceCount",
+  "SequenceFold",
+  "SequenceFoldList",
+  "SequenceForm",
+  "SequenceHold",
+  "SequenceIndicesLayer",
+  "SequenceLastLayer",
+  "SequenceMostLayer",
+  "SequencePosition",
+  "SequencePredict",
+  "SequencePredictorFunction",
+  "SequenceReplace",
+  "SequenceRestLayer",
+  "SequenceReverseLayer",
+  "SequenceSplit",
+  "Series",
+  "SeriesCoefficient",
+  "SeriesData",
+  "SeriesTermGoal",
+  "ServiceConnect",
+  "ServiceDisconnect",
+  "ServiceExecute",
+  "ServiceObject",
+  "ServiceRequest",
+  "ServiceResponse",
+  "ServiceSubmit",
+  "SessionSubmit",
+  "SessionTime",
+  "Set",
+  "SetAccuracy",
+  "SetAlphaChannel",
+  "SetAttributes",
+  "Setbacks",
+  "SetCloudDirectory",
+  "SetCookies",
+  "SetDelayed",
+  "SetDirectory",
+  "SetEnvironment",
+  "SetFileDate",
+  "SetFileFormatProperties",
+  "SetOptions",
+  "SetOptionsPacket",
+  "SetPermissions",
+  "SetPrecision",
+  "SetProperty",
+  "SetSecuredAuthenticationKey",
+  "SetSelectedNotebook",
+  "SetSharedFunction",
+  "SetSharedVariable",
+  "SetStreamPosition",
+  "SetSystemModel",
+  "SetSystemOptions",
+  "Setter",
+  "SetterBar",
+  "SetterBox",
+  "SetterBoxOptions",
+  "Setting",
+  "SetUsers",
+  "Shading",
+  "Shallow",
+  "ShannonWavelet",
+  "ShapiroWilkTest",
+  "Share",
+  "SharingList",
+  "Sharpen",
+  "ShearingMatrix",
+  "ShearingTransform",
+  "ShellRegion",
+  "ShenCastanMatrix",
+  "ShiftedGompertzDistribution",
+  "ShiftRegisterSequence",
+  "Short",
+  "ShortDownArrow",
+  "Shortest",
+  "ShortestMatch",
+  "ShortestPathFunction",
+  "ShortLeftArrow",
+  "ShortRightArrow",
+  "ShortTimeFourier",
+  "ShortTimeFourierData",
+  "ShortUpArrow",
+  "Show",
+  "ShowAutoConvert",
+  "ShowAutoSpellCheck",
+  "ShowAutoStyles",
+  "ShowCellBracket",
+  "ShowCellLabel",
+  "ShowCellTags",
+  "ShowClosedCellArea",
+  "ShowCodeAssist",
+  "ShowContents",
+  "ShowControls",
+  "ShowCursorTracker",
+  "ShowGroupOpenCloseIcon",
+  "ShowGroupOpener",
+  "ShowInvisibleCharacters",
+  "ShowPageBreaks",
+  "ShowPredictiveInterface",
+  "ShowSelection",
+  "ShowShortBoxForm",
+  "ShowSpecialCharacters",
+  "ShowStringCharacters",
+  "ShowSyntaxStyles",
+  "ShrinkingDelay",
+  "ShrinkWrapBoundingBox",
+  "SiderealTime",
+  "SiegelTheta",
+  "SiegelTukeyTest",
+  "SierpinskiCurve",
+  "SierpinskiMesh",
+  "Sign",
+  "Signature",
+  "SignedRankTest",
+  "SignedRegionDistance",
+  "SignificanceLevel",
+  "SignPadding",
+  "SignTest",
+  "SimilarityRules",
+  "SimpleGraph",
+  "SimpleGraphQ",
+  "SimplePolygonQ",
+  "SimplePolyhedronQ",
+  "Simplex",
+  "Simplify",
+  "Sin",
+  "Sinc",
+  "SinghMaddalaDistribution",
+  "SingleEvaluation",
+  "SingleLetterItalics",
+  "SingleLetterStyle",
+  "SingularValueDecomposition",
+  "SingularValueList",
+  "SingularValuePlot",
+  "SingularValues",
+  "Sinh",
+  "SinhIntegral",
+  "SinIntegral",
+  "SixJSymbol",
+  "Skeleton",
+  "SkeletonTransform",
+  "SkellamDistribution",
+  "Skewness",
+  "SkewNormalDistribution",
+  "SkinStyle",
+  "Skip",
+  "SliceContourPlot3D",
+  "SliceDensityPlot3D",
+  "SliceDistribution",
+  "SliceVectorPlot3D",
+  "Slider",
+  "Slider2D",
+  "Slider2DBox",
+  "Slider2DBoxOptions",
+  "SliderBox",
+  "SliderBoxOptions",
+  "SlideShowVideo",
+  "SlideView",
+  "Slot",
+  "SlotSequence",
+  "Small",
+  "SmallCircle",
+  "Smaller",
+  "SmithDecomposition",
+  "SmithDelayCompensator",
+  "SmithWatermanSimilarity",
+  "SmoothDensityHistogram",
+  "SmoothHistogram",
+  "SmoothHistogram3D",
+  "SmoothKernelDistribution",
+  "SmoothPointDensity",
+  "SnDispersion",
+  "Snippet",
+  "SnippetsVideo",
+  "SnubPolyhedron",
+  "SocialMediaData",
+  "Socket",
+  "SocketConnect",
+  "SocketListen",
+  "SocketListener",
+  "SocketObject",
+  "SocketOpen",
+  "SocketReadMessage",
+  "SocketReadyQ",
+  "Sockets",
+  "SocketWaitAll",
+  "SocketWaitNext",
+  "SoftmaxLayer",
+  "SokalSneathDissimilarity",
+  "SolarEclipse",
+  "SolarSystemFeatureData",
+  "SolarTime",
+  "SolidAngle",
+  "SolidBoundaryLoadValue",
+  "SolidData",
+  "SolidDisplacementCondition",
+  "SolidFixedCondition",
+  "SolidMechanicsPDEComponent",
+  "SolidMechanicsStrain",
+  "SolidMechanicsStress",
+  "SolidRegionQ",
+  "Solve",
+  "SolveAlways",
+  "SolveDelayed",
+  "SolveValues",
+  "Sort",
+  "SortBy",
+  "SortedBy",
+  "SortedEntityClass",
+  "Sound",
+  "SoundAndGraphics",
+  "SoundNote",
+  "SoundVolume",
+  "SourceLink",
+  "SourcePDETerm",
+  "Sow",
+  "Space",
+  "SpaceCurveData",
+  "SpaceForm",
+  "Spacer",
+  "Spacings",
+  "Span",
+  "SpanAdjustments",
+  "SpanCharacterRounding",
+  "SpanFromAbove",
+  "SpanFromBoth",
+  "SpanFromLeft",
+  "SpanLineThickness",
+  "SpanMaxSize",
+  "SpanMinSize",
+  "SpanningCharacters",
+  "SpanSymmetric",
+  "SparseArray",
+  "SparseArrayQ",
+  "SpatialBinnedPointData",
+  "SpatialBoundaryCorrection",
+  "SpatialEstimate",
+  "SpatialEstimatorFunction",
+  "SpatialGraphDistribution",
+  "SpatialJ",
+  "SpatialMedian",
+  "SpatialNoiseLevel",
+  "SpatialObservationRegionQ",
+  "SpatialPointData",
+  "SpatialPointSelect",
+  "SpatialRandomnessTest",
+  "SpatialTransformationLayer",
+  "SpatialTrendFunction",
+  "Speak",
+  "SpeakerMatchQ",
+  "SpearmanRankTest",
+  "SpearmanRho",
+  "SpeciesData",
+  "SpecificityGoal",
+  "SpectralLineData",
+  "Spectrogram",
+  "SpectrogramArray",
+  "Specularity",
+  "SpeechCases",
+  "SpeechInterpreter",
+  "SpeechRecognize",
+  "SpeechSynthesize",
+  "SpellingCorrection",
+  "SpellingCorrectionList",
+  "SpellingDictionaries",
+  "SpellingDictionariesPath",
+  "SpellingOptions",
+  "Sphere",
+  "SphereBox",
+  "SphereBoxOptions",
+  "SpherePoints",
+  "SphericalBesselJ",
+  "SphericalBesselY",
+  "SphericalHankelH1",
+  "SphericalHankelH2",
+  "SphericalHarmonicY",
+  "SphericalPlot3D",
+  "SphericalRegion",
+  "SphericalShell",
+  "SpheroidalEigenvalue",
+  "SpheroidalJoiningFactor",
+  "SpheroidalPS",
+  "SpheroidalPSPrime",
+  "SpheroidalQS",
+  "SpheroidalQSPrime",
+  "SpheroidalRadialFactor",
+  "SpheroidalS1",
+  "SpheroidalS1Prime",
+  "SpheroidalS2",
+  "SpheroidalS2Prime",
+  "Splice",
+  "SplicedDistribution",
+  "SplineClosed",
+  "SplineDegree",
+  "SplineKnots",
+  "SplineWeights",
+  "Split",
+  "SplitBy",
+  "SpokenString",
+  "SpotLight",
+  "Sqrt",
+  "SqrtBox",
+  "SqrtBoxOptions",
+  "Square",
+  "SquaredEuclideanDistance",
+  "SquareFreeQ",
+  "SquareIntersection",
+  "SquareMatrixQ",
+  "SquareRepeatingElement",
+  "SquaresR",
+  "SquareSubset",
+  "SquareSubsetEqual",
+  "SquareSuperset",
+  "SquareSupersetEqual",
+  "SquareUnion",
+  "SquareWave",
+  "SSSTriangle",
+  "StabilityMargins",
+  "StabilityMarginsStyle",
+  "StableDistribution",
+  "Stack",
+  "StackBegin",
+  "StackComplete",
+  "StackedDateListPlot",
+  "StackedListPlot",
+  "StackInhibit",
+  "StadiumShape",
+  "StandardAtmosphereData",
+  "StandardDeviation",
+  "StandardDeviationFilter",
+  "StandardForm",
+  "Standardize",
+  "Standardized",
+  "StandardOceanData",
+  "StandbyDistribution",
+  "Star",
+  "StarClusterData",
+  "StarData",
+  "StarGraph",
+  "StartAsynchronousTask",
+  "StartExternalSession",
+  "StartingStepSize",
+  "StartOfLine",
+  "StartOfString",
+  "StartProcess",
+  "StartScheduledTask",
+  "StartupSound",
+  "StartWebSession",
+  "StateDimensions",
+  "StateFeedbackGains",
+  "StateOutputEstimator",
+  "StateResponse",
+  "StateSpaceModel",
+  "StateSpaceRealization",
+  "StateSpaceTransform",
+  "StateTransformationLinearize",
+  "StationaryDistribution",
+  "StationaryWaveletPacketTransform",
+  "StationaryWaveletTransform",
+  "StatusArea",
+  "StatusCentrality",
+  "StepMonitor",
+  "StereochemistryElements",
+  "StieltjesGamma",
+  "StippleShading",
+  "StirlingS1",
+  "StirlingS2",
+  "StopAsynchronousTask",
+  "StoppingPowerData",
+  "StopScheduledTask",
+  "StrataVariables",
+  "StratonovichProcess",
+  "StraussHardcorePointProcess",
+  "StraussPointProcess",
+  "StreamColorFunction",
+  "StreamColorFunctionScaling",
+  "StreamDensityPlot",
+  "StreamMarkers",
+  "StreamPlot",
+  "StreamPlot3D",
+  "StreamPoints",
+  "StreamPosition",
+  "Streams",
+  "StreamScale",
+  "StreamStyle",
+  "StrictInequalities",
+  "String",
+  "StringBreak",
+  "StringByteCount",
+  "StringCases",
+  "StringContainsQ",
+  "StringCount",
+  "StringDelete",
+  "StringDrop",
+  "StringEndsQ",
+  "StringExpression",
+  "StringExtract",
+  "StringForm",
+  "StringFormat",
+  "StringFormatQ",
+  "StringFreeQ",
+  "StringInsert",
+  "StringJoin",
+  "StringLength",
+  "StringMatchQ",
+  "StringPadLeft",
+  "StringPadRight",
+  "StringPart",
+  "StringPartition",
+  "StringPosition",
+  "StringQ",
+  "StringRepeat",
+  "StringReplace",
+  "StringReplaceList",
+  "StringReplacePart",
+  "StringReverse",
+  "StringRiffle",
+  "StringRotateLeft",
+  "StringRotateRight",
+  "StringSkeleton",
+  "StringSplit",
+  "StringStartsQ",
+  "StringTake",
+  "StringTakeDrop",
+  "StringTemplate",
+  "StringToByteArray",
+  "StringToStream",
+  "StringTrim",
+  "StripBoxes",
+  "StripOnInput",
+  "StripStyleOnPaste",
+  "StripWrapperBoxes",
+  "StrokeForm",
+  "Struckthrough",
+  "StructuralImportance",
+  "StructuredArray",
+  "StructuredArrayHeadQ",
+  "StructuredSelection",
+  "StruveH",
+  "StruveL",
+  "Stub",
+  "StudentTDistribution",
+  "Style",
+  "StyleBox",
+  "StyleBoxAutoDelete",
+  "StyleData",
+  "StyleDefinitions",
+  "StyleForm",
+  "StyleHints",
+  "StyleKeyMapping",
+  "StyleMenuListing",
+  "StyleNameDialogSettings",
+  "StyleNames",
+  "StylePrint",
+  "StyleSheetPath",
+  "Subdivide",
+  "Subfactorial",
+  "Subgraph",
+  "SubMinus",
+  "SubPlus",
+  "SubresultantPolynomialRemainders",
+  "SubresultantPolynomials",
+  "Subresultants",
+  "Subscript",
+  "SubscriptBox",
+  "SubscriptBoxOptions",
+  "Subscripted",
+  "Subsequences",
+  "Subset",
+  "SubsetCases",
+  "SubsetCount",
+  "SubsetEqual",
+  "SubsetMap",
+  "SubsetPosition",
+  "SubsetQ",
+  "SubsetReplace",
+  "Subsets",
+  "SubStar",
+  "SubstitutionSystem",
+  "Subsuperscript",
+  "SubsuperscriptBox",
+  "SubsuperscriptBoxOptions",
+  "SubtitleEncoding",
+  "SubtitleTrackSelection",
+  "Subtract",
+  "SubtractFrom",
+  "SubtractSides",
+  "SubValues",
+  "Succeeds",
+  "SucceedsEqual",
+  "SucceedsSlantEqual",
+  "SucceedsTilde",
+  "Success",
+  "SuchThat",
+  "Sum",
+  "SumConvergence",
+  "SummationLayer",
+  "Sunday",
+  "SunPosition",
+  "Sunrise",
+  "Sunset",
+  "SuperDagger",
+  "SuperMinus",
+  "SupernovaData",
+  "SuperPlus",
+  "Superscript",
+  "SuperscriptBox",
+  "SuperscriptBoxOptions",
+  "Superset",
+  "SupersetEqual",
+  "SuperStar",
+  "Surd",
+  "SurdForm",
+  "SurfaceAppearance",
+  "SurfaceArea",
+  "SurfaceColor",
+  "SurfaceData",
+  "SurfaceGraphics",
+  "SurvivalDistribution",
+  "SurvivalFunction",
+  "SurvivalModel",
+  "SurvivalModelFit",
+  "SuspendPacket",
+  "SuzukiDistribution",
+  "SuzukiGroupSuz",
+  "SwatchLegend",
+  "Switch",
+  "Symbol",
+  "SymbolName",
+  "SymletWavelet",
+  "Symmetric",
+  "SymmetricDifference",
+  "SymmetricGroup",
+  "SymmetricKey",
+  "SymmetricMatrixQ",
+  "SymmetricPolynomial",
+  "SymmetricReduction",
+  "Symmetrize",
+  "SymmetrizedArray",
+  "SymmetrizedArrayRules",
+  "SymmetrizedDependentComponents",
+  "SymmetrizedIndependentComponents",
+  "SymmetrizedReplacePart",
+  "SynchronousInitialization",
+  "SynchronousUpdating",
+  "Synonyms",
+  "Syntax",
+  "SyntaxForm",
+  "SyntaxInformation",
+  "SyntaxLength",
+  "SyntaxPacket",
+  "SyntaxQ",
+  "SynthesizeMissingValues",
+  "SystemCredential",
+  "SystemCredentialData",
+  "SystemCredentialKey",
+  "SystemCredentialKeys",
+  "SystemCredentialStoreObject",
+  "SystemDialogInput",
+  "SystemException",
+  "SystemGet",
+  "SystemHelpPath",
+  "SystemInformation",
+  "SystemInformationData",
+  "SystemInstall",
+  "SystemModel",
+  "SystemModeler",
+  "SystemModelExamples",
+  "SystemModelLinearize",
+  "SystemModelMeasurements",
+  "SystemModelParametricSimulate",
+  "SystemModelPlot",
+  "SystemModelProgressReporting",
+  "SystemModelReliability",
+  "SystemModels",
+  "SystemModelSimulate",
+  "SystemModelSimulateSensitivity",
+  "SystemModelSimulationData",
+  "SystemOpen",
+  "SystemOptions",
+  "SystemProcessData",
+  "SystemProcesses",
+  "SystemsConnectionsModel",
+  "SystemsModelControllerData",
+  "SystemsModelDelay",
+  "SystemsModelDelayApproximate",
+  "SystemsModelDelete",
+  "SystemsModelDimensions",
+  "SystemsModelExtract",
+  "SystemsModelFeedbackConnect",
+  "SystemsModelLabels",
+  "SystemsModelLinearity",
+  "SystemsModelMerge",
+  "SystemsModelOrder",
+  "SystemsModelParallelConnect",
+  "SystemsModelSeriesConnect",
+  "SystemsModelStateFeedbackConnect",
+  "SystemsModelVectorRelativeOrders",
+  "SystemStub",
+  "SystemTest",
+  "Tab",
+  "TabFilling",
+  "Table",
+  "TableAlignments",
+  "TableDepth",
+  "TableDirections",
+  "TableForm",
+  "TableHeadings",
+  "TableSpacing",
+  "TableView",
+  "TableViewBox",
+  "TableViewBoxAlignment",
+  "TableViewBoxBackground",
+  "TableViewBoxHeaders",
+  "TableViewBoxItemSize",
+  "TableViewBoxItemStyle",
+  "TableViewBoxOptions",
+  "TabSpacings",
+  "TabView",
+  "TabViewBox",
+  "TabViewBoxOptions",
+  "TagBox",
+  "TagBoxNote",
+  "TagBoxOptions",
+  "TaggingRules",
+  "TagSet",
+  "TagSetDelayed",
+  "TagStyle",
+  "TagUnset",
+  "Take",
+  "TakeDrop",
+  "TakeLargest",
+  "TakeLargestBy",
+  "TakeList",
+  "TakeSmallest",
+  "TakeSmallestBy",
+  "TakeWhile",
+  "Tally",
+  "Tan",
+  "Tanh",
+  "TargetDevice",
+  "TargetFunctions",
+  "TargetSystem",
+  "TargetUnits",
+  "TaskAbort",
+  "TaskExecute",
+  "TaskObject",
+  "TaskRemove",
+  "TaskResume",
+  "Tasks",
+  "TaskSuspend",
+  "TaskWait",
+  "TautologyQ",
+  "TelegraphProcess",
+  "TemplateApply",
+  "TemplateArgBox",
+  "TemplateBox",
+  "TemplateBoxOptions",
+  "TemplateEvaluate",
+  "TemplateExpression",
+  "TemplateIf",
+  "TemplateObject",
+  "TemplateSequence",
+  "TemplateSlot",
+  "TemplateSlotSequence",
+  "TemplateUnevaluated",
+  "TemplateVerbatim",
+  "TemplateWith",
+  "TemporalData",
+  "TemporalRegularity",
+  "Temporary",
+  "TemporaryVariable",
+  "TensorContract",
+  "TensorDimensions",
+  "TensorExpand",
+  "TensorProduct",
+  "TensorQ",
+  "TensorRank",
+  "TensorReduce",
+  "TensorSymmetry",
+  "TensorTranspose",
+  "TensorWedge",
+  "TerminatedEvaluation",
+  "TernaryListPlot",
+  "TernaryPlotCorners",
+  "TestID",
+  "TestReport",
+  "TestReportObject",
+  "TestResultObject",
+  "Tetrahedron",
+  "TetrahedronBox",
+  "TetrahedronBoxOptions",
+  "TeXForm",
+  "TeXSave",
+  "Text",
+  "Text3DBox",
+  "Text3DBoxOptions",
+  "TextAlignment",
+  "TextBand",
+  "TextBoundingBox",
+  "TextBox",
+  "TextCases",
+  "TextCell",
+  "TextClipboardType",
+  "TextContents",
+  "TextData",
+  "TextElement",
+  "TextForm",
+  "TextGrid",
+  "TextJustification",
+  "TextLine",
+  "TextPacket",
+  "TextParagraph",
+  "TextPosition",
+  "TextRecognize",
+  "TextSearch",
+  "TextSearchReport",
+  "TextSentences",
+  "TextString",
+  "TextStructure",
+  "TextStyle",
+  "TextTranslation",
+  "Texture",
+  "TextureCoordinateFunction",
+  "TextureCoordinateScaling",
+  "TextWords",
+  "Therefore",
+  "ThermodynamicData",
+  "ThermometerGauge",
+  "Thick",
+  "Thickness",
+  "Thin",
+  "Thinning",
+  "ThisLink",
+  "ThomasPointProcess",
+  "ThompsonGroupTh",
+  "Thread",
+  "Threaded",
+  "ThreadingLayer",
+  "ThreeJSymbol",
+  "Threshold",
+  "Through",
+  "Throw",
+  "ThueMorse",
+  "Thumbnail",
+  "Thursday",
+  "TickDirection",
+  "TickLabelOrientation",
+  "TickLabelPositioning",
+  "TickLabels",
+  "TickLengths",
+  "TickPositions",
+  "Ticks",
+  "TicksStyle",
+  "TideData",
+  "Tilde",
+  "TildeEqual",
+  "TildeFullEqual",
+  "TildeTilde",
+  "TimeConstrained",
+  "TimeConstraint",
+  "TimeDirection",
+  "TimeFormat",
+  "TimeGoal",
+  "TimelinePlot",
+  "TimeObject",
+  "TimeObjectQ",
+  "TimeRemaining",
+  "Times",
+  "TimesBy",
+  "TimeSeries",
+  "TimeSeriesAggregate",
+  "TimeSeriesForecast",
+  "TimeSeriesInsert",
+  "TimeSeriesInvertibility",
+  "TimeSeriesMap",
+  "TimeSeriesMapThread",
+  "TimeSeriesModel",
+  "TimeSeriesModelFit",
+  "TimeSeriesResample",
+  "TimeSeriesRescale",
+  "TimeSeriesShift",
+  "TimeSeriesThread",
+  "TimeSeriesWindow",
+  "TimeSystem",
+  "TimeSystemConvert",
+  "TimeUsed",
+  "TimeValue",
+  "TimeWarpingCorrespondence",
+  "TimeWarpingDistance",
+  "TimeZone",
+  "TimeZoneConvert",
+  "TimeZoneOffset",
+  "Timing",
+  "Tiny",
+  "TitleGrouping",
+  "TitsGroupT",
+  "ToBoxes",
+  "ToCharacterCode",
+  "ToColor",
+  "ToContinuousTimeModel",
+  "ToDate",
+  "Today",
+  "ToDiscreteTimeModel",
+  "ToEntity",
+  "ToeplitzMatrix",
+  "ToExpression",
+  "ToFileName",
+  "Together",
+  "Toggle",
+  "ToggleFalse",
+  "Toggler",
+  "TogglerBar",
+  "TogglerBox",
+  "TogglerBoxOptions",
+  "ToHeldExpression",
+  "ToInvertibleTimeSeries",
+  "TokenWords",
+  "Tolerance",
+  "ToLowerCase",
+  "Tomorrow",
+  "ToNumberField",
+  "TooBig",
+  "Tooltip",
+  "TooltipBox",
+  "TooltipBoxOptions",
+  "TooltipDelay",
+  "TooltipStyle",
+  "ToonShading",
+  "Top",
+  "TopHatTransform",
+  "ToPolarCoordinates",
+  "TopologicalSort",
+  "ToRadicals",
+  "ToRawPointer",
+  "ToRules",
+  "Torus",
+  "TorusGraph",
+  "ToSphericalCoordinates",
+  "ToString",
+  "Total",
+  "TotalHeight",
+  "TotalLayer",
+  "TotalVariationFilter",
+  "TotalWidth",
+  "TouchPosition",
+  "TouchscreenAutoZoom",
+  "TouchscreenControlPlacement",
+  "ToUpperCase",
+  "TourVideo",
+  "Tr",
+  "Trace",
+  "TraceAbove",
+  "TraceAction",
+  "TraceBackward",
+  "TraceDepth",
+  "TraceDialog",
+  "TraceForward",
+  "TraceInternal",
+  "TraceLevel",
+  "TraceOff",
+  "TraceOn",
+  "TraceOriginal",
+  "TracePrint",
+  "TraceScan",
+  "TrackCellChangeTimes",
+  "TrackedSymbols",
+  "TrackingFunction",
+  "TracyWidomDistribution",
+  "TradingChart",
+  "TraditionalForm",
+  "TraditionalFunctionNotation",
+  "TraditionalNotation",
+  "TraditionalOrder",
+  "TrainImageContentDetector",
+  "TrainingProgressCheckpointing",
+  "TrainingProgressFunction",
+  "TrainingProgressMeasurements",
+  "TrainingProgressReporting",
+  "TrainingStoppingCriterion",
+  "TrainingUpdateSchedule",
+  "TrainTextContentDetector",
+  "TransferFunctionCancel",
+  "TransferFunctionExpand",
+  "TransferFunctionFactor",
+  "TransferFunctionModel",
+  "TransferFunctionPoles",
+  "TransferFunctionTransform",
+  "TransferFunctionZeros",
+  "TransformationClass",
+  "TransformationFunction",
+  "TransformationFunctions",
+  "TransformationMatrix",
+  "TransformedDistribution",
+  "TransformedField",
+  "TransformedProcess",
+  "TransformedRegion",
+  "TransitionDirection",
+  "TransitionDuration",
+  "TransitionEffect",
+  "TransitiveClosureGraph",
+  "TransitiveReductionGraph",
+  "Translate",
+  "TranslationOptions",
+  "TranslationTransform",
+  "Transliterate",
+  "Transparent",
+  "TransparentColor",
+  "Transpose",
+  "TransposeLayer",
+  "TrapEnterKey",
+  "TrapSelection",
+  "TravelDirections",
+  "TravelDirectionsData",
+  "TravelDistance",
+  "TravelDistanceList",
+  "TravelMethod",
+  "TravelTime",
+  "Tree",
+  "TreeCases",
+  "TreeChildren",
+  "TreeCount",
+  "TreeData",
+  "TreeDelete",
+  "TreeDepth",
+  "TreeElementCoordinates",
+  "TreeElementLabel",
+  "TreeElementLabelFunction",
+  "TreeElementLabelStyle",
+  "TreeElementShape",
+  "TreeElementShapeFunction",
+  "TreeElementSize",
+  "TreeElementSizeFunction",
+  "TreeElementStyle",
+  "TreeElementStyleFunction",
+  "TreeExpression",
+  "TreeExtract",
+  "TreeFold",
+  "TreeForm",
+  "TreeGraph",
+  "TreeGraphQ",
+  "TreeInsert",
+  "TreeLayout",
+  "TreeLeafCount",
+  "TreeLeafQ",
+  "TreeLeaves",
+  "TreeLevel",
+  "TreeMap",
+  "TreeMapAt",
+  "TreeOutline",
+  "TreePlot",
+  "TreePosition",
+  "TreeQ",
+  "TreeReplacePart",
+  "TreeRules",
+  "TreeScan",
+  "TreeSelect",
+  "TreeSize",
+  "TreeTraversalOrder",
+  "TrendStyle",
+  "Triangle",
+  "TriangleCenter",
+  "TriangleConstruct",
+  "TriangleMeasurement",
+  "TriangleWave",
+  "TriangularDistribution",
+  "TriangulateMesh",
+  "Trig",
+  "TrigExpand",
+  "TrigFactor",
+  "TrigFactorList",
+  "Trigger",
+  "TrigReduce",
+  "TrigToExp",
+  "TrimmedMean",
+  "TrimmedVariance",
+  "TropicalStormData",
+  "True",
+  "TrueQ",
+  "TruncatedDistribution",
+  "TruncatedPolyhedron",
+  "TsallisQExponentialDistribution",
+  "TsallisQGaussianDistribution",
+  "TTest",
+  "Tube",
+  "TubeBezierCurveBox",
+  "TubeBezierCurveBoxOptions",
+  "TubeBox",
+  "TubeBoxOptions",
+  "TubeBSplineCurveBox",
+  "TubeBSplineCurveBoxOptions",
+  "Tuesday",
+  "TukeyLambdaDistribution",
+  "TukeyWindow",
+  "TunnelData",
+  "Tuples",
+  "TuranGraph",
+  "TuringMachine",
+  "TuttePolynomial",
+  "TwoWayRule",
+  "Typed",
+  "TypeDeclaration",
+  "TypeEvaluate",
+  "TypeHint",
+  "TypeOf",
+  "TypeSpecifier",
+  "UnateQ",
+  "Uncompress",
+  "UnconstrainedParameters",
+  "Undefined",
+  "UnderBar",
+  "Underflow",
+  "Underlined",
+  "Underoverscript",
+  "UnderoverscriptBox",
+  "UnderoverscriptBoxOptions",
+  "Underscript",
+  "UnderscriptBox",
+  "UnderscriptBoxOptions",
+  "UnderseaFeatureData",
+  "UndirectedEdge",
+  "UndirectedGraph",
+  "UndirectedGraphQ",
+  "UndoOptions",
+  "UndoTrackedVariables",
+  "Unequal",
+  "UnequalTo",
+  "Unevaluated",
+  "UniformDistribution",
+  "UniformGraphDistribution",
+  "UniformPolyhedron",
+  "UniformSumDistribution",
+  "Uninstall",
+  "Union",
+  "UnionedEntityClass",
+  "UnionPlus",
+  "Unique",
+  "UniqueElements",
+  "UnitaryMatrixQ",
+  "UnitBox",
+  "UnitConvert",
+  "UnitDimensions",
+  "Unitize",
+  "UnitRootTest",
+  "UnitSimplify",
+  "UnitStep",
+  "UnitSystem",
+  "UnitTriangle",
+  "UnitVector",
+  "UnitVectorLayer",
+  "UnityDimensions",
+  "UniverseModelData",
+  "UniversityData",
+  "UnixTime",
+  "UnlabeledTree",
+  "UnmanageObject",
+  "Unprotect",
+  "UnregisterExternalEvaluator",
+  "UnsameQ",
+  "UnsavedVariables",
+  "Unset",
+  "UnsetShared",
+  "Until",
+  "UntrackedVariables",
+  "Up",
+  "UpArrow",
+  "UpArrowBar",
+  "UpArrowDownArrow",
+  "Update",
+  "UpdateDynamicObjects",
+  "UpdateDynamicObjectsSynchronous",
+  "UpdateInterval",
+  "UpdatePacletSites",
+  "UpdateSearchIndex",
+  "UpDownArrow",
+  "UpEquilibrium",
+  "UpperCaseQ",
+  "UpperLeftArrow",
+  "UpperRightArrow",
+  "UpperTriangularize",
+  "UpperTriangularMatrix",
+  "UpperTriangularMatrixQ",
+  "Upsample",
+  "UpSet",
+  "UpSetDelayed",
+  "UpTee",
+  "UpTeeArrow",
+  "UpTo",
+  "UpValues",
+  "URL",
+  "URLBuild",
+  "URLDecode",
+  "URLDispatcher",
+  "URLDownload",
+  "URLDownloadSubmit",
+  "URLEncode",
+  "URLExecute",
+  "URLExpand",
+  "URLFetch",
+  "URLFetchAsynchronous",
+  "URLParse",
+  "URLQueryDecode",
+  "URLQueryEncode",
+  "URLRead",
+  "URLResponseTime",
+  "URLSave",
+  "URLSaveAsynchronous",
+  "URLShorten",
+  "URLSubmit",
+  "UseEmbeddedLibrary",
+  "UseGraphicsRange",
+  "UserDefinedWavelet",
+  "Using",
+  "UsingFrontEnd",
+  "UtilityFunction",
+  "V2Get",
+  "ValenceErrorHandling",
+  "ValenceFilling",
+  "ValidationLength",
+  "ValidationSet",
+  "ValueBox",
+  "ValueBoxOptions",
+  "ValueDimensions",
+  "ValueForm",
+  "ValuePreprocessingFunction",
+  "ValueQ",
+  "Values",
+  "ValuesData",
+  "VandermondeMatrix",
+  "Variables",
+  "Variance",
+  "VarianceEquivalenceTest",
+  "VarianceEstimatorFunction",
+  "VarianceGammaDistribution",
+  "VarianceGammaPointProcess",
+  "VarianceTest",
+  "VariogramFunction",
+  "VariogramModel",
+  "VectorAngle",
+  "VectorAround",
+  "VectorAspectRatio",
+  "VectorColorFunction",
+  "VectorColorFunctionScaling",
+  "VectorDensityPlot",
+  "VectorDisplacementPlot",
+  "VectorDisplacementPlot3D",
+  "VectorGlyphData",
+  "VectorGreater",
+  "VectorGreaterEqual",
+  "VectorLess",
+  "VectorLessEqual",
+  "VectorMarkers",
+  "VectorPlot",
+  "VectorPlot3D",
+  "VectorPoints",
+  "VectorQ",
+  "VectorRange",
+  "Vectors",
+  "VectorScale",
+  "VectorScaling",
+  "VectorSizes",
+  "VectorStyle",
+  "Vee",
+  "Verbatim",
+  "Verbose",
+  "VerificationTest",
+  "VerifyConvergence",
+  "VerifyDerivedKey",
+  "VerifyDigitalSignature",
+  "VerifyFileSignature",
+  "VerifyInterpretation",
+  "VerifySecurityCertificates",
+  "VerifySolutions",
+  "VerifyTestAssumptions",
+  "VersionedPreferences",
+  "VertexAdd",
+  "VertexCapacity",
+  "VertexChromaticNumber",
+  "VertexColors",
+  "VertexComponent",
+  "VertexConnectivity",
+  "VertexContract",
+  "VertexCoordinateRules",
+  "VertexCoordinates",
+  "VertexCorrelationSimilarity",
+  "VertexCosineSimilarity",
+  "VertexCount",
+  "VertexCoverQ",
+  "VertexDataCoordinates",
+  "VertexDegree",
+  "VertexDelete",
+  "VertexDiceSimilarity",
+  "VertexEccentricity",
+  "VertexInComponent",
+  "VertexInComponentGraph",
+  "VertexInDegree",
+  "VertexIndex",
+  "VertexJaccardSimilarity",
+  "VertexLabeling",
+  "VertexLabels",
+  "VertexLabelStyle",
+  "VertexList",
+  "VertexNormals",
+  "VertexOutComponent",
+  "VertexOutComponentGraph",
+  "VertexOutDegree",
+  "VertexQ",
+  "VertexRenderingFunction",
+  "VertexReplace",
+  "VertexShape",
+  "VertexShapeFunction",
+  "VertexSize",
+  "VertexStyle",
+  "VertexTextureCoordinates",
+  "VertexTransitiveGraphQ",
+  "VertexWeight",
+  "VertexWeightedGraphQ",
+  "Vertical",
+  "VerticalBar",
+  "VerticalForm",
+  "VerticalGauge",
+  "VerticalSeparator",
+  "VerticalSlider",
+  "VerticalTilde",
+  "Video",
+  "VideoCapture",
+  "VideoCombine",
+  "VideoDelete",
+  "VideoEncoding",
+  "VideoExtractFrames",
+  "VideoFrameList",
+  "VideoFrameMap",
+  "VideoGenerator",
+  "VideoInsert",
+  "VideoIntervals",
+  "VideoJoin",
+  "VideoMap",
+  "VideoMapList",
+  "VideoMapTimeSeries",
+  "VideoPadding",
+  "VideoPause",
+  "VideoPlay",
+  "VideoQ",
+  "VideoRecord",
+  "VideoReplace",
+  "VideoScreenCapture",
+  "VideoSplit",
+  "VideoStop",
+  "VideoStream",
+  "VideoStreams",
+  "VideoTimeStretch",
+  "VideoTrackSelection",
+  "VideoTranscode",
+  "VideoTransparency",
+  "VideoTrim",
+  "ViewAngle",
+  "ViewCenter",
+  "ViewMatrix",
+  "ViewPoint",
+  "ViewPointSelectorSettings",
+  "ViewPort",
+  "ViewProjection",
+  "ViewRange",
+  "ViewVector",
+  "ViewVertical",
+  "VirtualGroupData",
+  "Visible",
+  "VisibleCell",
+  "VoiceStyleData",
+  "VoigtDistribution",
+  "VolcanoData",
+  "Volume",
+  "VonMisesDistribution",
+  "VoronoiMesh",
+  "WaitAll",
+  "WaitAsynchronousTask",
+  "WaitNext",
+  "WaitUntil",
+  "WakebyDistribution",
+  "WalleniusHypergeometricDistribution",
+  "WaringYuleDistribution",
+  "WarpingCorrespondence",
+  "WarpingDistance",
+  "WatershedComponents",
+  "WatsonUSquareTest",
+  "WattsStrogatzGraphDistribution",
+  "WaveletBestBasis",
+  "WaveletFilterCoefficients",
+  "WaveletImagePlot",
+  "WaveletListPlot",
+  "WaveletMapIndexed",
+  "WaveletMatrixPlot",
+  "WaveletPhi",
+  "WaveletPsi",
+  "WaveletScale",
+  "WaveletScalogram",
+  "WaveletThreshold",
+  "WavePDEComponent",
+  "WeaklyConnectedComponents",
+  "WeaklyConnectedGraphComponents",
+  "WeaklyConnectedGraphQ",
+  "WeakStationarity",
+  "WeatherData",
+  "WeatherForecastData",
+  "WebAudioSearch",
+  "WebColumn",
+  "WebElementObject",
+  "WeberE",
+  "WebExecute",
+  "WebImage",
+  "WebImageSearch",
+  "WebItem",
+  "WebPageMetaInformation",
+  "WebRow",
+  "WebSearch",
+  "WebSessionObject",
+  "WebSessions",
+  "WebWindowObject",
+  "Wedge",
+  "Wednesday",
+  "WeibullDistribution",
+  "WeierstrassE1",
+  "WeierstrassE2",
+  "WeierstrassE3",
+  "WeierstrassEta1",
+  "WeierstrassEta2",
+  "WeierstrassEta3",
+  "WeierstrassHalfPeriods",
+  "WeierstrassHalfPeriodW1",
+  "WeierstrassHalfPeriodW2",
+  "WeierstrassHalfPeriodW3",
+  "WeierstrassInvariantG2",
+  "WeierstrassInvariantG3",
+  "WeierstrassInvariants",
+  "WeierstrassP",
+  "WeierstrassPPrime",
+  "WeierstrassSigma",
+  "WeierstrassZeta",
+  "WeightedAdjacencyGraph",
+  "WeightedAdjacencyMatrix",
+  "WeightedData",
+  "WeightedGraphQ",
+  "Weights",
+  "WelchWindow",
+  "WheelGraph",
+  "WhenEvent",
+  "Which",
+  "While",
+  "White",
+  "WhiteNoiseProcess",
+  "WhitePoint",
+  "Whitespace",
+  "WhitespaceCharacter",
+  "WhittakerM",
+  "WhittakerW",
+  "WholeCellGroupOpener",
+  "WienerFilter",
+  "WienerProcess",
+  "WignerD",
+  "WignerSemicircleDistribution",
+  "WikidataData",
+  "WikidataSearch",
+  "WikipediaData",
+  "WikipediaSearch",
+  "WilksW",
+  "WilksWTest",
+  "WindDirectionData",
+  "WindingCount",
+  "WindingPolygon",
+  "WindowClickSelect",
+  "WindowElements",
+  "WindowFloating",
+  "WindowFrame",
+  "WindowFrameElements",
+  "WindowMargins",
+  "WindowMovable",
+  "WindowOpacity",
+  "WindowPersistentStyles",
+  "WindowSelected",
+  "WindowSize",
+  "WindowStatusArea",
+  "WindowTitle",
+  "WindowToolbars",
+  "WindowWidth",
+  "WindSpeedData",
+  "WindVectorData",
+  "WinsorizedMean",
+  "WinsorizedVariance",
+  "WishartMatrixDistribution",
+  "With",
+  "WithCleanup",
+  "WithLock",
+  "WolframAlpha",
+  "WolframAlphaDate",
+  "WolframAlphaQuantity",
+  "WolframAlphaResult",
+  "WolframCloudSettings",
+  "WolframLanguageData",
+  "Word",
+  "WordBoundary",
+  "WordCharacter",
+  "WordCloud",
+  "WordCount",
+  "WordCounts",
+  "WordData",
+  "WordDefinition",
+  "WordFrequency",
+  "WordFrequencyData",
+  "WordList",
+  "WordOrientation",
+  "WordSearch",
+  "WordSelectionFunction",
+  "WordSeparators",
+  "WordSpacings",
+  "WordStem",
+  "WordTranslation",
+  "WorkingPrecision",
+  "WrapAround",
+  "Write",
+  "WriteLine",
+  "WriteString",
+  "Wronskian",
+  "XMLElement",
+  "XMLObject",
+  "XMLTemplate",
+  "Xnor",
+  "Xor",
+  "XYZColor",
+  "Yellow",
+  "Yesterday",
+  "YuleDissimilarity",
+  "ZernikeR",
+  "ZeroSymmetric",
+  "ZeroTest",
+  "ZeroWidthTimes",
+  "Zeta",
+  "ZetaZero",
+  "ZIPCodeData",
+  "ZipfDistribution",
+  "ZoomCenter",
+  "ZoomFactor",
+  "ZTest",
+  "ZTransform",
+  "$Aborted",
+  "$ActivationGroupID",
+  "$ActivationKey",
+  "$ActivationUserRegistered",
+  "$AddOnsDirectory",
+  "$AllowDataUpdates",
+  "$AllowExternalChannelFunctions",
+  "$AllowInternet",
+  "$AssertFunction",
+  "$Assumptions",
+  "$AsynchronousTask",
+  "$AudioDecoders",
+  "$AudioEncoders",
+  "$AudioInputDevices",
+  "$AudioOutputDevices",
+  "$BaseDirectory",
+  "$BasePacletsDirectory",
+  "$BatchInput",
+  "$BatchOutput",
+  "$BlockchainBase",
+  "$BoxForms",
+  "$ByteOrdering",
+  "$CacheBaseDirectory",
+  "$Canceled",
+  "$ChannelBase",
+  "$CharacterEncoding",
+  "$CharacterEncodings",
+  "$CloudAccountName",
+  "$CloudBase",
+  "$CloudConnected",
+  "$CloudConnection",
+  "$CloudCreditsAvailable",
+  "$CloudEvaluation",
+  "$CloudExpressionBase",
+  "$CloudObjectNameFormat",
+  "$CloudObjectURLType",
+  "$CloudRootDirectory",
+  "$CloudSymbolBase",
+  "$CloudUserID",
+  "$CloudUserUUID",
+  "$CloudVersion",
+  "$CloudVersionNumber",
+  "$CloudWolframEngineVersionNumber",
+  "$CommandLine",
+  "$CompilationTarget",
+  "$CompilerEnvironment",
+  "$ConditionHold",
+  "$ConfiguredKernels",
+  "$Context",
+  "$ContextAliases",
+  "$ContextPath",
+  "$ControlActiveSetting",
+  "$Cookies",
+  "$CookieStore",
+  "$CreationDate",
+  "$CryptographicEllipticCurveNames",
+  "$CurrentLink",
+  "$CurrentTask",
+  "$CurrentWebSession",
+  "$DataStructures",
+  "$DateStringFormat",
+  "$DefaultAudioInputDevice",
+  "$DefaultAudioOutputDevice",
+  "$DefaultFont",
+  "$DefaultFrontEnd",
+  "$DefaultImagingDevice",
+  "$DefaultKernels",
+  "$DefaultLocalBase",
+  "$DefaultLocalKernel",
+  "$DefaultMailbox",
+  "$DefaultNetworkInterface",
+  "$DefaultPath",
+  "$DefaultProxyRules",
+  "$DefaultRemoteBatchSubmissionEnvironment",
+  "$DefaultRemoteKernel",
+  "$DefaultSystemCredentialStore",
+  "$Display",
+  "$DisplayFunction",
+  "$DistributedContexts",
+  "$DynamicEvaluation",
+  "$Echo",
+  "$EmbedCodeEnvironments",
+  "$EmbeddableServices",
+  "$EntityStores",
+  "$Epilog",
+  "$EvaluationCloudBase",
+  "$EvaluationCloudObject",
+  "$EvaluationEnvironment",
+  "$ExportFormats",
+  "$ExternalIdentifierTypes",
+  "$ExternalStorageBase",
+  "$Failed",
+  "$FinancialDataSource",
+  "$FontFamilies",
+  "$FormatType",
+  "$FrontEnd",
+  "$FrontEndSession",
+  "$GeneratedAssetLocation",
+  "$GeoEntityTypes",
+  "$GeoLocation",
+  "$GeoLocationCity",
+  "$GeoLocationCountry",
+  "$GeoLocationPrecision",
+  "$GeoLocationSource",
+  "$HistoryLength",
+  "$HomeDirectory",
+  "$HTMLExportRules",
+  "$HTTPCookies",
+  "$HTTPRequest",
+  "$IgnoreEOF",
+  "$ImageFormattingWidth",
+  "$ImageResolution",
+  "$ImagingDevice",
+  "$ImagingDevices",
+  "$ImportFormats",
+  "$IncomingMailSettings",
+  "$InitialDirectory",
+  "$Initialization",
+  "$InitializationContexts",
+  "$Input",
+  "$InputFileName",
+  "$InputStreamMethods",
+  "$Inspector",
+  "$InstallationDate",
+  "$InstallationDirectory",
+  "$InterfaceEnvironment",
+  "$InterpreterTypes",
+  "$IterationLimit",
+  "$KernelCount",
+  "$KernelID",
+  "$Language",
+  "$LaunchDirectory",
+  "$LibraryPath",
+  "$LicenseExpirationDate",
+  "$LicenseID",
+  "$LicenseProcesses",
+  "$LicenseServer",
+  "$LicenseSubprocesses",
+  "$LicenseType",
+  "$Line",
+  "$Linked",
+  "$LinkSupported",
+  "$LoadedFiles",
+  "$LocalBase",
+  "$LocalSymbolBase",
+  "$MachineAddresses",
+  "$MachineDomain",
+  "$MachineDomains",
+  "$MachineEpsilon",
+  "$MachineID",
+  "$MachineName",
+  "$MachinePrecision",
+  "$MachineType",
+  "$MaxDisplayedChildren",
+  "$MaxExtraPrecision",
+  "$MaxLicenseProcesses",
+  "$MaxLicenseSubprocesses",
+  "$MaxMachineNumber",
+  "$MaxNumber",
+  "$MaxPiecewiseCases",
+  "$MaxPrecision",
+  "$MaxRootDegree",
+  "$MessageGroups",
+  "$MessageList",
+  "$MessagePrePrint",
+  "$Messages",
+  "$MinMachineNumber",
+  "$MinNumber",
+  "$MinorReleaseNumber",
+  "$MinPrecision",
+  "$MobilePhone",
+  "$ModuleNumber",
+  "$NetworkConnected",
+  "$NetworkInterfaces",
+  "$NetworkLicense",
+  "$NewMessage",
+  "$NewSymbol",
+  "$NotebookInlineStorageLimit",
+  "$Notebooks",
+  "$NoValue",
+  "$NumberMarks",
+  "$Off",
+  "$OperatingSystem",
+  "$Output",
+  "$OutputForms",
+  "$OutputSizeLimit",
+  "$OutputStreamMethods",
+  "$Packages",
+  "$ParentLink",
+  "$ParentProcessID",
+  "$PasswordFile",
+  "$PatchLevelID",
+  "$Path",
+  "$PathnameSeparator",
+  "$PerformanceGoal",
+  "$Permissions",
+  "$PermissionsGroupBase",
+  "$PersistenceBase",
+  "$PersistencePath",
+  "$PipeSupported",
+  "$PlotTheme",
+  "$Post",
+  "$Pre",
+  "$PreferencesDirectory",
+  "$PreInitialization",
+  "$PrePrint",
+  "$PreRead",
+  "$PrintForms",
+  "$PrintLiteral",
+  "$Printout3DPreviewer",
+  "$ProcessID",
+  "$ProcessorCount",
+  "$ProcessorType",
+  "$ProductInformation",
+  "$ProgramName",
+  "$ProgressReporting",
+  "$PublisherID",
+  "$RandomGeneratorState",
+  "$RandomState",
+  "$RecursionLimit",
+  "$RegisteredDeviceClasses",
+  "$RegisteredUserName",
+  "$ReleaseNumber",
+  "$RequesterAddress",
+  "$RequesterCloudUserID",
+  "$RequesterCloudUserUUID",
+  "$RequesterWolframID",
+  "$RequesterWolframUUID",
+  "$ResourceSystemBase",
+  "$ResourceSystemPath",
+  "$RootDirectory",
+  "$ScheduledTask",
+  "$ScriptCommandLine",
+  "$ScriptInputString",
+  "$SecuredAuthenticationKeyTokens",
+  "$ServiceCreditsAvailable",
+  "$Services",
+  "$SessionID",
+  "$SetParentLink",
+  "$SharedFunctions",
+  "$SharedVariables",
+  "$SoundDisplay",
+  "$SoundDisplayFunction",
+  "$SourceLink",
+  "$SSHAuthentication",
+  "$SubtitleDecoders",
+  "$SubtitleEncoders",
+  "$SummaryBoxDataSizeLimit",
+  "$SuppressInputFormHeads",
+  "$SynchronousEvaluation",
+  "$SyntaxHandler",
+  "$System",
+  "$SystemCharacterEncoding",
+  "$SystemCredentialStore",
+  "$SystemID",
+  "$SystemMemory",
+  "$SystemShell",
+  "$SystemTimeZone",
+  "$SystemWordLength",
+  "$TargetSystems",
+  "$TemplatePath",
+  "$TemporaryDirectory",
+  "$TemporaryPrefix",
+  "$TestFileName",
+  "$TextStyle",
+  "$TimedOut",
+  "$TimeUnit",
+  "$TimeZone",
+  "$TimeZoneEntity",
+  "$TopDirectory",
+  "$TraceOff",
+  "$TraceOn",
+  "$TracePattern",
+  "$TracePostAction",
+  "$TracePreAction",
+  "$UnitSystem",
+  "$Urgent",
+  "$UserAddOnsDirectory",
+  "$UserAgentLanguages",
+  "$UserAgentMachine",
+  "$UserAgentName",
+  "$UserAgentOperatingSystem",
+  "$UserAgentString",
+  "$UserAgentVersion",
+  "$UserBaseDirectory",
+  "$UserBasePacletsDirectory",
+  "$UserDocumentsDirectory",
+  "$Username",
+  "$UserName",
+  "$UserURLBase",
+  "$Version",
+  "$VersionNumber",
+  "$VideoDecoders",
+  "$VideoEncoders",
+  "$VoiceStyles",
+  "$WolframDocumentsDirectory",
+  "$WolframID",
+  "$WolframUUID"
+];
+function mathematica(hljs) {
+  const regex = hljs.regex;
+  const BASE_RE = /([2-9]|[1-2]\d|[3][0-5])\^\^/;
+  const BASE_DIGITS_RE = /(\w*\.\w+|\w+\.\w*|\w+)/;
+  const NUMBER_RE = /(\d*\.\d+|\d+\.\d*|\d+)/;
+  const BASE_NUMBER_RE = regex.either(regex.concat(BASE_RE, BASE_DIGITS_RE), NUMBER_RE);
+  const ACCURACY_RE = /``[+-]?(\d*\.\d+|\d+\.\d*|\d+)/;
+  const PRECISION_RE = /`([+-]?(\d*\.\d+|\d+\.\d*|\d+))?/;
+  const APPROXIMATE_NUMBER_RE = regex.either(ACCURACY_RE, PRECISION_RE);
+  const SCIENTIFIC_NOTATION_RE = /\*\^[+-]?\d+/;
+  const MATHEMATICA_NUMBER_RE = regex.concat(
+    BASE_NUMBER_RE,
+    regex.optional(APPROXIMATE_NUMBER_RE),
+    regex.optional(SCIENTIFIC_NOTATION_RE)
+  );
+  const NUMBERS = {
+    className: "number",
+    relevance: 0,
+    begin: MATHEMATICA_NUMBER_RE
+  };
+  const SYMBOL_RE = /[a-zA-Z$][a-zA-Z0-9$]*/;
+  const SYSTEM_SYMBOLS_SET = new Set(SYSTEM_SYMBOLS);
+  const SYMBOLS = { variants: [
+    {
+      className: "builtin-symbol",
+      begin: SYMBOL_RE,
+      // for performance out of fear of regex.either(...Mathematica.SYSTEM_SYMBOLS)
+      "on:begin": (match, response) => {
+        if (!SYSTEM_SYMBOLS_SET.has(match[0])) response.ignoreMatch();
+      }
+    },
+    {
+      className: "symbol",
+      relevance: 0,
+      begin: SYMBOL_RE
+    }
+  ] };
+  const NAMED_CHARACTER = {
+    className: "named-character",
+    begin: /\\\[[$a-zA-Z][$a-zA-Z0-9]+\]/
+  };
+  const OPERATORS = {
+    className: "operator",
+    relevance: 0,
+    begin: /[+\-*/,;.:@~=><&|_`'^?!%]+/
+  };
+  const PATTERNS = {
+    className: "pattern",
+    relevance: 0,
+    begin: /([a-zA-Z$][a-zA-Z0-9$]*)?_+([a-zA-Z$][a-zA-Z0-9$]*)?/
+  };
+  const SLOTS = {
+    className: "slot",
+    relevance: 0,
+    begin: /#[a-zA-Z$][a-zA-Z0-9$]*|#+[0-9]?/
+  };
+  const BRACES = {
+    className: "brace",
+    relevance: 0,
+    begin: /[[\](){}]/
+  };
+  const MESSAGES = {
+    className: "message-name",
+    relevance: 0,
+    begin: regex.concat("::", SYMBOL_RE)
+  };
+  return {
+    name: "Mathematica",
+    aliases: [
+      "mma",
+      "wl"
+    ],
+    classNameAliases: {
+      brace: "punctuation",
+      pattern: "type",
+      slot: "type",
+      symbol: "variable",
+      "named-character": "variable",
+      "builtin-symbol": "built_in",
+      "message-name": "string"
+    },
+    contains: [
+      hljs.COMMENT(/\(\*/, /\*\)/, { contains: ["self"] }),
+      PATTERNS,
+      SLOTS,
+      MESSAGES,
+      SYMBOLS,
+      NAMED_CHARACTER,
+      hljs.QUOTE_STRING_MODE,
+      NUMBERS,
+      OPERATORS,
+      BRACES
+    ]
+  };
+}
+
+// es/languages/nsis.js
+function nsis(hljs) {
+  const regex = hljs.regex;
+  const LANGUAGE_CONSTANTS = [
+    "ADMINTOOLS",
+    "APPDATA",
+    "CDBURN_AREA",
+    "CMDLINE",
+    "COMMONFILES32",
+    "COMMONFILES64",
+    "COMMONFILES",
+    "COOKIES",
+    "DESKTOP",
+    "DOCUMENTS",
+    "EXEDIR",
+    "EXEFILE",
+    "EXEPATH",
+    "FAVORITES",
+    "FONTS",
+    "HISTORY",
+    "HWNDPARENT",
+    "INSTDIR",
+    "INTERNET_CACHE",
+    "LANGUAGE",
+    "LOCALAPPDATA",
+    "MUSIC",
+    "NETHOOD",
+    "OUTDIR",
+    "PICTURES",
+    "PLUGINSDIR",
+    "PRINTHOOD",
+    "PROFILE",
+    "PROGRAMFILES32",
+    "PROGRAMFILES64",
+    "PROGRAMFILES",
+    "QUICKLAUNCH",
+    "RECENT",
+    "RESOURCES_LOCALIZED",
+    "RESOURCES",
+    "SENDTO",
+    "SMPROGRAMS",
+    "SMSTARTUP",
+    "STARTMENU",
+    "SYSDIR",
+    "TEMP",
+    "TEMPLATES",
+    "VIDEOS",
+    "WINDIR"
+  ];
+  const PARAM_NAMES = [
+    "ARCHIVE",
+    "FILE_ATTRIBUTE_ARCHIVE",
+    "FILE_ATTRIBUTE_NORMAL",
+    "FILE_ATTRIBUTE_OFFLINE",
+    "FILE_ATTRIBUTE_READONLY",
+    "FILE_ATTRIBUTE_SYSTEM",
+    "FILE_ATTRIBUTE_TEMPORARY",
+    "HKCC",
+    "HKCR",
+    "HKCR32",
+    "HKCR64",
+    "HKCU",
+    "HKCU32",
+    "HKCU64",
+    "HKDD",
+    "HKEY_CLASSES_ROOT",
+    "HKEY_CURRENT_CONFIG",
+    "HKEY_CURRENT_USER",
+    "HKEY_DYN_DATA",
+    "HKEY_LOCAL_MACHINE",
+    "HKEY_PERFORMANCE_DATA",
+    "HKEY_USERS",
+    "HKLM",
+    "HKLM32",
+    "HKLM64",
+    "HKPD",
+    "HKU",
+    "IDABORT",
+    "IDCANCEL",
+    "IDIGNORE",
+    "IDNO",
+    "IDOK",
+    "IDRETRY",
+    "IDYES",
+    "MB_ABORTRETRYIGNORE",
+    "MB_DEFBUTTON1",
+    "MB_DEFBUTTON2",
+    "MB_DEFBUTTON3",
+    "MB_DEFBUTTON4",
+    "MB_ICONEXCLAMATION",
+    "MB_ICONINFORMATION",
+    "MB_ICONQUESTION",
+    "MB_ICONSTOP",
+    "MB_OK",
+    "MB_OKCANCEL",
+    "MB_RETRYCANCEL",
+    "MB_RIGHT",
+    "MB_RTLREADING",
+    "MB_SETFOREGROUND",
+    "MB_TOPMOST",
+    "MB_USERICON",
+    "MB_YESNO",
+    "MB_YESNOCANCEL",
+    "OFFLINE",
+    "READONLY",
+    "SHCTX",
+    "SHELL_CONTEXT",
+    "SW_HIDE",
+    "SW_SHOW",
+    "SW_SHOWMAXIMIZED",
+    "SW_SHOWMINIMIZED",
+    "SW_SHOWNORMAL"
+  ];
+  const COMPILER_FLAGS = [
+    "addincludedir",
+    "addplugindir",
+    "appendfile",
+    "appendmemfile",
+    "assert",
+    "cd",
+    "define",
+    "delfile",
+    "echo",
+    "else",
+    "elseif",
+    "elseifdef",
+    "elseifmacrodef",
+    "elseifmacrondef",
+    "elseifndef",
+    "endif",
+    "error",
+    "execute",
+    "finalize",
+    "getdllversion",
+    "gettlbversion",
+    "if",
+    "ifdef",
+    "ifmacrodef",
+    "ifmacrondef",
+    "ifndef",
+    "include",
+    "insertmacro",
+    "macro",
+    "macroend",
+    "macroundef",
+    "makensis",
+    "packhdr",
+    "pragma",
+    "searchparse",
+    "searchreplace",
+    "system",
+    "tempfile",
+    "undef",
+    "uninstfinalize",
+    "verbose",
+    "warning"
+  ];
+  const CONSTANTS = {
+    className: "variable.constant",
+    begin: regex.concat(/\$/, regex.either(...LANGUAGE_CONSTANTS))
+  };
+  const DEFINES = {
+    // ${defines}
+    className: "variable",
+    begin: /\$+\{[\!\w.:-]+\}/
+  };
+  const VARIABLES = {
+    // $variables
+    className: "variable",
+    begin: /\$+\w[\w\.]*/,
+    illegal: /\(\)\{\}/
+  };
+  const LANGUAGES = {
+    // $(language_strings)
+    className: "variable",
+    begin: /\$+\([\w^.:!-]+\)/
+  };
+  const PARAMETERS = {
+    // command parameters
+    className: "params",
+    begin: regex.concat(
+      regex.either(...PARAM_NAMES),
+      /\b/
+    )
+  };
+  const COMPILER = {
+    // !compiler_flags
+    className: "keyword",
+    begin: regex.concat(
+      /!/,
+      regex.either(...COMPILER_FLAGS),
+      /\b/
+    )
+  };
+  const ESCAPE_CHARS = {
+    // $\n, $\r, $\t, $$
+    className: "char.escape",
+    begin: /\$(\\[nrt]|\$)/
+  };
+  const PLUGINS = {
+    // plug::ins
+    className: "title.function",
+    begin: /\w+::\w+/
+  };
+  const STRING = {
+    className: "string",
+    variants: [
+      {
+        begin: '"',
+        end: '"'
+      },
+      {
+        begin: "'",
+        end: "'"
+      },
+      {
+        begin: "`",
+        end: "`"
+      }
+    ],
+    illegal: /\n/,
+    contains: [
+      ESCAPE_CHARS,
+      CONSTANTS,
+      DEFINES,
+      VARIABLES,
+      LANGUAGES
+    ]
+  };
+  const KEYWORDS5 = [
+    "Abort",
+    "AddBrandingImage",
+    "AddSize",
+    "AllowRootDirInstall",
+    "AllowSkipFiles",
+    "AutoCloseWindow",
+    "BGFont",
+    "BGGradient",
+    "BrandingText",
+    "BringToFront",
+    "Call",
+    "CallInstDLL",
+    "Caption",
+    "ChangeUI",
+    "CheckBitmap",
+    "ClearErrors",
+    "CompletedText",
+    "ComponentText",
+    "CopyFiles",
+    "CPU",
+    "CRCCheck",
+    "CreateDirectory",
+    "CreateFont",
+    "CreateShortCut",
+    "Delete",
+    "DeleteINISec",
+    "DeleteINIStr",
+    "DeleteRegKey",
+    "DeleteRegValue",
+    "DetailPrint",
+    "DetailsButtonText",
+    "DirText",
+    "DirVar",
+    "DirVerify",
+    "EnableWindow",
+    "EnumRegKey",
+    "EnumRegValue",
+    "Exch",
+    "Exec",
+    "ExecShell",
+    "ExecShellWait",
+    "ExecWait",
+    "ExpandEnvStrings",
+    "File",
+    "FileBufSize",
+    "FileClose",
+    "FileErrorText",
+    "FileOpen",
+    "FileRead",
+    "FileReadByte",
+    "FileReadUTF16LE",
+    "FileReadWord",
+    "FileWriteUTF16LE",
+    "FileSeek",
+    "FileWrite",
+    "FileWriteByte",
+    "FileWriteWord",
+    "FindClose",
+    "FindFirst",
+    "FindNext",
+    "FindWindow",
+    "FlushINI",
+    "GetCurInstType",
+    "GetCurrentAddress",
+    "GetDlgItem",
+    "GetDLLVersion",
+    "GetDLLVersionLocal",
+    "GetErrorLevel",
+    "GetFileTime",
+    "GetFileTimeLocal",
+    "GetFullPathName",
+    "GetFunctionAddress",
+    "GetInstDirError",
+    "GetKnownFolderPath",
+    "GetLabelAddress",
+    "GetRegView",
+    "GetShellVarContext",
+    "GetTempFileName",
+    "GetWinVer",
+    "Goto",
+    "HideWindow",
+    "Icon",
+    "IfAbort",
+    "IfAltRegView",
+    "IfErrors",
+    "IfFileExists",
+    "IfRebootFlag",
+    "IfRtlLanguage",
+    "IfShellVarContextAll",
+    "IfSilent",
+    "InitPluginsDir",
+    "InstallButtonText",
+    "InstallColors",
+    "InstallDir",
+    "InstallDirRegKey",
+    "InstProgressFlags",
+    "InstType",
+    "InstTypeGetText",
+    "InstTypeSetText",
+    "Int64Cmp",
+    "Int64CmpU",
+    "Int64Fmt",
+    "IntCmp",
+    "IntCmpU",
+    "IntFmt",
+    "IntOp",
+    "IntPtrCmp",
+    "IntPtrCmpU",
+    "IntPtrOp",
+    "IsWindow",
+    "LangString",
+    "LicenseBkColor",
+    "LicenseData",
+    "LicenseForceSelection",
+    "LicenseLangString",
+    "LicenseText",
+    "LoadAndSetImage",
+    "LoadLanguageFile",
+    "LockWindow",
+    "LogSet",
+    "LogText",
+    "ManifestAppendCustomString",
+    "ManifestDisableWindowFiltering",
+    "ManifestDPIAware",
+    "ManifestDPIAwareness",
+    "ManifestGdiScaling",
+    "ManifestLongPathAware",
+    "ManifestMaxVersionTested",
+    "ManifestSupportedOS",
+    "MessageBox",
+    "MiscButtonText",
+    "Name|0",
+    "Nop",
+    "OutFile",
+    "Page",
+    "PageCallbacks",
+    "PEAddResource",
+    "PEDllCharacteristics",
+    "PERemoveResource",
+    "PESubsysVer",
+    "Pop",
+    "Push",
+    "Quit",
+    "ReadEnvStr",
+    "ReadINIStr",
+    "ReadMemory",
+    "ReadRegDWORD",
+    "ReadRegStr",
+    "Reboot",
+    "RegDLL",
+    "Rename",
+    "RequestExecutionLevel",
+    "ReserveFile",
+    "Return",
+    "RMDir",
+    "SearchPath",
+    "SectionGetFlags",
+    "SectionGetInstTypes",
+    "SectionGetSize",
+    "SectionGetText",
+    "SectionIn",
+    "SectionSetFlags",
+    "SectionSetInstTypes",
+    "SectionSetSize",
+    "SectionSetText",
+    "SendMessage",
+    "SetAutoClose",
+    "SetBrandingImage",
+    "SetCompress",
+    "SetCompressor",
+    "SetCompressorDictSize",
+    "SetCompressionLevel",
+    "SetCtlColors",
+    "SetCurInstType",
+    "SetDatablockOptimize",
+    "SetDateSave",
+    "SetDetailsPrint",
+    "SetDetailsView",
+    "SetErrorLevel",
+    "SetErrors",
+    "SetFileAttributes",
+    "SetFont",
+    "SetOutPath",
+    "SetOverwrite",
+    "SetRebootFlag",
+    "SetRegView",
+    "SetShellVarContext",
+    "SetSilent",
+    "ShowInstDetails",
+    "ShowUninstDetails",
+    "ShowWindow",
+    "SilentInstall",
+    "SilentUnInstall",
+    "Sleep",
+    "SpaceTexts",
+    "StrCmp",
+    "StrCmpS",
+    "StrCpy",
+    "StrLen",
+    "SubCaption",
+    "Target",
+    "Unicode",
+    "UnsafeStrCpy",
+    "UninstallButtonText",
+    "UninstallCaption",
+    "UninstallIcon",
+    "UninstallSubCaption",
+    "UninstallText",
+    "UninstPage",
+    "UnRegDLL",
+    "Var",
+    "VIAddVersionKey",
+    "VIFileVersion",
+    "VIProductVersion",
+    "WindowIcon",
+    "WriteINIStr",
+    "WriteRegBin",
+    "WriteRegDWORD",
+    "WriteRegExpandStr",
+    "WriteRegMultiStr",
+    "WriteRegNone",
+    "WriteRegStr",
+    "WriteUninstaller",
+    "XPStyle"
+  ];
+  const LITERALS5 = [
+    "admin",
+    "all",
+    "auto",
+    "both",
+    "bottom",
+    "bzip2",
+    "colored",
+    "components",
+    "current",
+    "custom",
+    "directory",
+    "false",
+    "force",
+    "hide",
+    "highest",
+    "ifdiff",
+    "ifnewer",
+    "instfiles",
+    "lastused",
+    "leave",
+    "left",
+    "license",
+    "listonly",
+    "lzma",
+    "nevershow",
+    "none",
+    "normal",
+    "notset",
+    "off",
+    "on",
+    "open",
+    "print",
+    "right",
+    "show",
+    "silent",
+    "silentlog",
+    "smooth",
+    "textonly",
+    "top",
+    "true",
+    "try",
+    "un.components",
+    "un.custom",
+    "un.directory",
+    "un.instfiles",
+    "un.license",
+    "uninstConfirm",
+    "user",
+    "Win10",
+    "Win7",
+    "Win8",
+    "WinVista",
+    "zlib"
+  ];
+  const FUNCTION_DEFINITION = {
+    match: [
+      /Function/,
+      /\s+/,
+      regex.concat(/(\.)?/, hljs.IDENT_RE)
+    ],
+    scope: {
+      1: "keyword",
+      3: "title.function"
+    }
+  };
+  const VARIABLE_NAME_RE = /[A-Za-z][\w.]*/;
+  const VARIABLE_DEFINITION = {
+    match: [
+      /Var/,
+      /\s+/,
+      /(?:\/GLOBAL\s+)?/,
+      VARIABLE_NAME_RE
+    ],
+    scope: {
+      1: "keyword",
+      3: "params",
+      4: "variable"
+    }
+  };
+  return {
+    name: "NSIS",
+    case_insensitive: true,
+    keywords: {
+      keyword: KEYWORDS5,
+      literal: LITERALS5
+    },
+    contains: [
+      hljs.HASH_COMMENT_MODE,
+      hljs.C_BLOCK_COMMENT_MODE,
+      hljs.COMMENT(
+        ";",
+        "$",
+        { relevance: 0 }
+      ),
+      VARIABLE_DEFINITION,
+      FUNCTION_DEFINITION,
+      { beginKeywords: "Function PageEx Section SectionGroup FunctionEnd PageExEnd SectionEnd SectionGroupEnd" },
+      STRING,
+      COMPILER,
+      DEFINES,
+      VARIABLES,
+      LANGUAGES,
+      PARAMETERS,
+      PLUGINS,
+      hljs.C_NUMBER_MODE
+    ]
+  };
+}
+
+// es/languages/objectivec.js
+function objectivec(hljs) {
+  const API_CLASS = {
+    className: "built_in",
+    begin: "\\b(AV|CA|CF|CG|CI|CL|CM|CN|CT|MK|MP|MTK|MTL|NS|SCN|SK|UI|WK|XC)\\w+"
+  };
+  const IDENTIFIER_RE = /[a-zA-Z@][a-zA-Z0-9_]*/;
+  const TYPES5 = [
+    "int",
+    "float",
+    "char",
+    "unsigned",
+    "signed",
+    "short",
+    "long",
+    "double",
+    "wchar_t",
+    "unichar",
+    "void",
+    "bool",
+    "BOOL",
+    "id|0",
+    "_Bool"
+  ];
+  const KWS = [
+    "while",
+    "export",
+    "sizeof",
+    "typedef",
+    "const",
+    "struct",
+    "for",
+    "union",
+    "volatile",
+    "static",
+    "mutable",
+    "if",
+    "do",
+    "return",
+    "goto",
+    "enum",
+    "else",
+    "break",
+    "extern",
+    "asm",
+    "case",
+    "default",
+    "register",
+    "explicit",
+    "typename",
+    "switch",
+    "continue",
+    "inline",
+    "readonly",
+    "assign",
+    "readwrite",
+    "self",
+    "@synchronized",
+    "id",
+    "typeof",
+    "nonatomic",
+    "IBOutlet",
+    "IBAction",
+    "strong",
+    "weak",
+    "copy",
+    "in",
+    "out",
+    "inout",
+    "bycopy",
+    "byref",
+    "oneway",
+    "__strong",
+    "__weak",
+    "__block",
+    "__autoreleasing",
+    "@private",
+    "@protected",
+    "@public",
+    "@try",
+    "@property",
+    "@end",
+    "@throw",
+    "@catch",
+    "@finally",
+    "@autoreleasepool",
+    "@synthesize",
+    "@dynamic",
+    "@selector",
+    "@optional",
+    "@required",
+    "@encode",
+    "@package",
+    "@import",
+    "@defs",
+    "@compatibility_alias",
+    "__bridge",
+    "__bridge_transfer",
+    "__bridge_retained",
+    "__bridge_retain",
+    "__covariant",
+    "__contravariant",
+    "__kindof",
+    "_Nonnull",
+    "_Nullable",
+    "_Null_unspecified",
+    "__FUNCTION__",
+    "__PRETTY_FUNCTION__",
+    "__attribute__",
+    "getter",
+    "setter",
+    "retain",
+    "unsafe_unretained",
+    "nonnull",
+    "nullable",
+    "null_unspecified",
+    "null_resettable",
+    "class",
+    "instancetype",
+    "NS_DESIGNATED_INITIALIZER",
+    "NS_UNAVAILABLE",
+    "NS_REQUIRES_SUPER",
+    "NS_RETURNS_INNER_POINTER",
+    "NS_INLINE",
+    "NS_AVAILABLE",
+    "NS_DEPRECATED",
+    "NS_ENUM",
+    "NS_OPTIONS",
+    "NS_SWIFT_UNAVAILABLE",
+    "NS_ASSUME_NONNULL_BEGIN",
+    "NS_ASSUME_NONNULL_END",
+    "NS_REFINED_FOR_SWIFT",
+    "NS_SWIFT_NAME",
+    "NS_SWIFT_NOTHROW",
+    "NS_DURING",
+    "NS_HANDLER",
+    "NS_ENDHANDLER",
+    "NS_VALUERETURN",
+    "NS_VOIDRETURN"
+  ];
+  const LITERALS5 = [
+    "false",
+    "true",
+    "FALSE",
+    "TRUE",
+    "nil",
+    "YES",
+    "NO",
+    "NULL"
+  ];
+  const BUILT_INS5 = [
+    "dispatch_once_t",
+    "dispatch_queue_t",
+    "dispatch_sync",
+    "dispatch_async",
+    "dispatch_once"
+  ];
+  const KEYWORDS5 = {
+    "variable.language": [
+      "this",
+      "super"
+    ],
+    $pattern: IDENTIFIER_RE,
+    keyword: KWS,
+    literal: LITERALS5,
+    built_in: BUILT_INS5,
+    type: TYPES5
+  };
+  const CLASS_KEYWORDS = {
+    $pattern: IDENTIFIER_RE,
+    keyword: [
+      "@interface",
+      "@class",
+      "@protocol",
+      "@implementation"
+    ]
+  };
+  return {
+    name: "Objective-C",
+    aliases: [
+      "mm",
+      "objc",
+      "obj-c",
+      "obj-c++",
+      "objective-c++"
+    ],
+    keywords: KEYWORDS5,
+    illegal: "</",
+    contains: [
+      API_CLASS,
+      hljs.C_LINE_COMMENT_MODE,
+      hljs.C_BLOCK_COMMENT_MODE,
+      hljs.C_NUMBER_MODE,
+      hljs.QUOTE_STRING_MODE,
+      hljs.APOS_STRING_MODE,
+      {
+        className: "string",
+        variants: [
+          {
+            begin: '@"',
+            end: '"',
+            illegal: "\\n",
+            contains: [hljs.BACKSLASH_ESCAPE]
+          }
+        ]
+      },
+      {
+        className: "meta",
+        begin: /#\s*[a-z]+\b/,
+        end: /$/,
+        keywords: { keyword: "if else elif endif define undef warning error line pragma ifdef ifndef include" },
+        contains: [
+          {
+            begin: /\\\n/,
+            relevance: 0
+          },
+          hljs.inherit(hljs.QUOTE_STRING_MODE, { className: "string" }),
+          {
+            className: "string",
+            begin: /<.*?>/,
+            end: /$/,
+            illegal: "\\n"
+          },
+          hljs.C_LINE_COMMENT_MODE,
+          hljs.C_BLOCK_COMMENT_MODE
+        ]
+      },
+      {
+        className: "class",
+        begin: "(" + CLASS_KEYWORDS.keyword.join("|") + ")\\b",
+        end: /(\{|$)/,
+        excludeEnd: true,
+        keywords: CLASS_KEYWORDS,
+        contains: [hljs.UNDERSCORE_TITLE_MODE]
+      },
+      {
+        begin: "\\." + hljs.UNDERSCORE_IDENT_RE,
+        relevance: 0
+      }
+    ]
+  };
+}
+
+// es/languages/delphi.js
+function delphi(hljs) {
+  const KEYWORDS5 = [
+    "exports",
+    "register",
+    "file",
+    "shl",
+    "array",
+    "record",
+    "property",
+    "for",
+    "mod",
+    "while",
+    "set",
+    "ally",
+    "label",
+    "uses",
+    "raise",
+    "not",
+    "stored",
+    "class",
+    "safecall",
+    "var",
+    "interface",
+    "or",
+    "private",
+    "static",
+    "exit",
+    "index",
+    "inherited",
+    "to",
+    "else",
+    "stdcall",
+    "override",
+    "shr",
+    "asm",
+    "far",
+    "resourcestring",
+    "finalization",
+    "packed",
+    "virtual",
+    "out",
+    "and",
+    "protected",
+    "library",
+    "do",
+    "xorwrite",
+    "goto",
+    "near",
+    "function",
+    "end",
+    "div",
+    "overload",
+    "object",
+    "unit",
+    "begin",
+    "string",
+    "on",
+    "inline",
+    "repeat",
+    "until",
+    "destructor",
+    "write",
+    "message",
+    "program",
+    "with",
+    "read",
+    "initialization",
+    "except",
+    "default",
+    "nil",
+    "if",
+    "case",
+    "cdecl",
+    "in",
+    "downto",
+    "threadvar",
+    "of",
+    "try",
+    "pascal",
+    "const",
+    "external",
+    "constructor",
+    "type",
+    "public",
+    "then",
+    "implementation",
+    "finally",
+    "published",
+    "procedure",
+    "absolute",
+    "reintroduce",
+    "operator",
+    "as",
+    "is",
+    "abstract",
+    "alias",
+    "assembler",
+    "bitpacked",
+    "break",
+    "continue",
+    "cppdecl",
+    "cvar",
+    "enumerator",
+    "experimental",
+    "platform",
+    "deprecated",
+    "unimplemented",
+    "dynamic",
+    "export",
+    "far16",
+    "forward",
+    "generic",
+    "helper",
+    "implements",
+    "interrupt",
+    "iochecks",
+    "local",
+    "name",
+    "nodefault",
+    "noreturn",
+    "nostackframe",
+    "oldfpccall",
+    "otherwise",
+    "saveregisters",
+    "softfloat",
+    "specialize",
+    "strict",
+    "unaligned",
+    "varargs"
+  ];
+  const COMMENT_MODES = [
+    hljs.C_LINE_COMMENT_MODE,
+    hljs.COMMENT(/\{/, /\}/, { relevance: 0 }),
+    hljs.COMMENT(/\(\*/, /\*\)/, { relevance: 10 })
+  ];
+  const DIRECTIVE = {
+    className: "meta",
+    variants: [
+      {
+        begin: /\{\$/,
+        end: /\}/
+      },
+      {
+        begin: /\(\*\$/,
+        end: /\*\)/
+      }
+    ]
+  };
+  const STRING = {
+    className: "string",
+    begin: /'/,
+    end: /'/,
+    contains: [{ begin: /''/ }]
+  };
+  const NUMBER = {
+    className: "number",
+    relevance: 0,
+    // Source: https://www.freepascal.org/docs-html/ref/refse6.html
+    variants: [
+      {
+        // Regular numbers, e.g., 123, 123.456.
+        match: /\b\d[\d_]*(\.\d[\d_]*)?/
+      },
+      {
+        // Hexadecimal notation, e.g., $7F.
+        match: /\$[\dA-Fa-f_]+/
+      },
+      {
+        // Hexadecimal literal with no digits
+        match: /\$/,
+        relevance: 0
+      },
+      {
+        // Octal notation, e.g., &42.
+        match: /&[0-7][0-7_]*/
+      },
+      {
+        // Binary notation, e.g., %1010.
+        match: /%[01_]+/
+      },
+      {
+        // Binary literal with no digits
+        match: /%/,
+        relevance: 0
+      }
+    ]
+  };
+  const CHAR_STRING = {
+    className: "string",
+    variants: [
+      { match: /#\d[\d_]*/ },
+      { match: /#\$[\dA-Fa-f][\dA-Fa-f_]*/ },
+      { match: /#&[0-7][0-7_]*/ },
+      { match: /#%[01][01_]*/ }
+    ]
+  };
+  const CLASS = {
+    begin: hljs.IDENT_RE + "\\s*=\\s*class\\s*\\(",
+    returnBegin: true,
+    contains: [hljs.TITLE_MODE]
+  };
+  const FUNCTION = {
+    className: "function",
+    beginKeywords: "function constructor destructor procedure",
+    end: /[:;]/,
+    keywords: "function constructor|10 destructor|10 procedure|10",
+    contains: [
+      hljs.TITLE_MODE,
+      {
+        className: "params",
+        begin: /\(/,
+        end: /\)/,
+        keywords: KEYWORDS5,
+        contains: [
+          STRING,
+          CHAR_STRING,
+          DIRECTIVE
+        ].concat(COMMENT_MODES)
+      },
+      DIRECTIVE
+    ].concat(COMMENT_MODES)
+  };
+  return {
+    name: "Delphi",
+    aliases: [
+      "dpr",
+      "dfm",
+      "pas",
+      "pascal"
+    ],
+    case_insensitive: true,
+    keywords: KEYWORDS5,
+    illegal: /"|\$[G-Zg-z]|\/\*|<\/|\|/,
+    contains: [
+      STRING,
+      CHAR_STRING,
+      NUMBER,
+      CLASS,
+      FUNCTION,
+      DIRECTIVE
+    ].concat(COMMENT_MODES)
+  };
+}
+
+// es/languages/perl.js
+function perl(hljs) {
+  const regex = hljs.regex;
+  const KEYWORDS5 = [
+    "abs",
+    "accept",
+    "alarm",
+    "and",
+    "atan2",
+    "bind",
+    "binmode",
+    "bless",
+    "break",
+    "caller",
+    "chdir",
+    "chmod",
+    "chomp",
+    "chop",
+    "chown",
+    "chr",
+    "chroot",
+    "class",
+    "close",
+    "closedir",
+    "connect",
+    "continue",
+    "cos",
+    "crypt",
+    "dbmclose",
+    "dbmopen",
+    "defined",
+    "delete",
+    "die",
+    "do",
+    "dump",
+    "each",
+    "else",
+    "elsif",
+    "endgrent",
+    "endhostent",
+    "endnetent",
+    "endprotoent",
+    "endpwent",
+    "endservent",
+    "eof",
+    "eval",
+    "exec",
+    "exists",
+    "exit",
+    "exp",
+    "fcntl",
+    "field",
+    "fileno",
+    "flock",
+    "for",
+    "foreach",
+    "fork",
+    "format",
+    "formline",
+    "getc",
+    "getgrent",
+    "getgrgid",
+    "getgrnam",
+    "gethostbyaddr",
+    "gethostbyname",
+    "gethostent",
+    "getlogin",
+    "getnetbyaddr",
+    "getnetbyname",
+    "getnetent",
+    "getpeername",
+    "getpgrp",
+    "getpriority",
+    "getprotobyname",
+    "getprotobynumber",
+    "getprotoent",
+    "getpwent",
+    "getpwnam",
+    "getpwuid",
+    "getservbyname",
+    "getservbyport",
+    "getservent",
+    "getsockname",
+    "getsockopt",
+    "given",
+    "glob",
+    "gmtime",
+    "goto",
+    "grep",
+    "gt",
+    "hex",
+    "if",
+    "index",
+    "int",
+    "ioctl",
+    "join",
+    "keys",
+    "kill",
+    "last",
+    "lc",
+    "lcfirst",
+    "length",
+    "link",
+    "listen",
+    "local",
+    "localtime",
+    "log",
+    "lstat",
+    "lt",
+    "ma",
+    "map",
+    "method",
+    "mkdir",
+    "msgctl",
+    "msgget",
+    "msgrcv",
+    "msgsnd",
+    "my",
+    "ne",
+    "next",
+    "no",
+    "not",
+    "oct",
+    "open",
+    "opendir",
+    "or",
+    "ord",
+    "our",
+    "pack",
+    "package",
+    "pipe",
+    "pop",
+    "pos",
+    "print",
+    "printf",
+    "prototype",
+    "push",
+    "q|0",
+    "qq",
+    "quotemeta",
+    "qw",
+    "qx",
+    "rand",
+    "read",
+    "readdir",
+    "readline",
+    "readlink",
+    "readpipe",
+    "recv",
+    "redo",
+    "ref",
+    "rename",
+    "require",
+    "reset",
+    "return",
+    "reverse",
+    "rewinddir",
+    "rindex",
+    "rmdir",
+    "say",
+    "scalar",
+    "seek",
+    "seekdir",
+    "select",
+    "semctl",
+    "semget",
+    "semop",
+    "send",
+    "setgrent",
+    "sethostent",
+    "setnetent",
+    "setpgrp",
+    "setpriority",
+    "setprotoent",
+    "setpwent",
+    "setservent",
+    "setsockopt",
+    "shift",
+    "shmctl",
+    "shmget",
+    "shmread",
+    "shmwrite",
+    "shutdown",
+    "sin",
+    "sleep",
+    "socket",
+    "socketpair",
+    "sort",
+    "splice",
+    "split",
+    "sprintf",
+    "sqrt",
+    "srand",
+    "stat",
+    "state",
+    "study",
+    "sub",
+    "substr",
+    "symlink",
+    "syscall",
+    "sysopen",
+    "sysread",
+    "sysseek",
+    "system",
+    "syswrite",
+    "tell",
+    "telldir",
+    "tie",
+    "tied",
+    "time",
+    "times",
+    "tr",
+    "truncate",
+    "uc",
+    "ucfirst",
+    "umask",
+    "undef",
+    "unless",
+    "unlink",
+    "unpack",
+    "unshift",
+    "untie",
+    "until",
+    "use",
+    "utime",
+    "values",
+    "vec",
+    "wait",
+    "waitpid",
+    "wantarray",
+    "warn",
+    "when",
+    "while",
+    "write",
+    "x|0",
+    "xor",
+    "y|0"
+  ];
+  const REGEX_MODIFIERS = /[dualxmsipngr]{0,12}/;
+  const PERL_KEYWORDS = {
+    $pattern: /[\w.]+/,
+    keyword: KEYWORDS5.join(" ")
+  };
+  const SUBST = {
+    className: "subst",
+    begin: "[$@]\\{",
+    end: "\\}",
+    keywords: PERL_KEYWORDS
+  };
+  const METHOD = {
+    begin: /->\{/,
+    end: /\}/
+    // contains defined later
+  };
+  const ATTR = {
+    scope: "attr",
+    match: /\s+:\s*\w+(\s*\(.*?\))?/
+  };
+  const VAR = {
+    scope: "variable",
+    variants: [
+      { begin: /\$\d/ },
+      {
+        begin: regex.concat(
+          /[$%@](?!")(\^\w\b|#\w+(::\w+)*|\{\w+\}|\w+(::\w*)*)/,
+          // negative look-ahead tries to avoid matching patterns that are not
+          // Perl at all like $ident$, @ident@, etc.
+          `(?![A-Za-z])(?![@$%])`
+        )
+      },
+      {
+        // Only $= is a special Perl variable and one can't declare @= or %=.
+        begin: /[$%@](?!")[^\s\w{=]|\$=/,
+        relevance: 0
+      }
+    ],
+    contains: [ATTR]
+  };
+  const NUMBER = {
+    className: "number",
+    variants: [
+      // decimal numbers:
+      // include the case where a number starts with a dot (eg. .9), and
+      // the leading 0? avoids mixing the first and second match on 0.x cases
+      { match: /0?\.[0-9][0-9_]+\b/ },
+      // include the special versioned number (eg. v5.38)
+      { match: /\bv?(0|[1-9][0-9_]*(\.[0-9_]+)?|[1-9][0-9_]*)\b/ },
+      // non-decimal numbers:
+      { match: /\b0[0-7][0-7_]*\b/ },
+      { match: /\b0x[0-9a-fA-F][0-9a-fA-F_]*\b/ },
+      { match: /\b0b[0-1][0-1_]*\b/ }
+    ],
+    relevance: 0
+  };
+  const STRING_CONTAINS = [
+    hljs.BACKSLASH_ESCAPE,
+    SUBST,
+    VAR
+  ];
+  const REGEX_DELIMS = [
+    /!/,
+    /\//,
+    /\|/,
+    /\?/,
+    /'/,
+    /"/,
+    // valid but infrequent and weird
+    /#/
+    // valid but infrequent and weird
+  ];
+  const PAIRED_DOUBLE_RE = (prefix, open, close = "\\1") => {
+    const middle = close === "\\1" ? close : regex.concat(close, open);
+    return regex.concat(
+      regex.concat("(?:", prefix, ")"),
+      open,
+      /(?:\\.|[^\\\/])*?/,
+      middle,
+      /(?:\\.|[^\\\/])*?/,
+      close,
+      REGEX_MODIFIERS
+    );
+  };
+  const PAIRED_RE = (prefix, open, close) => {
+    return regex.concat(
+      regex.concat("(?:", prefix, ")"),
+      open,
+      /(?:\\.|[^\\\/])*?/,
+      close,
+      REGEX_MODIFIERS
+    );
+  };
+  const PERL_DEFAULT_CONTAINS = [
+    VAR,
+    hljs.HASH_COMMENT_MODE,
+    hljs.COMMENT(
+      /^=\w/,
+      /=cut/,
+      { endsWithParent: true }
+    ),
+    METHOD,
+    {
+      className: "string",
+      contains: STRING_CONTAINS,
+      variants: [
+        {
+          begin: "q[qwxr]?\\s*\\(",
+          end: "\\)",
+          relevance: 5
+        },
+        {
+          begin: "q[qwxr]?\\s*\\[",
+          end: "\\]",
+          relevance: 5
+        },
+        {
+          begin: "q[qwxr]?\\s*\\{",
+          end: "\\}",
+          relevance: 5
+        },
+        {
+          begin: "q[qwxr]?\\s*\\|",
+          end: "\\|",
+          relevance: 5
+        },
+        {
+          begin: "q[qwxr]?\\s*<",
+          end: ">",
+          relevance: 5
+        },
+        {
+          begin: "qw\\s+q",
+          end: "q",
+          relevance: 5
+        },
+        {
+          begin: "'",
+          end: "'",
+          contains: [hljs.BACKSLASH_ESCAPE]
+        },
+        {
+          begin: '"',
+          end: '"'
+        },
+        {
+          begin: "`",
+          end: "`",
+          contains: [hljs.BACKSLASH_ESCAPE]
+        },
+        {
+          begin: /\{\w+\}/,
+          relevance: 0
+        },
+        {
+          begin: "-?\\w+\\s*=>",
+          relevance: 0
+        }
+      ]
+    },
+    NUMBER,
+    {
+      // regexp container
+      begin: "(\\/\\/|" + hljs.RE_STARTERS_RE + "|\\b(split|return|print|reverse|grep)\\b)\\s*",
+      keywords: "split return print reverse grep",
+      relevance: 0,
+      contains: [
+        hljs.HASH_COMMENT_MODE,
+        {
+          className: "regexp",
+          variants: [
+            // allow matching common delimiters
+            { begin: PAIRED_DOUBLE_RE("s|tr|y", regex.either(...REGEX_DELIMS, { capture: true })) },
+            // and then paired delmis
+            { begin: PAIRED_DOUBLE_RE("s|tr|y", "\\(", "\\)") },
+            { begin: PAIRED_DOUBLE_RE("s|tr|y", "\\[", "\\]") },
+            { begin: PAIRED_DOUBLE_RE("s|tr|y", "\\{", "\\}") }
+          ],
+          relevance: 2
+        },
+        {
+          className: "regexp",
+          variants: [
+            {
+              // could be a comment in many languages so do not count
+              // as relevant
+              begin: /(m|qr)\/\//,
+              relevance: 0
+            },
+            // prefix is optional with /regex/
+            { begin: PAIRED_RE("(?:m|qr)?", /\//, /\//) },
+            // allow matching common delimiters
+            { begin: PAIRED_RE("m|qr", regex.either(...REGEX_DELIMS, { capture: true }), /\1/) },
+            // allow common paired delmins
+            { begin: PAIRED_RE("m|qr", /\(/, /\)/) },
+            { begin: PAIRED_RE("m|qr", /\[/, /\]/) },
+            { begin: PAIRED_RE("m|qr", /\{/, /\}/) }
+          ]
+        }
+      ]
+    },
+    {
+      className: "function",
+      beginKeywords: "sub method",
+      end: "(\\s*\\(.*?\\))?[;{]",
+      excludeEnd: true,
+      relevance: 5,
+      contains: [hljs.TITLE_MODE, ATTR]
+    },
+    {
+      className: "class",
+      beginKeywords: "class",
+      end: "[;{]",
+      excludeEnd: true,
+      relevance: 5,
+      contains: [hljs.TITLE_MODE, ATTR, NUMBER]
+    },
+    {
+      begin: "-\\w\\b",
+      relevance: 0
+    },
+    {
+      begin: "^__DATA__$",
+      end: "^__END__$",
+      subLanguage: "mojolicious",
+      contains: [
+        {
+          begin: "^@@.*",
+          end: "$",
+          className: "comment"
+        }
+      ]
+    }
+  ];
+  SUBST.contains = PERL_DEFAULT_CONTAINS;
+  METHOD.contains = PERL_DEFAULT_CONTAINS;
+  return {
+    name: "Perl",
+    aliases: [
+      "pl",
+      "pm"
+    ],
+    keywords: PERL_KEYWORDS,
+    contains: PERL_DEFAULT_CONTAINS
+  };
+}
+
+// es/languages/ini.js
+function ini(hljs) {
+  const regex = hljs.regex;
+  const NUMBERS = {
+    className: "number",
+    relevance: 0,
+    variants: [
+      { begin: /([+-]+)?[\d]+_[\d_]+/ },
+      { begin: hljs.NUMBER_RE }
+    ]
+  };
+  const COMMENTS = hljs.COMMENT();
+  COMMENTS.variants = [
+    {
+      begin: /;/,
+      end: /$/
+    },
+    {
+      begin: /#/,
+      end: /$/
+    }
+  ];
+  const VARIABLES = {
+    className: "variable",
+    variants: [
+      { begin: /\$[\w\d"][\w\d_]*/ },
+      { begin: /\$\{(.*?)\}/ }
+    ]
+  };
+  const LITERALS5 = {
+    className: "literal",
+    begin: /\bon|off|true|false|yes|no\b/
+  };
+  const STRINGS = {
+    className: "string",
+    contains: [hljs.BACKSLASH_ESCAPE],
+    variants: [
+      {
+        begin: "'''",
+        end: "'''",
+        relevance: 10
+      },
+      {
+        begin: '"""',
+        end: '"""',
+        relevance: 10
+      },
+      {
+        begin: '"',
+        end: '"'
+      },
+      {
+        begin: "'",
+        end: "'"
+      }
+    ]
+  };
+  const ARRAY = {
+    begin: /\[/,
+    end: /\]/,
+    contains: [
+      COMMENTS,
+      LITERALS5,
+      VARIABLES,
+      STRINGS,
+      NUMBERS,
+      "self"
+    ],
+    relevance: 0
+  };
+  const BARE_KEY = /[A-Za-z0-9_-]+/;
+  const QUOTED_KEY_DOUBLE_QUOTE = /"(\\"|[^"])*"/;
+  const QUOTED_KEY_SINGLE_QUOTE = /'[^']*'/;
+  const ANY_KEY = regex.either(
+    BARE_KEY,
+    QUOTED_KEY_DOUBLE_QUOTE,
+    QUOTED_KEY_SINGLE_QUOTE
+  );
+  const DOTTED_KEY = regex.concat(
+    ANY_KEY,
+    "(\\s*\\.\\s*",
+    ANY_KEY,
+    ")*",
+    regex.lookahead(/\s*=\s*[^#\s]/)
+  );
+  return {
+    name: "TOML, also INI",
+    aliases: ["toml"],
+    case_insensitive: true,
+    illegal: /\S/,
+    contains: [
+      COMMENTS,
+      {
+        className: "section",
+        begin: /\[+/,
+        end: /\]+/
+      },
+      {
+        begin: DOTTED_KEY,
+        className: "attr",
+        starts: {
+          end: /$/,
+          contains: [
+            COMMENTS,
+            ARRAY,
+            LITERALS5,
+            VARIABLES,
+            STRINGS,
+            NUMBERS
+          ]
+        }
+      }
+    ]
+  };
+}
+
+// es/languages/properties.js
+function properties(hljs) {
+  const WS0 = "[ \\t\\f]*";
+  const WS1 = "[ \\t\\f]+";
+  const EQUAL_DELIM = WS0 + "[:=]" + WS0;
+  const WS_DELIM = WS1;
+  const DELIM = "(" + EQUAL_DELIM + "|" + WS_DELIM + ")";
+  const KEY = "([^\\\\:= \\t\\f\\n]|\\\\.)+";
+  const DELIM_AND_VALUE = {
+    // skip DELIM
+    end: DELIM,
+    relevance: 0,
+    starts: {
+      // value: everything until end of line (again, taking into account backslashes)
+      className: "string",
+      end: /$/,
+      relevance: 0,
+      contains: [
+        { begin: "\\\\\\\\" },
+        { begin: "\\\\\\n" }
+      ]
+    }
+  };
+  return {
+    name: ".properties",
+    disableAutodetect: true,
+    case_insensitive: true,
+    illegal: /\S/,
+    contains: [
+      hljs.COMMENT("^\\s*[!#]", "$"),
+      // key: everything until whitespace or = or : (taking into account backslashes)
+      // case of a key-value pair
+      {
+        returnBegin: true,
+        variants: [
+          { begin: KEY + EQUAL_DELIM },
+          { begin: KEY + WS_DELIM }
+        ],
+        contains: [
+          {
+            className: "attr",
+            begin: KEY,
+            endsParent: true
+          }
+        ],
+        starts: DELIM_AND_VALUE
+      },
+      // case of an empty key
+      {
+        className: "attr",
+        begin: KEY + WS0 + "$"
+      }
+    ]
+  };
+}
+
+// es/languages/puppet.js
+function puppet(hljs) {
+  const PUPPET_KEYWORDS = {
+    keyword: (
+      /* language keywords */
+      "and case default else elsif false if in import enherits node or true undef unless main settings $string "
+    ),
+    literal: (
+      /* metaparameters */
+      "alias audit before loglevel noop require subscribe tag owner ensure group mode name|0 changes context force incl lens load_path onlyif provider returns root show_diff type_check en_address ip_address realname command environment hour monute month monthday special target weekday creates cwd ogoutput refresh refreshonly tries try_sleep umask backup checksum content ctime force ignore links mtime purge recurse recurselimit replace selinux_ignore_defaults selrange selrole seltype seluser source souirce_permissions sourceselect validate_cmd validate_replacement allowdupe attribute_membership auth_membership forcelocal gid ia_load_module members system host_aliases ip allowed_trunk_vlans description device_url duplex encapsulation etherchannel native_vlan speed principals allow_root auth_class auth_type authenticate_user k_of_n mechanisms rule session_owner shared options device fstype enable hasrestart directory present absent link atboot blockdevice device dump pass remounts poller_tag use message withpath adminfile allow_virtual allowcdrom category configfiles flavor install_options instance package_settings platform responsefile status uninstall_options vendor unless_system_user unless_uid binary control flags hasstatus manifest pattern restart running start stop allowdupe auths expiry gid groups home iterations key_membership keys managehome membership password password_max_age password_min_age profile_membership profiles project purge_ssh_keys role_membership roles salt shell uid baseurl cost descr enabled enablegroups exclude failovermethod gpgcheck gpgkey http_caching include includepkgs keepalive metadata_expire metalink mirrorlist priority protect proxy proxy_password proxy_username repo_gpgcheck s3_enabled skip_if_unavailable sslcacert sslclientcert sslclientkey sslverify mounted"
+    ),
+    built_in: (
+      /* core facts */
+      "architecture augeasversion blockdevices boardmanufacturer boardproductname boardserialnumber cfkey dhcp_servers domain ec2_ ec2_userdata facterversion filesystems ldom fqdn gid hardwareisa hardwaremodel hostname id|0 interfaces ipaddress ipaddress_ ipaddress6 ipaddress6_ iphostnumber is_virtual kernel kernelmajversion kernelrelease kernelversion kernelrelease kernelversion lsbdistcodename lsbdistdescription lsbdistid lsbdistrelease lsbmajdistrelease lsbminordistrelease lsbrelease macaddress macaddress_ macosx_buildversion macosx_productname macosx_productversion macosx_productverson_major macosx_productversion_minor manufacturer memoryfree memorysize netmask metmask_ network_ operatingsystem operatingsystemmajrelease operatingsystemrelease osfamily partitions path physicalprocessorcount processor processorcount productname ps puppetversion rubysitedir rubyversion selinux selinux_config_mode selinux_config_policy selinux_current_mode selinux_current_mode selinux_enforced selinux_policyversion serialnumber sp_ sshdsakey sshecdsakey sshrsakey swapencrypted swapfree swapsize timezone type uniqueid uptime uptime_days uptime_hours uptime_seconds uuid virtual vlans xendomains zfs_version zonenae zones zpool_version"
+    )
+  };
+  const COMMENT = hljs.COMMENT("#", "$");
+  const IDENT_RE3 = "([A-Za-z_]|::)(\\w|::)*";
+  const TITLE = hljs.inherit(hljs.TITLE_MODE, { begin: IDENT_RE3 });
+  const VARIABLE2 = {
+    className: "variable",
+    begin: "\\$" + IDENT_RE3
+  };
+  const STRING = {
+    className: "string",
+    contains: [
+      hljs.BACKSLASH_ESCAPE,
+      VARIABLE2
+    ],
+    variants: [
+      {
+        begin: /'/,
+        end: /'/
+      },
+      {
+        begin: /"/,
+        end: /"/
+      }
+    ]
+  };
+  return {
+    name: "Puppet",
+    aliases: ["pp"],
+    contains: [
+      COMMENT,
+      VARIABLE2,
+      STRING,
+      {
+        beginKeywords: "class",
+        end: "\\{|;",
+        illegal: /=/,
+        contains: [
+          TITLE,
+          COMMENT
+        ]
+      },
+      {
+        beginKeywords: "define",
+        end: /\{/,
+        contains: [
+          {
+            className: "section",
+            begin: hljs.IDENT_RE,
+            endsParent: true
+          }
+        ]
+      },
+      {
+        begin: hljs.IDENT_RE + "\\s+\\{",
+        returnBegin: true,
+        end: /\S/,
+        contains: [
+          {
+            className: "keyword",
+            begin: hljs.IDENT_RE,
+            relevance: 0.2
+          },
+          {
+            begin: /\{/,
+            end: /\}/,
+            keywords: PUPPET_KEYWORDS,
+            relevance: 0,
+            contains: [
+              STRING,
+              COMMENT,
+              {
+                begin: "[a-zA-Z_]+\\s*=>",
+                returnBegin: true,
+                end: "=>",
+                contains: [
+                  {
+                    className: "attr",
+                    begin: hljs.IDENT_RE
+                  }
+                ]
+              },
+              {
+                className: "number",
+                begin: "(\\b0[0-7_]+)|(\\b0x[0-9a-fA-F_]+)|(\\b[1-9][0-9_]*(\\.[0-9_]+)?)|[0_]\\b",
+                relevance: 0
+              },
+              VARIABLE2
+            ]
+          }
+        ],
+        relevance: 0
+      }
+    ]
+  };
+}
+
+// es/languages/q.js
+function q(hljs) {
+  const KEYWORDS5 = {
+    $pattern: /(`?)[A-Za-z0-9_]+\b/,
+    keyword: "do while select delete by update from",
+    literal: "0b 1b",
+    built_in: "neg not null string reciprocal floor ceiling signum mod xbar xlog and or each scan over prior mmu lsq inv md5 ltime gtime count first var dev med cov cor all any rand sums prds mins maxs fills deltas ratios avgs differ prev next rank reverse iasc idesc asc desc msum mcount mavg mdev xrank mmin mmax xprev rotate distinct group where flip type key til get value attr cut set upsert raze union inter except cross sv vs sublist enlist read0 read1 hopen hclose hdel hsym hcount peach system ltrim rtrim trim lower upper ssr view tables views cols xcols keys xkey xcol xasc xdesc fkeys meta lj aj aj0 ij pj asof uj ww wj wj1 fby xgroup ungroup ej save load rsave rload show csv parse eval min max avg wavg wsum sin cos tan sum",
+    type: "`float `double int `timestamp `timespan `datetime `time `boolean `symbol `char `byte `short `long `real `month `date `minute `second `guid"
+  };
+  return {
+    name: "Q",
+    aliases: [
+      "k",
+      "kdb"
+    ],
+    keywords: KEYWORDS5,
+    contains: [
+      hljs.C_LINE_COMMENT_MODE,
+      hljs.QUOTE_STRING_MODE,
+      hljs.C_NUMBER_MODE
+    ]
+  };
+}
+
+// es/languages/r.js
+function r(hljs) {
+  const regex = hljs.regex;
+  const IDENT_RE3 = /(?:(?:[a-zA-Z]|\.[._a-zA-Z])[._a-zA-Z0-9]*)|\.(?!\d)/;
+  const NUMBER_TYPES_RE = regex.either(
+    // Special case: only hexadecimal binary powers can contain fractions
+    /0[xX][0-9a-fA-F]+\.[0-9a-fA-F]*[pP][+-]?\d+i?/,
+    // Hexadecimal numbers without fraction and optional binary power
+    /0[xX][0-9a-fA-F]+(?:[pP][+-]?\d+)?[Li]?/,
+    // Decimal numbers
+    /(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?[Li]?/
+  );
+  const OPERATORS_RE = /[=!<>:]=|\|\||&&|:::?|<-|<<-|->>|->|\|>|[-+*\/?!$&|:<=>@^~]|\*\*/;
+  const PUNCTUATION_RE = regex.either(
+    /[()]/,
+    /[{}]/,
+    /\[\[/,
+    /[[\]]/,
+    /\\/,
+    /,/
+  );
+  return {
+    name: "R",
+    keywords: {
+      $pattern: IDENT_RE3,
+      keyword: "function if in break next repeat else for while",
+      literal: "NULL NA TRUE FALSE Inf NaN NA_integer_|10 NA_real_|10 NA_character_|10 NA_complex_|10",
+      built_in: (
+        // Builtin constants
+        "LETTERS letters month.abb month.name pi T F abs acos acosh all any anyNA Arg as.call as.character as.complex as.double as.environment as.integer as.logical as.null.default as.numeric as.raw asin asinh atan atanh attr attributes baseenv browser c call ceiling class Conj cos cosh cospi cummax cummin cumprod cumsum digamma dim dimnames emptyenv exp expression floor forceAndCall gamma gc.time globalenv Im interactive invisible is.array is.atomic is.call is.character is.complex is.double is.environment is.expression is.finite is.function is.infinite is.integer is.language is.list is.logical is.matrix is.na is.name is.nan is.null is.numeric is.object is.pairlist is.raw is.recursive is.single is.symbol lazyLoadDBfetch length lgamma list log max min missing Mod names nargs nzchar oldClass on.exit pos.to.env proc.time prod quote range Re rep retracemem return round seq_along seq_len seq.int sign signif sin sinh sinpi sqrt standardGeneric substitute sum switch tan tanh tanpi tracemem trigamma trunc unclass untracemem UseMethod xtfrm"
+      )
+    },
+    contains: [
+      // Roxygen comments
+      hljs.COMMENT(
+        /#'/,
+        /$/,
+        { contains: [
+          {
+            // Handle `@examples` separately to cause all subsequent code
+            // until the next `@`-tag on its own line to be kept as-is,
+            // preventing highlighting. This code is example R code, so nested
+            // doctags shouldn’t be treated as such. See
+            // `test/markup/r/roxygen.txt` for an example.
+            scope: "doctag",
+            match: /@examples/,
+            starts: {
+              end: regex.lookahead(regex.either(
+                // end if another doc comment
+                /\n^#'\s*(?=@[a-zA-Z]+)/,
+                // or a line with no comment
+                /\n^(?!#')/
+              )),
+              endsParent: true
+            }
+          },
+          {
+            // Handle `@param` to highlight the parameter name following
+            // after.
+            scope: "doctag",
+            begin: "@param",
+            end: /$/,
+            contains: [
+              {
+                scope: "variable",
+                variants: [
+                  { match: IDENT_RE3 },
+                  { match: /`(?:\\.|[^`\\])+`/ }
+                ],
+                endsParent: true
+              }
+            ]
+          },
+          {
+            scope: "doctag",
+            match: /@[a-zA-Z]+/
+          },
+          {
+            scope: "keyword",
+            match: /\\[a-zA-Z]+/
+          }
+        ] }
+      ),
+      hljs.HASH_COMMENT_MODE,
+      {
+        scope: "string",
+        contains: [hljs.BACKSLASH_ESCAPE],
+        variants: [
+          hljs.END_SAME_AS_BEGIN({
+            begin: /[rR]"(-*)\(/,
+            end: /\)(-*)"/
+          }),
+          hljs.END_SAME_AS_BEGIN({
+            begin: /[rR]"(-*)\{/,
+            end: /\}(-*)"/
+          }),
+          hljs.END_SAME_AS_BEGIN({
+            begin: /[rR]"(-*)\[/,
+            end: /\](-*)"/
+          }),
+          hljs.END_SAME_AS_BEGIN({
+            begin: /[rR]'(-*)\(/,
+            end: /\)(-*)'/
+          }),
+          hljs.END_SAME_AS_BEGIN({
+            begin: /[rR]'(-*)\{/,
+            end: /\}(-*)'/
+          }),
+          hljs.END_SAME_AS_BEGIN({
+            begin: /[rR]'(-*)\[/,
+            end: /\](-*)'/
+          }),
+          {
+            begin: '"',
+            end: '"',
+            relevance: 0
+          },
+          {
+            begin: "'",
+            end: "'",
+            relevance: 0
+          }
+        ]
+      },
+      // Matching numbers immediately following punctuation and operators is
+      // tricky since we need to look at the character ahead of a number to
+      // ensure the number is not part of an identifier, and we cannot use
+      // negative look-behind assertions. So instead we explicitly handle all
+      // possible combinations of (operator|punctuation), number.
+      // TODO: replace with negative look-behind when available
+      // { begin: /(?<![a-zA-Z0-9._])0[xX][0-9a-fA-F]+\.[0-9a-fA-F]*[pP][+-]?\d+i?/ },
+      // { begin: /(?<![a-zA-Z0-9._])0[xX][0-9a-fA-F]+([pP][+-]?\d+)?[Li]?/ },
+      // { begin: /(?<![a-zA-Z0-9._])(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?[Li]?/ }
+      {
+        relevance: 0,
+        variants: [
+          {
+            scope: {
+              1: "operator",
+              2: "number"
+            },
+            match: [
+              OPERATORS_RE,
+              NUMBER_TYPES_RE
+            ]
+          },
+          {
+            scope: {
+              1: "operator",
+              2: "number"
+            },
+            match: [
+              /%[^%]*%/,
+              NUMBER_TYPES_RE
+            ]
+          },
+          {
+            scope: {
+              1: "punctuation",
+              2: "number"
+            },
+            match: [
+              PUNCTUATION_RE,
+              NUMBER_TYPES_RE
+            ]
+          },
+          {
+            scope: { 2: "number" },
+            match: [
+              /[^a-zA-Z0-9._]|^/,
+              // not part of an identifier, or start of document
+              NUMBER_TYPES_RE
+            ]
+          }
+        ]
+      },
+      // Operators/punctuation when they're not directly followed by numbers
+      {
+        // Relevance boost for the most common assignment form.
+        scope: { 3: "operator" },
+        match: [
+          IDENT_RE3,
+          /\s+/,
+          /<-/,
+          /\s+/
+        ]
+      },
+      {
+        scope: "operator",
+        relevance: 0,
+        variants: [
+          { match: OPERATORS_RE },
+          { match: /%[^%]*%/ }
+        ]
+      },
+      {
+        scope: "punctuation",
+        relevance: 0,
+        match: PUNCTUATION_RE
+      },
+      {
+        // Escaped identifier
+        begin: "`",
+        end: "`",
+        contains: [{ begin: /\\./ }]
+      }
+    ]
+  };
+}
+
+// es/languages/ruby.js
+function ruby(hljs) {
+  const regex = hljs.regex;
+  const RUBY_METHOD_RE = "([a-zA-Z_]\\w*[!?=]?|[-+~]@|<<|>>|=~|===?|<=>|[<>]=?|\\*\\*|[-/+%^&*~`|]|\\[\\]=?)";
+  const CLASS_NAME_RE = regex.either(
+    /\b([A-Z]+[a-z0-9]+)+/,
+    // ends in caps
+    /\b([A-Z]+[a-z0-9]+)+[A-Z]+/
+  );
+  const CLASS_NAME_WITH_NAMESPACE_RE = regex.concat(CLASS_NAME_RE, /(::\w+)*/);
+  const PSEUDO_KWS = [
+    "include",
+    "extend",
+    "prepend",
+    "public",
+    "private",
+    "protected",
+    "raise",
+    "throw"
+  ];
+  const RUBY_KEYWORDS = {
+    "variable.constant": [
+      "__FILE__",
+      "__LINE__",
+      "__ENCODING__"
+    ],
+    "variable.language": [
+      "self",
+      "super"
+    ],
+    keyword: [
+      "alias",
+      "and",
+      "begin",
+      "BEGIN",
+      "break",
+      "case",
+      "class",
+      "defined",
+      "do",
+      "else",
+      "elsif",
+      "end",
+      "END",
+      "ensure",
+      "for",
+      "if",
+      "in",
+      "module",
+      "next",
+      "not",
+      "or",
+      "redo",
+      "require",
+      "rescue",
+      "retry",
+      "return",
+      "then",
+      "undef",
+      "unless",
+      "until",
+      "when",
+      "while",
+      "yield",
+      ...PSEUDO_KWS
+    ],
+    built_in: [
+      "proc",
+      "lambda",
+      "attr_accessor",
+      "attr_reader",
+      "attr_writer",
+      "define_method",
+      "private_constant",
+      "module_function"
+    ],
+    literal: [
+      "true",
+      "false",
+      "nil"
+    ]
+  };
+  const YARDOCTAG = {
+    className: "doctag",
+    begin: "@[A-Za-z]+"
+  };
+  const IRB_OBJECT = {
+    begin: "#<",
+    end: ">"
+  };
+  const COMMENT_MODES = [
+    hljs.COMMENT(
+      "#",
+      "$",
+      { contains: [YARDOCTAG] }
+    ),
+    hljs.COMMENT(
+      "^=begin",
+      "^=end",
+      {
+        contains: [YARDOCTAG],
+        relevance: 10
+      }
+    ),
+    hljs.COMMENT("^__END__", hljs.MATCH_NOTHING_RE)
+  ];
+  const SUBST = {
+    className: "subst",
+    begin: /#\{/,
+    end: /\}/,
+    keywords: RUBY_KEYWORDS
+  };
+  const STRING = {
+    className: "string",
+    contains: [
+      hljs.BACKSLASH_ESCAPE,
+      SUBST
+    ],
+    variants: [
+      {
+        begin: /'/,
+        end: /'/
+      },
+      {
+        begin: /"/,
+        end: /"/
+      },
+      {
+        begin: /`/,
+        end: /`/
+      },
+      {
+        begin: /%[qQwWx]?\(/,
+        end: /\)/
+      },
+      {
+        begin: /%[qQwWx]?\[/,
+        end: /\]/
+      },
+      {
+        begin: /%[qQwWx]?\{/,
+        end: /\}/
+      },
+      {
+        begin: /%[qQwWx]?</,
+        end: />/
+      },
+      {
+        begin: /%[qQwWx]?\//,
+        end: /\//
+      },
+      {
+        begin: /%[qQwWx]?%/,
+        end: /%/
+      },
+      {
+        begin: /%[qQwWx]?-/,
+        end: /-/
+      },
+      {
+        begin: /%[qQwWx]?\|/,
+        end: /\|/
+      },
+      // in the following expressions, \B in the beginning suppresses recognition of ?-sequences
+      // where ? is the last character of a preceding identifier, as in: `func?4`
+      { begin: /\B\?(\\\d{1,3})/ },
+      { begin: /\B\?(\\x[A-Fa-f0-9]{1,2})/ },
+      { begin: /\B\?(\\u\{?[A-Fa-f0-9]{1,6}\}?)/ },
+      { begin: /\B\?(\\M-\\C-|\\M-\\c|\\c\\M-|\\M-|\\C-\\M-)[\x20-\x7e]/ },
+      { begin: /\B\?\\(c|C-)[\x20-\x7e]/ },
+      { begin: /\B\?\\?\S/ },
+      // heredocs
+      {
+        // this guard makes sure that we have an entire heredoc and not a false
+        // positive (auto-detect, etc.)
+        begin: regex.concat(
+          /<<[-~]?'?/,
+          regex.lookahead(/(\w+)(?=\W)[^\n]*\n(?:[^\n]*\n)*?\s*\1\b/)
+        ),
+        contains: [
+          hljs.END_SAME_AS_BEGIN({
+            begin: /(\w+)/,
+            end: /(\w+)/,
+            contains: [
+              hljs.BACKSLASH_ESCAPE,
+              SUBST
+            ]
+          })
+        ]
+      }
+    ]
+  };
+  const decimal = "[1-9](_?[0-9])*|0";
+  const digits = "[0-9](_?[0-9])*";
+  const NUMBER = {
+    className: "number",
+    relevance: 0,
+    variants: [
+      // decimal integer/float, optionally exponential or rational, optionally imaginary
+      { begin: `\\b(${decimal})(\\.(${digits}))?([eE][+-]?(${digits})|r)?i?\\b` },
+      // explicit decimal/binary/octal/hexadecimal integer,
+      // optionally rational and/or imaginary
+      { begin: "\\b0[dD][0-9](_?[0-9])*r?i?\\b" },
+      { begin: "\\b0[bB][0-1](_?[0-1])*r?i?\\b" },
+      { begin: "\\b0[oO][0-7](_?[0-7])*r?i?\\b" },
+      { begin: "\\b0[xX][0-9a-fA-F](_?[0-9a-fA-F])*r?i?\\b" },
+      // 0-prefixed implicit octal integer, optionally rational and/or imaginary
+      { begin: "\\b0(_?[0-7])+r?i?\\b" }
+    ]
+  };
+  const PARAMS = {
+    variants: [
+      {
+        match: /\(\)/
+      },
+      {
+        className: "params",
+        begin: /\(/,
+        end: /(?=\))/,
+        excludeBegin: true,
+        endsParent: true,
+        keywords: RUBY_KEYWORDS
+      }
+    ]
+  };
+  const INCLUDE_EXTEND = {
+    match: [
+      /(include|extend)\s+/,
+      CLASS_NAME_WITH_NAMESPACE_RE
+    ],
+    scope: {
+      2: "title.class"
+    },
+    keywords: RUBY_KEYWORDS
+  };
+  const CLASS_DEFINITION = {
+    variants: [
+      {
+        match: [
+          /class\s+/,
+          CLASS_NAME_WITH_NAMESPACE_RE,
+          /\s+<\s+/,
+          CLASS_NAME_WITH_NAMESPACE_RE
+        ]
+      },
+      {
+        match: [
+          /\b(class|module)\s+/,
+          CLASS_NAME_WITH_NAMESPACE_RE
+        ]
+      }
+    ],
+    scope: {
+      2: "title.class",
+      4: "title.class.inherited"
+    },
+    keywords: RUBY_KEYWORDS
+  };
+  const UPPER_CASE_CONSTANT = {
+    relevance: 0,
+    match: /\b[A-Z][A-Z_0-9]+\b/,
+    className: "variable.constant"
+  };
+  const METHOD_DEFINITION = {
+    match: [
+      /def/,
+      /\s+/,
+      RUBY_METHOD_RE
+    ],
+    scope: {
+      1: "keyword",
+      3: "title.function"
+    },
+    contains: [
+      PARAMS
+    ]
+  };
+  const OBJECT_CREATION = {
+    relevance: 0,
+    match: [
+      CLASS_NAME_WITH_NAMESPACE_RE,
+      /\.new[. (]/
+    ],
+    scope: {
+      1: "title.class"
+    }
+  };
+  const CLASS_REFERENCE = {
+    relevance: 0,
+    match: CLASS_NAME_RE,
+    scope: "title.class"
+  };
+  const RUBY_DEFAULT_CONTAINS = [
+    STRING,
+    CLASS_DEFINITION,
+    INCLUDE_EXTEND,
+    OBJECT_CREATION,
+    UPPER_CASE_CONSTANT,
+    CLASS_REFERENCE,
+    METHOD_DEFINITION,
+    {
+      // swallow the scope resolution operator so `::` is not read as a symbol
+      begin: "::"
+    },
+    {
+      className: "symbol",
+      begin: hljs.UNDERSCORE_IDENT_RE + "(!|\\?)?:",
+      relevance: 0
+    },
+    {
+      className: "symbol",
+      begin: ":(?!\\s)",
+      contains: [
+        STRING,
+        { begin: RUBY_METHOD_RE }
+      ],
+      relevance: 0
+    },
+    NUMBER,
+    {
+      // negative-look forward attempts to prevent false matches like:
+      // @ident@ or $ident$ that might indicate this is not ruby at all
+      className: "variable",
+      begin: `(\\$\\W)|((\\$|@@?)(\\w+))(?=[^@$?])(?![A-Za-z])(?![@$?'])`
+    },
+    {
+      className: "params",
+      begin: /\|(?!=)/,
+      end: /\|/,
+      excludeBegin: true,
+      excludeEnd: true,
+      relevance: 0,
+      // this could be a lot of things (in other languages) other than params
+      keywords: RUBY_KEYWORDS
+    },
+    {
+      // regexp container
+      begin: "(" + hljs.RE_STARTERS_RE + "|unless)\\s*",
+      keywords: "unless",
+      contains: [
+        {
+          className: "regexp",
+          contains: [
+            hljs.BACKSLASH_ESCAPE,
+            SUBST
+          ],
+          illegal: /\n/,
+          variants: [
+            {
+              begin: "/",
+              end: "/[a-z]*"
+            },
+            {
+              begin: /%r\{/,
+              end: /\}[a-z]*/
+            },
+            {
+              begin: "%r\\(",
+              end: "\\)[a-z]*"
+            },
+            {
+              begin: "%r!",
+              end: "![a-z]*"
+            },
+            {
+              begin: "%r\\[",
+              end: "\\][a-z]*"
+            }
+          ]
+        }
+      ].concat(IRB_OBJECT, COMMENT_MODES),
+      relevance: 0
+    }
+  ].concat(IRB_OBJECT, COMMENT_MODES);
+  SUBST.contains = RUBY_DEFAULT_CONTAINS;
+  PARAMS.contains = RUBY_DEFAULT_CONTAINS;
+  const SIMPLE_PROMPT = "[>?]>";
+  const DEFAULT_PROMPT = "[\\w#]+\\(\\w+\\):\\d+:\\d+[>*]";
+  const RVM_PROMPT = "(\\w+-)?\\d+\\.\\d+\\.\\d+(p\\d+)?[^\\d][^>]+>";
+  const IRB_DEFAULT = [
+    {
+      begin: /^\s*=>/,
+      starts: {
+        end: "$",
+        contains: RUBY_DEFAULT_CONTAINS
+      }
+    },
+    {
+      className: "meta.prompt",
+      begin: "^(" + SIMPLE_PROMPT + "|" + DEFAULT_PROMPT + "|" + RVM_PROMPT + ")(?=[ ])",
+      starts: {
+        end: "$",
+        keywords: RUBY_KEYWORDS,
+        contains: RUBY_DEFAULT_CONTAINS
+      }
+    }
+  ];
+  COMMENT_MODES.unshift(IRB_OBJECT);
+  return {
+    name: "Ruby",
+    aliases: [
+      "rb",
+      "gemspec",
+      "podspec",
+      "thor",
+      "irb"
+    ],
+    keywords: RUBY_KEYWORDS,
+    illegal: /\/\*/,
+    contains: [hljs.SHEBANG({ binary: "ruby" })].concat(IRB_DEFAULT).concat(COMMENT_MODES).concat(RUBY_DEFAULT_CONTAINS)
+  };
+}
+
+// es/languages/sas.js
+function sas(hljs) {
+  const regex = hljs.regex;
+  const SAS_KEYWORDS = [
+    "do",
+    "if",
+    "then",
+    "else",
+    "end",
+    "until",
+    "while",
+    "abort",
+    "array",
+    "attrib",
+    "by",
+    "call",
+    "cards",
+    "cards4",
+    "catname",
+    "continue",
+    "datalines",
+    "datalines4",
+    "delete",
+    "delim",
+    "delimiter",
+    "display",
+    "dm",
+    "drop",
+    "endsas",
+    "error",
+    "file",
+    "filename",
+    "footnote",
+    "format",
+    "goto",
+    "in",
+    "infile",
+    "informat",
+    "input",
+    "keep",
+    "label",
+    "leave",
+    "length",
+    "libname",
+    "link",
+    "list",
+    "lostcard",
+    "merge",
+    "missing",
+    "modify",
+    "options",
+    "output",
+    "out",
+    "page",
+    "put",
+    "redirect",
+    "remove",
+    "rename",
+    "replace",
+    "retain",
+    "return",
+    "select",
+    "set",
+    "skip",
+    "startsas",
+    "stop",
+    "title",
+    "update",
+    "waitsas",
+    "where",
+    "window",
+    "x|0",
+    "systask",
+    "add",
+    "and",
+    "alter",
+    "as",
+    "cascade",
+    "check",
+    "create",
+    "delete",
+    "describe",
+    "distinct",
+    "drop",
+    "foreign",
+    "from",
+    "group",
+    "having",
+    "index",
+    "insert",
+    "into",
+    "in",
+    "key",
+    "like",
+    "message",
+    "modify",
+    "msgtype",
+    "not",
+    "null",
+    "on",
+    "or",
+    "order",
+    "primary",
+    "references",
+    "reset",
+    "restrict",
+    "select",
+    "set",
+    "table",
+    "unique",
+    "update",
+    "validate",
+    "view",
+    "where"
+  ];
+  const FUNCTIONS = [
+    "abs",
+    "addr",
+    "airy",
+    "arcos",
+    "arsin",
+    "atan",
+    "attrc",
+    "attrn",
+    "band",
+    "betainv",
+    "blshift",
+    "bnot",
+    "bor",
+    "brshift",
+    "bxor",
+    "byte",
+    "cdf",
+    "ceil",
+    "cexist",
+    "cinv",
+    "close",
+    "cnonct",
+    "collate",
+    "compbl",
+    "compound",
+    "compress",
+    "cos",
+    "cosh",
+    "css",
+    "curobs",
+    "cv",
+    "daccdb",
+    "daccdbsl",
+    "daccsl",
+    "daccsyd",
+    "dacctab",
+    "dairy",
+    "date",
+    "datejul",
+    "datepart",
+    "datetime",
+    "day",
+    "dclose",
+    "depdb",
+    "depdbsl",
+    "depdbsl",
+    "depsl",
+    "depsl",
+    "depsyd",
+    "depsyd",
+    "deptab",
+    "deptab",
+    "dequote",
+    "dhms",
+    "dif",
+    "digamma",
+    "dim",
+    "dinfo",
+    "dnum",
+    "dopen",
+    "doptname",
+    "doptnum",
+    "dread",
+    "dropnote",
+    "dsname",
+    "erf",
+    "erfc",
+    "exist",
+    "exp",
+    "fappend",
+    "fclose",
+    "fcol",
+    "fdelete",
+    "fetch",
+    "fetchobs",
+    "fexist",
+    "fget",
+    "fileexist",
+    "filename",
+    "fileref",
+    "finfo",
+    "finv",
+    "fipname",
+    "fipnamel",
+    "fipstate",
+    "floor",
+    "fnonct",
+    "fnote",
+    "fopen",
+    "foptname",
+    "foptnum",
+    "fpoint",
+    "fpos",
+    "fput",
+    "fread",
+    "frewind",
+    "frlen",
+    "fsep",
+    "fuzz",
+    "fwrite",
+    "gaminv",
+    "gamma",
+    "getoption",
+    "getvarc",
+    "getvarn",
+    "hbound",
+    "hms",
+    "hosthelp",
+    "hour",
+    "ibessel",
+    "index",
+    "indexc",
+    "indexw",
+    "input",
+    "inputc",
+    "inputn",
+    "int",
+    "intck",
+    "intnx",
+    "intrr",
+    "irr",
+    "jbessel",
+    "juldate",
+    "kurtosis",
+    "lag",
+    "lbound",
+    "left",
+    "length",
+    "lgamma",
+    "libname",
+    "libref",
+    "log",
+    "log10",
+    "log2",
+    "logpdf",
+    "logpmf",
+    "logsdf",
+    "lowcase",
+    "max",
+    "mdy",
+    "mean",
+    "min",
+    "minute",
+    "mod",
+    "month",
+    "mopen",
+    "mort",
+    "n",
+    "netpv",
+    "nmiss",
+    "normal",
+    "note",
+    "npv",
+    "open",
+    "ordinal",
+    "pathname",
+    "pdf",
+    "peek",
+    "peekc",
+    "pmf",
+    "point",
+    "poisson",
+    "poke",
+    "probbeta",
+    "probbnml",
+    "probchi",
+    "probf",
+    "probgam",
+    "probhypr",
+    "probit",
+    "probnegb",
+    "probnorm",
+    "probt",
+    "put",
+    "putc",
+    "putn",
+    "qtr",
+    "quote",
+    "ranbin",
+    "rancau",
+    "ranexp",
+    "rangam",
+    "range",
+    "rank",
+    "rannor",
+    "ranpoi",
+    "rantbl",
+    "rantri",
+    "ranuni",
+    "repeat",
+    "resolve",
+    "reverse",
+    "rewind",
+    "right",
+    "round",
+    "saving",
+    "scan",
+    "sdf",
+    "second",
+    "sign",
+    "sin",
+    "sinh",
+    "skewness",
+    "soundex",
+    "spedis",
+    "sqrt",
+    "std",
+    "stderr",
+    "stfips",
+    "stname",
+    "stnamel",
+    "substr",
+    "sum",
+    "symget",
+    "sysget",
+    "sysmsg",
+    "sysprod",
+    "sysrc",
+    "system",
+    "tan",
+    "tanh",
+    "time",
+    "timepart",
+    "tinv",
+    "tnonct",
+    "today",
+    "translate",
+    "tranwrd",
+    "trigamma",
+    "trim",
+    "trimn",
+    "trunc",
+    "uniform",
+    "upcase",
+    "uss",
+    "var",
+    "varfmt",
+    "varinfmt",
+    "varlabel",
+    "varlen",
+    "varname",
+    "varnum",
+    "varray",
+    "varrayx",
+    "vartype",
+    "verify",
+    "vformat",
+    "vformatd",
+    "vformatdx",
+    "vformatn",
+    "vformatnx",
+    "vformatw",
+    "vformatwx",
+    "vformatx",
+    "vinarray",
+    "vinarrayx",
+    "vinformat",
+    "vinformatd",
+    "vinformatdx",
+    "vinformatn",
+    "vinformatnx",
+    "vinformatw",
+    "vinformatwx",
+    "vinformatx",
+    "vlabel",
+    "vlabelx",
+    "vlength",
+    "vlengthx",
+    "vname",
+    "vnamex",
+    "vtype",
+    "vtypex",
+    "weekday",
+    "year",
+    "yyq",
+    "zipfips",
+    "zipname",
+    "zipnamel",
+    "zipstate"
+  ];
+  const MACRO_FUNCTIONS = [
+    "bquote",
+    "nrbquote",
+    "cmpres",
+    "qcmpres",
+    "compstor",
+    "datatyp",
+    "display",
+    "do",
+    "else",
+    "end",
+    "eval",
+    "global",
+    "goto",
+    "if",
+    "index",
+    "input",
+    "keydef",
+    "label",
+    "left",
+    "length",
+    "let",
+    "local",
+    "lowcase",
+    "macro",
+    "mend",
+    "nrbquote",
+    "nrquote",
+    "nrstr",
+    "put",
+    "qcmpres",
+    "qleft",
+    "qlowcase",
+    "qscan",
+    "qsubstr",
+    "qsysfunc",
+    "qtrim",
+    "quote",
+    "qupcase",
+    "scan",
+    "str",
+    "substr",
+    "superq",
+    "syscall",
+    "sysevalf",
+    "sysexec",
+    "sysfunc",
+    "sysget",
+    "syslput",
+    "sysprod",
+    "sysrc",
+    "sysrput",
+    "then",
+    "to",
+    "trim",
+    "unquote",
+    "until",
+    "upcase",
+    "verify",
+    "while",
+    "window"
+  ];
+  const LITERALS5 = [
+    "null",
+    "missing",
+    "_all_",
+    "_automatic_",
+    "_character_",
+    "_infile_",
+    "_n_",
+    "_name_",
+    "_null_",
+    "_numeric_",
+    "_user_",
+    "_webout_"
+  ];
+  return {
+    name: "SAS",
+    case_insensitive: true,
+    keywords: {
+      literal: LITERALS5,
+      keyword: SAS_KEYWORDS
+    },
+    contains: [
+      {
+        // Distinct highlight for proc <proc>, data, run, quit
+        className: "keyword",
+        begin: /^\s*(proc [\w\d_]+|data|run|quit)[\s;]/
+      },
+      {
+        // Macro variables
+        className: "variable",
+        begin: /&[a-zA-Z_&][a-zA-Z0-9_]*\.?/
+      },
+      {
+        begin: [
+          /^\s*/,
+          /datalines;|cards;/,
+          /(?:.*\n)+/,
+          /^\s*;\s*$/
+        ],
+        className: {
+          2: "keyword",
+          3: "string"
+        }
+      },
+      {
+        begin: [
+          /%mend|%macro/,
+          /\s+/,
+          /[a-zA-Z_&][a-zA-Z0-9_]*/
+        ],
+        className: {
+          1: "built_in",
+          3: "title.function"
+        }
+      },
+      {
+        // Built-in macro variables
+        className: "built_in",
+        begin: "%" + regex.either(...MACRO_FUNCTIONS)
+      },
+      {
+        // User-defined macro functions
+        className: "title.function",
+        begin: /%[a-zA-Z_][a-zA-Z_0-9]*/
+      },
+      {
+        // TODO: this is most likely an incorrect classification
+        // built_in may need more nuance
+        // https://github.com/highlightjs/highlight.js/issues/2521
+        className: "meta",
+        begin: regex.either(...FUNCTIONS) + "(?=\\()"
+      },
+      {
+        className: "string",
+        variants: [
+          hljs.APOS_STRING_MODE,
+          hljs.QUOTE_STRING_MODE
+        ]
+      },
+      hljs.COMMENT("\\*", ";"),
+      hljs.C_BLOCK_COMMENT_MODE
+    ]
+  };
+}
+
+// es/languages/shell.js
+function shell(hljs) {
+  return {
+    name: "Shell Session",
+    aliases: [
+      "console",
+      "shellsession"
+    ],
+    contains: [
+      {
+        className: "meta.prompt",
+        // We cannot add \s (spaces) in the regular expression otherwise it will be too broad and produce unexpected result.
+        // For instance, in the following example, it would match "echo /path/to/home >" as a prompt:
+        // echo /path/to/home > t.exe
+        begin: /^\s{0,3}[./~\w\d[\]()@-]*[>%$#][ ]?/,
+        starts: {
+          end: /[^\\](?=\s*$)/,
+          subLanguage: "bash"
+        }
+      }
+    ]
+  };
+}
+
+// es/languages/bash.js
+function bash(hljs) {
+  const regex = hljs.regex;
+  const VAR = {};
+  const BRACED_VAR = {
+    begin: /\$\{/,
+    end: /\}/,
+    contains: [
+      "self",
+      {
+        begin: /:-/,
+        contains: [VAR]
+      }
+      // default values
+    ]
+  };
+  Object.assign(VAR, {
+    className: "variable",
+    variants: [
+      { begin: regex.concat(
+        /\$[\w\d#@][\w\d_]*/,
+        // negative look-ahead tries to avoid matching patterns that are not
+        // Perl at all like $ident$, @ident@, etc.
+        `(?![\\w\\d])(?![$])`
+      ) },
+      BRACED_VAR
+    ]
+  });
+  const SUBST = {
+    className: "subst",
+    begin: /\$\(/,
+    end: /\)/,
+    contains: [hljs.BACKSLASH_ESCAPE]
+  };
+  const COMMENT = hljs.inherit(
+    hljs.COMMENT(),
+    {
+      match: [
+        /(^|\s)/,
+        /#.*$/
+      ],
+      scope: {
+        2: "comment"
+      }
+    }
+  );
+  const HERE_DOC = {
+    begin: /<<-?\s*(?=\w+)/,
+    starts: { contains: [
+      hljs.END_SAME_AS_BEGIN({
+        begin: /(\w+)/,
+        end: /(\w+)/,
+        className: "string"
+      })
+    ] }
+  };
+  const QUOTE_STRING = {
+    className: "string",
+    begin: /"/,
+    end: /"/,
+    contains: [
+      hljs.BACKSLASH_ESCAPE,
+      VAR,
+      SUBST
+    ]
+  };
+  SUBST.contains.push(QUOTE_STRING);
+  const ESCAPED_QUOTE = {
+    match: /\\"/
+  };
+  const APOS_STRING = {
+    className: "string",
+    begin: /'/,
+    end: /'/
+  };
+  const ESCAPED_APOS = {
+    match: /\\'/
+  };
+  const ARITHMETIC = {
+    begin: /\$?\(\(/,
+    end: /\)\)/,
+    contains: [
+      {
+        begin: /\d+#[0-9a-f]+/,
+        className: "number"
+      },
+      hljs.NUMBER_MODE,
+      VAR
+    ]
+  };
+  const SH_LIKE_SHELLS = [
+    "fish",
+    "bash",
+    "zsh",
+    "sh",
+    "csh",
+    "ksh",
+    "tcsh",
+    "dash",
+    "scsh"
+  ];
+  const KNOWN_SHEBANG = hljs.SHEBANG({
+    binary: `(${SH_LIKE_SHELLS.join("|")})`,
+    relevance: 10
+  });
+  const FUNCTION = {
+    className: "function",
+    begin: /\w[\w\d_]*\s*\(\s*\)\s*\{/,
+    returnBegin: true,
+    contains: [hljs.inherit(hljs.TITLE_MODE, { begin: /\w[\w\d_]*/ })],
+    relevance: 0
+  };
+  const KEYWORDS5 = [
+    "if",
+    "then",
+    "else",
+    "elif",
+    "fi",
+    "time",
+    "for",
+    "while",
+    "until",
+    "in",
+    "do",
+    "done",
+    "case",
+    "esac",
+    "coproc",
+    "function",
+    "select"
+  ];
+  const LITERALS5 = [
+    "true",
+    "false"
+  ];
+  const PATH_MODE = { match: /(\/[a-z._-]+)+/ };
+  const SHELL_BUILT_INS = [
+    "break",
+    "cd",
+    "continue",
+    "eval",
+    "exec",
+    "exit",
+    "export",
+    "getopts",
+    "hash",
+    "pwd",
+    "readonly",
+    "return",
+    "shift",
+    "test",
+    "times",
+    "trap",
+    "umask",
+    "unset"
+  ];
+  const BASH_BUILT_INS = [
+    "alias",
+    "bind",
+    "builtin",
+    "caller",
+    "command",
+    "declare",
+    "echo",
+    "enable",
+    "help",
+    "let",
+    "local",
+    "logout",
+    "mapfile",
+    "printf",
+    "read",
+    "readarray",
+    "source",
+    "sudo",
+    "type",
+    "typeset",
+    "ulimit",
+    "unalias"
+  ];
+  const ZSH_BUILT_INS = [
+    "autoload",
+    "bg",
+    "bindkey",
+    "bye",
+    "cap",
+    "chdir",
+    "clone",
+    "comparguments",
+    "compcall",
+    "compctl",
+    "compdescribe",
+    "compfiles",
+    "compgroups",
+    "compquote",
+    "comptags",
+    "comptry",
+    "compvalues",
+    "dirs",
+    "disable",
+    "disown",
+    "echotc",
+    "echoti",
+    "emulate",
+    "fc",
+    "fg",
+    "float",
+    "functions",
+    "getcap",
+    "getln",
+    "history",
+    "integer",
+    "jobs",
+    "kill",
+    "limit",
+    "log",
+    "noglob",
+    "popd",
+    "print",
+    "pushd",
+    "pushln",
+    "rehash",
+    "sched",
+    "setcap",
+    "setopt",
+    "stat",
+    "suspend",
+    "ttyctl",
+    "unfunction",
+    "unhash",
+    "unlimit",
+    "unsetopt",
+    "vared",
+    "wait",
+    "whence",
+    "where",
+    "which",
+    "zcompile",
+    "zformat",
+    "zftp",
+    "zle",
+    "zmodload",
+    "zparseopts",
+    "zprof",
+    "zpty",
+    "zregexparse",
+    "zsocket",
+    "zstyle",
+    "ztcp"
+  ];
+  const GNU_CORE_UTILS = [
+    "chcon",
+    "chgrp",
+    "chown",
+    "chmod",
+    "cp",
+    "dd",
+    "df",
+    "dir",
+    "dircolors",
+    "ln",
+    "ls",
+    "mkdir",
+    "mkfifo",
+    "mknod",
+    "mktemp",
+    "mv",
+    "realpath",
+    "rm",
+    "rmdir",
+    "shred",
+    "sync",
+    "touch",
+    "truncate",
+    "vdir",
+    "b2sum",
+    "base32",
+    "base64",
+    "cat",
+    "cksum",
+    "comm",
+    "csplit",
+    "cut",
+    "expand",
+    "fmt",
+    "fold",
+    "head",
+    "join",
+    "md5sum",
+    "nl",
+    "numfmt",
+    "od",
+    "paste",
+    "ptx",
+    "pr",
+    "sha1sum",
+    "sha224sum",
+    "sha256sum",
+    "sha384sum",
+    "sha512sum",
+    "shuf",
+    "sort",
+    "split",
+    "sum",
+    "tac",
+    "tail",
+    "tr",
+    "tsort",
+    "unexpand",
+    "uniq",
+    "wc",
+    "arch",
+    "basename",
+    "chroot",
+    "date",
+    "dirname",
+    "du",
+    "echo",
+    "env",
+    "expr",
+    "factor",
+    // "false", // keyword literal already
+    "groups",
+    "hostid",
+    "id",
+    "link",
+    "logname",
+    "nice",
+    "nohup",
+    "nproc",
+    "pathchk",
+    "pinky",
+    "printenv",
+    "printf",
+    "pwd",
+    "readlink",
+    "runcon",
+    "seq",
+    "sleep",
+    "stat",
+    "stdbuf",
+    "stty",
+    "tee",
+    "test",
+    "timeout",
+    // "true", // keyword literal already
+    "tty",
+    "uname",
+    "unlink",
+    "uptime",
+    "users",
+    "who",
+    "whoami",
+    "yes"
+  ];
+  return {
+    name: "Bash",
+    aliases: [
+      "sh",
+      "zsh"
+    ],
+    keywords: {
+      $pattern: /\b[a-z][a-z0-9._-]+\b/,
+      keyword: KEYWORDS5,
+      literal: LITERALS5,
+      built_in: [
+        ...SHELL_BUILT_INS,
+        ...BASH_BUILT_INS,
+        // Shell modifiers
+        "set",
+        "shopt",
+        ...ZSH_BUILT_INS,
+        ...GNU_CORE_UTILS
+      ]
+    },
+    contains: [
+      KNOWN_SHEBANG,
+      // to catch known shells and boost relevancy
+      hljs.SHEBANG(),
+      // to catch unknown shells but still highlight the shebang
+      FUNCTION,
+      ARITHMETIC,
+      COMMENT,
+      HERE_DOC,
+      PATH_MODE,
+      QUOTE_STRING,
+      ESCAPED_QUOTE,
+      APOS_STRING,
+      ESCAPED_APOS,
+      VAR
+    ]
+  };
+}
+
+// es/languages/smalltalk.js
+function smalltalk(hljs) {
+  const VAR_IDENT_RE = "[a-z][a-zA-Z0-9_]*";
+  const CHAR = {
+    className: "string",
+    begin: "\\$.{1}"
+  };
+  const SYMBOL = {
+    className: "symbol",
+    begin: "#" + hljs.UNDERSCORE_IDENT_RE
+  };
+  return {
+    name: "Smalltalk",
+    aliases: ["st"],
+    keywords: [
+      "self",
+      "super",
+      "nil",
+      "true",
+      "false",
+      "thisContext"
+    ],
+    contains: [
+      hljs.COMMENT('"', '"'),
+      hljs.APOS_STRING_MODE,
+      {
+        className: "type",
+        begin: "\\b[A-Z][A-Za-z0-9_]*",
+        relevance: 0
+      },
+      {
+        begin: VAR_IDENT_RE + ":",
+        relevance: 0
+      },
+      hljs.C_NUMBER_MODE,
+      SYMBOL,
+      CHAR,
+      {
+        // This looks more complicated than needed to avoid combinatorial
+        // explosion under V8. It effectively means `| var1 var2 ... |` with
+        // whitespace adjacent to `|` being optional.
+        begin: "\\|[ ]*" + VAR_IDENT_RE + "([ ]+" + VAR_IDENT_RE + ")*[ ]*\\|",
+        returnBegin: true,
+        end: /\|/,
+        illegal: /\S/,
+        contains: [{ begin: "(\\|[ ]*)?" + VAR_IDENT_RE }]
+      },
+      {
+        begin: "#\\(",
+        end: "\\)",
+        contains: [
+          hljs.APOS_STRING_MODE,
+          CHAR,
+          hljs.C_NUMBER_MODE,
+          SYMBOL
+        ]
+      }
+    ]
+  };
+}
+
+// es/languages/sml.js
+function sml(hljs) {
+  return {
+    name: "SML (Standard ML)",
+    aliases: ["ml"],
+    keywords: {
+      $pattern: "[a-z_]\\w*!?",
+      keyword: (
+        /* according to Definition of Standard ML 97  */
+        "abstype and andalso as case datatype do else end eqtype exception fn fun functor handle if in include infix infixr let local nonfix of op open orelse raise rec sharing sig signature struct structure then type val with withtype where while"
+      ),
+      built_in: (
+        /* built-in types according to basis library */
+        "array bool char exn int list option order real ref string substring vector unit word"
+      ),
+      literal: "true false NONE SOME LESS EQUAL GREATER nil"
+    },
+    illegal: /\/\/|>>/,
+    contains: [
+      {
+        className: "literal",
+        begin: /\[(\|\|)?\]|\(\)/,
+        relevance: 0
+      },
+      hljs.COMMENT(
+        "\\(\\*",
+        "\\*\\)",
+        { contains: ["self"] }
+      ),
+      {
+        /* type variable */
+        className: "symbol",
+        begin: "'[A-Za-z_](?!')[\\w']*"
+        /* the grammar is ambiguous on how 'a'b should be interpreted but not the compiler */
+      },
+      {
+        /* polymorphic variant */
+        className: "type",
+        begin: "`[A-Z][\\w']*"
+      },
+      {
+        /* module or constructor */
+        className: "type",
+        begin: "\\b[A-Z][\\w']*",
+        relevance: 0
+      },
+      {
+        /* don't color identifiers, but safely catch all identifiers with ' */
+        begin: "[a-z_]\\w*'[\\w']*"
+      },
+      hljs.inherit(hljs.APOS_STRING_MODE, {
+        className: "string",
+        relevance: 0
+      }),
+      hljs.inherit(hljs.QUOTE_STRING_MODE, { illegal: null }),
+      {
+        className: "number",
+        begin: "\\b(0[xX][a-fA-F0-9_]+[Lln]?|0[oO][0-7_]+[Lln]?|0[bB][01_]+[Lln]?|[0-9][0-9_]*([Lln]|(\\.[0-9_]*)?([eE][-+]?[0-9_]+)?)?)",
+        relevance: 0
+      },
+      {
+        begin: /[-=]>/
+        // relevance booster
+      }
+    ]
+  };
+}
+
+// es/languages/excel.js
+function excel(hljs) {
+  const BUILT_INS5 = [
+    "ABS",
+    "ACCRINT",
+    "ACCRINTM",
+    "ACOS",
+    "ACOSH",
+    "ACOT",
+    "ACOTH",
+    "AGGREGATE",
+    "ADDRESS",
+    "AMORDEGRC",
+    "AMORLINC",
+    "AND",
+    "ARABIC",
+    "AREAS",
+    "ARRAYTOTEXT",
+    "ASC",
+    "ASIN",
+    "ASINH",
+    "ATAN",
+    "ATAN2",
+    "ATANH",
+    "AVEDEV",
+    "AVERAGE",
+    "AVERAGEA",
+    "AVERAGEIF",
+    "AVERAGEIFS",
+    "BAHTTEXT",
+    "BASE",
+    "BESSELI",
+    "BESSELJ",
+    "BESSELK",
+    "BESSELY",
+    "BETADIST",
+    "BETA.DIST",
+    "BETAINV",
+    "BETA.INV",
+    "BIN2DEC",
+    "BIN2HEX",
+    "BIN2OCT",
+    "BINOMDIST",
+    "BINOM.DIST",
+    "BINOM.DIST.RANGE",
+    "BINOM.INV",
+    "BITAND",
+    "BITLSHIFT",
+    "BITOR",
+    "BITRSHIFT",
+    "BITXOR",
+    "BYCOL",
+    "BYROW",
+    "CALL",
+    "CEILING",
+    "CEILING.MATH",
+    "CEILING.PRECISE",
+    "CELL",
+    "CHAR",
+    "CHIDIST",
+    "CHIINV",
+    "CHITEST",
+    "CHISQ.DIST",
+    "CHISQ.DIST.RT",
+    "CHISQ.INV",
+    "CHISQ.INV.RT",
+    "CHISQ.TEST",
+    "CHOOSE",
+    "CHOOSECOLS",
+    "CHOOSEROWS",
+    "CLEAN",
+    "CODE",
+    "COLUMN",
+    "COLUMNS",
+    "COMBIN",
+    "COMBINA",
+    "COMPLEX",
+    "CONCAT",
+    "CONCATENATE",
+    "CONFIDENCE",
+    "CONFIDENCE.NORM",
+    "CONFIDENCE.T",
+    "CONVERT",
+    "CORREL",
+    "COS",
+    "COSH",
+    "COT",
+    "COTH",
+    "COUNT",
+    "COUNTA",
+    "COUNTBLANK",
+    "COUNTIF",
+    "COUNTIFS",
+    "COUPDAYBS",
+    "COUPDAYS",
+    "COUPDAYSNC",
+    "COUPNCD",
+    "COUPNUM",
+    "COUPPCD",
+    "COVAR",
+    "COVARIANCE.P",
+    "COVARIANCE.S",
+    "CRITBINOM",
+    "CSC",
+    "CSCH",
+    "CUBEKPIMEMBER",
+    "CUBEMEMBER",
+    "CUBEMEMBERPROPERTY",
+    "CUBERANKEDMEMBER",
+    "CUBESET",
+    "CUBESETCOUNT",
+    "CUBEVALUE",
+    "CUMIPMT",
+    "CUMPRINC",
+    "DATE",
+    "DATEDIF",
+    "DATEVALUE",
+    "DAVERAGE",
+    "DAY",
+    "DAYS",
+    "DAYS360",
+    "DB",
+    "DBCS",
+    "DCOUNT",
+    "DCOUNTA",
+    "DDB",
+    "DEC2BIN",
+    "DEC2HEX",
+    "DEC2OCT",
+    "DECIMAL",
+    "DEGREES",
+    "DELTA",
+    "DEVSQ",
+    "DGET",
+    "DISC",
+    "DMAX",
+    "DMIN",
+    "DOLLAR",
+    "DOLLARDE",
+    "DOLLARFR",
+    "DPRODUCT",
+    "DROP",
+    "DSTDEV",
+    "DSTDEVP",
+    "DSUM",
+    "DURATION",
+    "DVAR",
+    "DVARP",
+    "EDATE",
+    "EFFECT",
+    "ENCODEURL",
+    "EOMONTH",
+    "ERF",
+    "ERF.PRECISE",
+    "ERFC",
+    "ERFC.PRECISE",
+    "ERROR.TYPE",
+    "EUROCONVERT",
+    "EVEN",
+    "EXACT",
+    "EXP",
+    "EXPAND",
+    "EXPON.DIST",
+    "EXPONDIST",
+    "FACT",
+    "FACTDOUBLE",
+    "FALSE",
+    "F.DIST",
+    "FDIST",
+    "F.DIST.RT",
+    "FILTER",
+    "FILTERXML",
+    "FIND",
+    "FINDB",
+    "F.INV",
+    "F.INV.RT",
+    "FINV",
+    "FISHER",
+    "FISHERINV",
+    "FIXED",
+    "FLOOR",
+    "FLOOR.MATH",
+    "FLOOR.PRECISE",
+    "FORECAST",
+    "FORECAST.ETS",
+    "FORECAST.ETS.CONFINT",
+    "FORECAST.ETS.SEASONALITY",
+    "FORECAST.ETS.STAT",
+    "FORECAST.LINEAR",
+    "FORMULATEXT",
+    "FREQUENCY",
+    "F.TEST",
+    "FTEST",
+    "FV",
+    "FVSCHEDULE",
+    "GAMMA",
+    "GAMMA.DIST",
+    "GAMMADIST",
+    "GAMMA.INV",
+    "GAMMAINV",
+    "GAMMALN",
+    "GAMMALN.PRECISE",
+    "GAUSS",
+    "GCD",
+    "GEOMEAN",
+    "GESTEP",
+    "GETPIVOTDATA",
+    "GROWTH",
+    "HARMEAN",
+    "HEX2BIN",
+    "HEX2DEC",
+    "HEX2OCT",
+    "HLOOKUP",
+    "HOUR",
+    "HSTACK",
+    "HYPERLINK",
+    "HYPGEOM.DIST",
+    "HYPGEOMDIST",
+    "IF",
+    "IFERROR",
+    "IFNA",
+    "IFS",
+    "IMABS",
+    "IMAGE",
+    "IMAGINARY",
+    "IMARGUMENT",
+    "IMCONJUGATE",
+    "IMCOS",
+    "IMCOSH",
+    "IMCOT",
+    "IMCSC",
+    "IMCSCH",
+    "IMDIV",
+    "IMEXP",
+    "IMLN",
+    "IMLOG10",
+    "IMLOG2",
+    "IMPOWER",
+    "IMPRODUCT",
+    "IMREAL",
+    "IMSEC",
+    "IMSECH",
+    "IMSIN",
+    "IMSINH",
+    "IMSQRT",
+    "IMSUB",
+    "IMSUM",
+    "IMTAN",
+    "INDEX",
+    "INDIRECT",
+    "INFO",
+    "INT",
+    "INTERCEPT",
+    "INTRATE",
+    "IPMT",
+    "IRR",
+    "ISBLANK",
+    "ISERR",
+    "ISERROR",
+    "ISEVEN",
+    "ISFORMULA",
+    "ISLOGICAL",
+    "ISNA",
+    "ISNONTEXT",
+    "ISNUMBER",
+    "ISODD",
+    "ISOMITTED",
+    "ISREF",
+    "ISTEXT",
+    "ISO.CEILING",
+    "ISOWEEKNUM",
+    "ISPMT",
+    "JIS",
+    "KURT",
+    "LAMBDA",
+    "LARGE",
+    "LCM",
+    "LEFT",
+    "LEFTB",
+    "LEN",
+    "LENB",
+    "LET",
+    "LINEST",
+    "LN",
+    "LOG",
+    "LOG10",
+    "LOGEST",
+    "LOGINV",
+    "LOGNORM.DIST",
+    "LOGNORMDIST",
+    "LOGNORM.INV",
+    "LOOKUP",
+    "LOWER",
+    "MAKEARRAY",
+    "MAP",
+    "MATCH",
+    "MAX",
+    "MAXA",
+    "MAXIFS",
+    "MDETERM",
+    "MDURATION",
+    "MEDIAN",
+    "MID",
+    "MIDB",
+    "MIN",
+    "MINIFS",
+    "MINA",
+    "MINUTE",
+    "MINVERSE",
+    "MIRR",
+    "MMULT",
+    "MOD",
+    "MODE",
+    "MODE.MULT",
+    "MODE.SNGL",
+    "MONTH",
+    "MROUND",
+    "MULTINOMIAL",
+    "MUNIT",
+    "N",
+    "NA",
+    "NEGBINOM.DIST",
+    "NEGBINOMDIST",
+    "NETWORKDAYS",
+    "NETWORKDAYS.INTL",
+    "NOMINAL",
+    "NORM.DIST",
+    "NORMDIST",
+    "NORMINV",
+    "NORM.INV",
+    "NORM.S.DIST",
+    "NORMSDIST",
+    "NORM.S.INV",
+    "NORMSINV",
+    "NOT",
+    "NOW",
+    "NPER",
+    "NPV",
+    "NUMBERVALUE",
+    "OCT2BIN",
+    "OCT2DEC",
+    "OCT2HEX",
+    "ODD",
+    "ODDFPRICE",
+    "ODDFYIELD",
+    "ODDLPRICE",
+    "ODDLYIELD",
+    "OFFSET",
+    "OR",
+    "PDURATION",
+    "PEARSON",
+    "PERCENTILE.EXC",
+    "PERCENTILE.INC",
+    "PERCENTILE",
+    "PERCENTRANK.EXC",
+    "PERCENTRANK.INC",
+    "PERCENTRANK",
+    "PERMUT",
+    "PERMUTATIONA",
+    "PHI",
+    "PHONETIC",
+    "PI",
+    "PMT",
+    "POISSON.DIST",
+    "POISSON",
+    "POWER",
+    "PPMT",
+    "PRICE",
+    "PRICEDISC",
+    "PRICEMAT",
+    "PROB",
+    "PRODUCT",
+    "PROPER",
+    "PV",
+    "QUARTILE",
+    "QUARTILE.EXC",
+    "QUARTILE.INC",
+    "QUOTIENT",
+    "RADIANS",
+    "RAND",
+    "RANDARRAY",
+    "RANDBETWEEN",
+    "RANK.AVG",
+    "RANK.EQ",
+    "RANK",
+    "RATE",
+    "RECEIVED",
+    "REDUCE",
+    "REGISTER.ID",
+    "REPLACE",
+    "REPLACEB",
+    "REPT",
+    "RIGHT",
+    "RIGHTB",
+    "ROMAN",
+    "ROUND",
+    "ROUNDDOWN",
+    "ROUNDUP",
+    "ROW",
+    "ROWS",
+    "RRI",
+    "RSQ",
+    "RTD",
+    "SCAN",
+    "SEARCH",
+    "SEARCHB",
+    "SEC",
+    "SECH",
+    "SECOND",
+    "SEQUENCE",
+    "SERIESSUM",
+    "SHEET",
+    "SHEETS",
+    "SIGN",
+    "SIN",
+    "SINH",
+    "SKEW",
+    "SKEW.P",
+    "SLN",
+    "SLOPE",
+    "SMALL",
+    "SORT",
+    "SORTBY",
+    "SQRT",
+    "SQRTPI",
+    "SQL.REQUEST",
+    "STANDARDIZE",
+    "STOCKHISTORY",
+    "STDEV",
+    "STDEV.P",
+    "STDEV.S",
+    "STDEVA",
+    "STDEVP",
+    "STDEVPA",
+    "STEYX",
+    "SUBSTITUTE",
+    "SUBTOTAL",
+    "SUM",
+    "SUMIF",
+    "SUMIFS",
+    "SUMPRODUCT",
+    "SUMSQ",
+    "SUMX2MY2",
+    "SUMX2PY2",
+    "SUMXMY2",
+    "SWITCH",
+    "SYD",
+    "T",
+    "TAN",
+    "TANH",
+    "TAKE",
+    "TBILLEQ",
+    "TBILLPRICE",
+    "TBILLYIELD",
+    "T.DIST",
+    "T.DIST.2T",
+    "T.DIST.RT",
+    "TDIST",
+    "TEXT",
+    "TEXTAFTER",
+    "TEXTBEFORE",
+    "TEXTJOIN",
+    "TEXTSPLIT",
+    "TIME",
+    "TIMEVALUE",
+    "T.INV",
+    "T.INV.2T",
+    "TINV",
+    "TOCOL",
+    "TOROW",
+    "TODAY",
+    "TRANSPOSE",
+    "TREND",
+    "TRIM",
+    "TRIMMEAN",
+    "TRUE",
+    "TRUNC",
+    "T.TEST",
+    "TTEST",
+    "TYPE",
+    "UNICHAR",
+    "UNICODE",
+    "UNIQUE",
+    "UPPER",
+    "VALUE",
+    "VALUETOTEXT",
+    "VAR",
+    "VAR.P",
+    "VAR.S",
+    "VARA",
+    "VARP",
+    "VARPA",
+    "VDB",
+    "VLOOKUP",
+    "VSTACK",
+    "WEBSERVICE",
+    "WEEKDAY",
+    "WEEKNUM",
+    "WEIBULL",
+    "WEIBULL.DIST",
+    "WORKDAY",
+    "WORKDAY.INTL",
+    "WRAPCOLS",
+    "WRAPROWS",
+    "XIRR",
+    "XLOOKUP",
+    "XMATCH",
+    "XNPV",
+    "XOR",
+    "YEAR",
+    "YEARFRAC",
+    "YIELD",
+    "YIELDDISC",
+    "YIELDMAT",
+    "Z.TEST",
+    "ZTEST"
+  ];
+  return {
+    name: "Excel formulae",
+    aliases: [
+      "xlsx",
+      "xls"
+    ],
+    case_insensitive: true,
+    keywords: {
+      $pattern: /[a-zA-Z][\w\.]*/,
+      built_in: BUILT_INS5
+    },
+    contains: [
+      {
+        /* matches a beginning equal sign found in Excel formula examples */
+        begin: /^=/,
+        end: /[^=]/,
+        returnEnd: true,
+        illegal: /=/,
+        /* only allow single equal sign at front of line */
+        relevance: 10
+      },
+      /* technically, there can be more than 2 letters in column names, but this prevents conflict with some keywords */
+      {
+        /* matches a reference to a single cell */
+        className: "symbol",
+        begin: /\b[A-Z]{1,2}\d+\b/,
+        end: /[^\d]/,
+        excludeEnd: true,
+        relevance: 0
+      },
+      {
+        /* matches a reference to a range of cells */
+        className: "symbol",
+        begin: /[A-Z]{0,2}\d*:[A-Z]{0,2}\d*/,
+        relevance: 0
+      },
+      hljs.BACKSLASH_ESCAPE,
+      hljs.QUOTE_STRING_MODE,
+      {
+        className: "number",
+        begin: hljs.NUMBER_RE + "(%)?",
+        relevance: 0
+      },
+      /* Excel formula comments are done by putting the comment in a function call to N() */
+      hljs.COMMENT(
+        /\bN\(/,
+        /\)/,
+        {
+          excludeBegin: true,
+          excludeEnd: true,
+          illegal: /\n/
+        }
+      )
+    ]
+  };
+}
+
+// es/languages/stylus.js
+var MODES4 = (hljs) => {
+  return {
+    IMPORTANT: {
+      scope: "meta",
+      begin: "!important"
+    },
+    BLOCK_COMMENT: hljs.C_BLOCK_COMMENT_MODE,
+    HEXCOLOR: {
+      scope: "number",
+      begin: /#(([0-9a-fA-F]{3,4})|(([0-9a-fA-F]{2}){3,4}))\b/
+    },
+    UNICODE_RANGE: {
+      scope: "number",
+      begin: /\b[Uu]\+[0-9A-Fa-f][0-9A-Fa-f?]{0,5}(-[0-9A-Fa-f][0-9A-Fa-f]{0,5})?/
+    },
+    FUNCTION_DISPATCH: {
+      className: "built_in",
+      begin: /[\w-]+(?=\()/
+    },
+    ATTRIBUTE_SELECTOR_MODE: {
+      scope: "selector-attr",
+      begin: /\[/,
+      end: /\]/,
+      illegal: "$",
+      contains: [
+        hljs.APOS_STRING_MODE,
+        hljs.QUOTE_STRING_MODE
+      ]
+    },
+    CSS_NUMBER_MODE: {
+      scope: "number",
+      begin: hljs.NUMBER_RE + "(%|em|ex|ch|rem|vw|vh|vmin|vmax|cm|mm|in|pt|pc|px|deg|grad|rad|turn|s|ms|Hz|kHz|dpi|dpcm|dppx)?",
+      relevance: 0
+    },
+    CSS_VARIABLE: {
+      className: "attr",
+      begin: /--[A-Za-z_][A-Za-z0-9_-]*/
+    }
+  };
+};
+var HTML_TAGS4 = [
+  "a",
+  "abbr",
+  "address",
+  "article",
+  "aside",
+  "audio",
+  "b",
+  "blockquote",
+  "body",
+  "button",
+  "canvas",
+  "caption",
+  "cite",
+  "code",
+  "dd",
+  "del",
+  "details",
+  "dfn",
+  "div",
+  "dl",
+  "dt",
+  "em",
+  "fieldset",
+  "figcaption",
+  "figure",
+  "footer",
+  "form",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "header",
+  "hgroup",
+  "html",
+  "i",
+  "iframe",
+  "img",
+  "input",
+  "ins",
+  "kbd",
+  "label",
+  "legend",
+  "li",
+  "main",
+  "mark",
+  "menu",
+  "nav",
+  "object",
+  "ol",
+  "optgroup",
+  "option",
+  "p",
+  "picture",
+  "q",
+  "quote",
+  "samp",
+  "section",
+  "select",
+  "source",
+  "span",
+  "strong",
+  "summary",
+  "sup",
+  "table",
+  "tbody",
+  "td",
+  "textarea",
+  "tfoot",
+  "th",
+  "thead",
+  "time",
+  "tr",
+  "ul",
+  "var",
+  "video"
+];
+var SVG_TAGS4 = [
+  "defs",
+  "g",
+  "marker",
+  "mask",
+  "pattern",
+  "svg",
+  "switch",
+  "symbol",
+  "feBlend",
+  "feColorMatrix",
+  "feComponentTransfer",
+  "feComposite",
+  "feConvolveMatrix",
+  "feDiffuseLighting",
+  "feDisplacementMap",
+  "feFlood",
+  "feGaussianBlur",
+  "feImage",
+  "feMerge",
+  "feMorphology",
+  "feOffset",
+  "feSpecularLighting",
+  "feTile",
+  "feTurbulence",
+  "linearGradient",
+  "radialGradient",
+  "stop",
+  "circle",
+  "ellipse",
+  "image",
+  "line",
+  "path",
+  "polygon",
+  "polyline",
+  "rect",
+  "text",
+  "use",
+  "textPath",
+  "tspan",
+  "foreignObject",
+  "clipPath"
+];
+var TAGS4 = [
+  ...HTML_TAGS4,
+  ...SVG_TAGS4
+];
+var MEDIA_FEATURES4 = [
+  "any-hover",
+  "any-pointer",
+  "aspect-ratio",
+  "color",
+  "color-gamut",
+  "color-index",
+  "device-aspect-ratio",
+  "device-height",
+  "device-width",
+  "display-mode",
+  "forced-colors",
+  "grid",
+  "height",
+  "hover",
+  "inverted-colors",
+  "monochrome",
+  "orientation",
+  "overflow-block",
+  "overflow-inline",
+  "pointer",
+  "prefers-color-scheme",
+  "prefers-contrast",
+  "prefers-reduced-motion",
+  "prefers-reduced-transparency",
+  "resolution",
+  "scan",
+  "scripting",
+  "update",
+  "width",
+  // TODO: find a better solution?
+  "min-width",
+  "max-width",
+  "min-height",
+  "max-height"
+].sort().reverse();
+var PSEUDO_CLASSES4 = [
+  "active",
+  "any-link",
+  "blank",
+  "checked",
+  "current",
+  "default",
+  "defined",
+  "dir",
+  // dir()
+  "disabled",
+  "drop",
+  "empty",
+  "enabled",
+  "first",
+  "first-child",
+  "first-of-type",
+  "fullscreen",
+  "future",
+  "focus",
+  "focus-visible",
+  "focus-within",
+  "has",
+  // has()
+  "host",
+  // host or host()
+  "host-context",
+  // host-context()
+  "hover",
+  "indeterminate",
+  "in-range",
+  "invalid",
+  "is",
+  // is()
+  "lang",
+  // lang()
+  "last-child",
+  "last-of-type",
+  "left",
+  "link",
+  "local-link",
+  "not",
+  // not()
+  "nth-child",
+  // nth-child()
+  "nth-col",
+  // nth-col()
+  "nth-last-child",
+  // nth-last-child()
+  "nth-last-col",
+  // nth-last-col()
+  "nth-last-of-type",
+  //nth-last-of-type()
+  "nth-of-type",
+  //nth-of-type()
+  "only-child",
+  "only-of-type",
+  "optional",
+  "out-of-range",
+  "past",
+  "placeholder-shown",
+  "read-only",
+  "read-write",
+  "required",
+  "right",
+  "root",
+  "scope",
+  "target",
+  "target-within",
+  "user-invalid",
+  "valid",
+  "visited",
+  "where"
+  // where()
+].sort().reverse();
+var PSEUDO_ELEMENTS4 = [
+  "after",
+  "backdrop",
+  "before",
+  "cue",
+  "cue-region",
+  "first-letter",
+  "first-line",
+  "grammar-error",
+  "marker",
+  "part",
+  "placeholder",
+  "selection",
+  "slotted",
+  "spelling-error"
+].sort().reverse();
+var ATTRIBUTES4 = [
+  "accent-color",
+  "align-content",
+  "align-items",
+  "align-self",
+  "alignment-baseline",
+  "all",
+  "anchor-name",
+  "animation",
+  "animation-composition",
+  "animation-delay",
+  "animation-direction",
+  "animation-duration",
+  "animation-fill-mode",
+  "animation-iteration-count",
+  "animation-name",
+  "animation-play-state",
+  "animation-range",
+  "animation-range-end",
+  "animation-range-start",
+  "animation-timeline",
+  "animation-timing-function",
+  "appearance",
+  "aspect-ratio",
+  "backdrop-filter",
+  "backface-visibility",
+  "background",
+  "background-attachment",
+  "background-blend-mode",
+  "background-clip",
+  "background-color",
+  "background-image",
+  "background-origin",
+  "background-position",
+  "background-position-x",
+  "background-position-y",
+  "background-repeat",
+  "background-size",
+  "baseline-shift",
+  "block-size",
+  "border",
+  "border-block",
+  "border-block-color",
+  "border-block-end",
+  "border-block-end-color",
+  "border-block-end-style",
+  "border-block-end-width",
+  "border-block-start",
+  "border-block-start-color",
+  "border-block-start-style",
+  "border-block-start-width",
+  "border-block-style",
+  "border-block-width",
+  "border-bottom",
+  "border-bottom-color",
+  "border-bottom-left-radius",
+  "border-bottom-right-radius",
+  "border-bottom-style",
+  "border-bottom-width",
+  "border-collapse",
+  "border-color",
+  "border-end-end-radius",
+  "border-end-start-radius",
+  "border-image",
+  "border-image-outset",
+  "border-image-repeat",
+  "border-image-slice",
+  "border-image-source",
+  "border-image-width",
+  "border-inline",
+  "border-inline-color",
+  "border-inline-end",
+  "border-inline-end-color",
+  "border-inline-end-style",
+  "border-inline-end-width",
+  "border-inline-start",
+  "border-inline-start-color",
+  "border-inline-start-style",
+  "border-inline-start-width",
+  "border-inline-style",
+  "border-inline-width",
+  "border-left",
+  "border-left-color",
+  "border-left-style",
+  "border-left-width",
+  "border-radius",
+  "border-right",
+  "border-right-color",
+  "border-right-style",
+  "border-right-width",
+  "border-spacing",
+  "border-start-end-radius",
+  "border-start-start-radius",
+  "border-style",
+  "border-top",
+  "border-top-color",
+  "border-top-left-radius",
+  "border-top-right-radius",
+  "border-top-style",
+  "border-top-width",
+  "border-width",
+  "bottom",
+  "box-align",
+  "box-decoration-break",
+  "box-direction",
+  "box-flex",
+  "box-flex-group",
+  "box-lines",
+  "box-ordinal-group",
+  "box-orient",
+  "box-pack",
+  "box-shadow",
+  "box-sizing",
+  "break-after",
+  "break-before",
+  "break-inside",
+  "caption-side",
+  "caret-color",
+  "clear",
+  "clip",
+  "clip-path",
+  "clip-rule",
+  "color",
+  "color-interpolation",
+  "color-interpolation-filters",
+  "color-profile",
+  "color-rendering",
+  "color-scheme",
+  "column-count",
+  "column-fill",
+  "column-gap",
+  "column-rule",
+  "column-rule-color",
+  "column-rule-style",
+  "column-rule-width",
+  "column-span",
+  "column-width",
+  "columns",
+  "contain",
+  "contain-intrinsic-block-size",
+  "contain-intrinsic-height",
+  "contain-intrinsic-inline-size",
+  "contain-intrinsic-size",
+  "contain-intrinsic-width",
+  "container",
+  "container-name",
+  "container-type",
+  "content",
+  "content-visibility",
+  "corner-bottom-left-shape",
+  "corner-bottom-right-shape",
+  "corner-shape",
+  "corner-top-left-shape",
+  "corner-top-right-shape",
+  "counter-increment",
+  "counter-reset",
+  "counter-set",
+  "cue",
+  "cue-after",
+  "cue-before",
+  "cursor",
+  "cx",
+  "cy",
+  "direction",
+  "display",
+  "dominant-baseline",
+  "empty-cells",
+  "enable-background",
+  "field-sizing",
+  "fill",
+  "fill-opacity",
+  "fill-rule",
+  "filter",
+  "flex",
+  "flex-basis",
+  "flex-direction",
+  "flex-flow",
+  "flex-grow",
+  "flex-shrink",
+  "flex-wrap",
+  "float",
+  "flood-color",
+  "flood-opacity",
+  "flow",
+  "font",
+  "font-display",
+  "font-family",
+  "font-feature-settings",
+  "font-kerning",
+  "font-language-override",
+  "font-optical-sizing",
+  "font-palette",
+  "font-size",
+  "font-size-adjust",
+  "font-smooth",
+  "font-smoothing",
+  "font-stretch",
+  "font-style",
+  "font-synthesis",
+  "font-synthesis-position",
+  "font-synthesis-small-caps",
+  "font-synthesis-style",
+  "font-synthesis-weight",
+  "font-variant",
+  "font-variant-alternates",
+  "font-variant-caps",
+  "font-variant-east-asian",
+  "font-variant-emoji",
+  "font-variant-ligatures",
+  "font-variant-numeric",
+  "font-variant-position",
+  "font-variation-settings",
+  "font-weight",
+  "forced-color-adjust",
+  "gap",
+  "glyph-orientation-horizontal",
+  "glyph-orientation-vertical",
+  "grid",
+  "grid-area",
+  "grid-auto-columns",
+  "grid-auto-flow",
+  "grid-auto-rows",
+  "grid-column",
+  "grid-column-end",
+  "grid-column-start",
+  "grid-gap",
+  "grid-row",
+  "grid-row-end",
+  "grid-row-start",
+  "grid-template",
+  "grid-template-areas",
+  "grid-template-columns",
+  "grid-template-rows",
+  "hanging-punctuation",
+  "height",
+  "hyphenate-character",
+  "hyphenate-limit-chars",
+  "hyphens",
+  "icon",
+  "image-orientation",
+  "image-rendering",
+  "image-resolution",
+  "ime-mode",
+  "initial-letter",
+  "initial-letter-align",
+  "inline-size",
+  "inset",
+  "inset-area",
+  "inset-block",
+  "inset-block-end",
+  "inset-block-start",
+  "inset-inline",
+  "inset-inline-end",
+  "inset-inline-start",
+  "isolation",
+  "justify-content",
+  "justify-items",
+  "justify-self",
+  "kerning",
+  "left",
+  "letter-spacing",
+  "lighting-color",
+  "line-break",
+  "line-height",
+  "line-height-step",
+  "list-style",
+  "list-style-image",
+  "list-style-position",
+  "list-style-type",
+  "margin",
+  "margin-block",
+  "margin-block-end",
+  "margin-block-start",
+  "margin-bottom",
+  "margin-inline",
+  "margin-inline-end",
+  "margin-inline-start",
+  "margin-left",
+  "margin-right",
+  "margin-top",
+  "margin-trim",
+  "marker",
+  "marker-end",
+  "marker-mid",
+  "marker-start",
+  "marks",
+  "mask",
+  "mask-border",
+  "mask-border-mode",
+  "mask-border-outset",
+  "mask-border-repeat",
+  "mask-border-slice",
+  "mask-border-source",
+  "mask-border-width",
+  "mask-clip",
+  "mask-composite",
+  "mask-image",
+  "mask-mode",
+  "mask-origin",
+  "mask-position",
+  "mask-repeat",
+  "mask-size",
+  "mask-type",
+  "masonry-auto-flow",
+  "math-depth",
+  "math-shift",
+  "math-style",
+  "max-block-size",
+  "max-height",
+  "max-inline-size",
+  "max-width",
+  "min-block-size",
+  "min-height",
+  "min-inline-size",
+  "min-width",
+  "mix-blend-mode",
+  "nav-down",
+  "nav-index",
+  "nav-left",
+  "nav-right",
+  "nav-up",
+  "none",
+  "normal",
+  "object-fit",
+  "object-position",
+  "offset",
+  "offset-anchor",
+  "offset-distance",
+  "offset-path",
+  "offset-position",
+  "offset-rotate",
+  "opacity",
+  "order",
+  "orphans",
+  "outline",
+  "outline-color",
+  "outline-offset",
+  "outline-style",
+  "outline-width",
+  "overflow",
+  "overflow-anchor",
+  "overflow-block",
+  "overflow-clip-margin",
+  "overflow-inline",
+  "overflow-wrap",
+  "overflow-x",
+  "overflow-y",
+  "overlay",
+  "overscroll-behavior",
+  "overscroll-behavior-block",
+  "overscroll-behavior-inline",
+  "overscroll-behavior-x",
+  "overscroll-behavior-y",
+  "padding",
+  "padding-block",
+  "padding-block-end",
+  "padding-block-start",
+  "padding-bottom",
+  "padding-inline",
+  "padding-inline-end",
+  "padding-inline-start",
+  "padding-left",
+  "padding-right",
+  "padding-top",
+  "page",
+  "page-break-after",
+  "page-break-before",
+  "page-break-inside",
+  "paint-order",
+  "pause",
+  "pause-after",
+  "pause-before",
+  "perspective",
+  "perspective-origin",
+  "place-content",
+  "place-items",
+  "place-self",
+  "pointer-events",
+  "position",
+  "position-anchor",
+  "position-visibility",
+  "print-color-adjust",
+  "quotes",
+  "r",
+  "resize",
+  "rest",
+  "rest-after",
+  "rest-before",
+  "right",
+  "rotate",
+  "row-gap",
+  "ruby-align",
+  "ruby-position",
+  "scale",
+  "scroll-behavior",
+  "scroll-margin",
+  "scroll-margin-block",
+  "scroll-margin-block-end",
+  "scroll-margin-block-start",
+  "scroll-margin-bottom",
+  "scroll-margin-inline",
+  "scroll-margin-inline-end",
+  "scroll-margin-inline-start",
+  "scroll-margin-left",
+  "scroll-margin-right",
+  "scroll-margin-top",
+  "scroll-padding",
+  "scroll-padding-block",
+  "scroll-padding-block-end",
+  "scroll-padding-block-start",
+  "scroll-padding-bottom",
+  "scroll-padding-inline",
+  "scroll-padding-inline-end",
+  "scroll-padding-inline-start",
+  "scroll-padding-left",
+  "scroll-padding-right",
+  "scroll-padding-top",
+  "scroll-snap-align",
+  "scroll-snap-stop",
+  "scroll-snap-type",
+  "scroll-timeline",
+  "scroll-timeline-axis",
+  "scroll-timeline-name",
+  "scrollbar-color",
+  "scrollbar-gutter",
+  "scrollbar-width",
+  "shape-image-threshold",
+  "shape-margin",
+  "shape-outside",
+  "shape-rendering",
+  "speak",
+  "speak-as",
+  "src",
+  // @font-face
+  "stop-color",
+  "stop-opacity",
+  "stroke",
+  "stroke-dasharray",
+  "stroke-dashoffset",
+  "stroke-linecap",
+  "stroke-linejoin",
+  "stroke-miterlimit",
+  "stroke-opacity",
+  "stroke-width",
+  "tab-size",
+  "table-layout",
+  "text-align",
+  "text-align-all",
+  "text-align-last",
+  "text-anchor",
+  "text-combine-upright",
+  "text-decoration",
+  "text-decoration-color",
+  "text-decoration-line",
+  "text-decoration-skip",
+  "text-decoration-skip-ink",
+  "text-decoration-style",
+  "text-decoration-thickness",
+  "text-emphasis",
+  "text-emphasis-color",
+  "text-emphasis-position",
+  "text-emphasis-style",
+  "text-indent",
+  "text-justify",
+  "text-orientation",
+  "text-overflow",
+  "text-rendering",
+  "text-shadow",
+  "text-size-adjust",
+  "text-transform",
+  "text-underline-offset",
+  "text-underline-position",
+  "text-wrap",
+  "text-wrap-mode",
+  "text-wrap-style",
+  "timeline-scope",
+  "top",
+  "touch-action",
+  "transform",
+  "transform-box",
+  "transform-origin",
+  "transform-style",
+  "transition",
+  "transition-behavior",
+  "transition-delay",
+  "transition-duration",
+  "transition-property",
+  "transition-timing-function",
+  "translate",
+  "unicode-bidi",
+  "unicode-range",
+  "user-modify",
+  "user-select",
+  "vector-effect",
+  "vertical-align",
+  "view-timeline",
+  "view-timeline-axis",
+  "view-timeline-inset",
+  "view-timeline-name",
+  "view-transition-name",
+  "visibility",
+  "voice-balance",
+  "voice-duration",
+  "voice-family",
+  "voice-pitch",
+  "voice-range",
+  "voice-rate",
+  "voice-stress",
+  "voice-volume",
+  "white-space",
+  "white-space-collapse",
+  "widows",
+  "width",
+  "will-change",
+  "word-break",
+  "word-spacing",
+  "word-wrap",
+  "writing-mode",
+  "x",
+  "y",
+  "z-index",
+  "zoom"
+].sort().reverse();
+function stylus(hljs) {
+  const modes = MODES4(hljs);
+  const AT_MODIFIERS = "and or not only";
+  const VARIABLE2 = {
+    className: "variable",
+    begin: "\\$" + hljs.IDENT_RE
+  };
+  const AT_KEYWORDS = [
+    "charset",
+    "css",
+    "debug",
+    "extend",
+    "font-face",
+    "for",
+    "import",
+    "include",
+    "keyframes",
+    "media",
+    "mixin",
+    "page",
+    "warn",
+    "while"
+  ];
+  const LOOKAHEAD_TAG_END = "(?=[.\\s\\n[:,(])";
+  const ILLEGAL = [
+    "\\?",
+    "(\\bReturn\\b)",
+    // monkey
+    "(\\bEnd\\b)",
+    // monkey
+    "(\\bend\\b)",
+    // vbscript
+    "(\\bdef\\b)",
+    // gradle
+    ";",
+    // a whole lot of languages
+    "#\\s",
+    // markdown
+    "\\*\\s",
+    // markdown
+    "===\\s",
+    // markdown
+    "\\|",
+    "%"
+    // prolog
+  ];
+  return {
+    name: "Stylus",
+    aliases: ["styl"],
+    case_insensitive: false,
+    keywords: "if else for in",
+    illegal: "(" + ILLEGAL.join("|") + ")",
+    contains: [
+      // strings
+      hljs.QUOTE_STRING_MODE,
+      hljs.APOS_STRING_MODE,
+      // comments
+      hljs.C_LINE_COMMENT_MODE,
+      hljs.C_BLOCK_COMMENT_MODE,
+      // hex colors
+      modes.HEXCOLOR,
+      // class tag
+      {
+        begin: "\\.[a-zA-Z][a-zA-Z0-9_-]*" + LOOKAHEAD_TAG_END,
+        className: "selector-class"
+      },
+      // id tag
+      {
+        begin: "#[a-zA-Z][a-zA-Z0-9_-]*" + LOOKAHEAD_TAG_END,
+        className: "selector-id"
+      },
+      // tags
+      {
+        begin: "\\b(" + TAGS4.join("|") + ")" + LOOKAHEAD_TAG_END,
+        className: "selector-tag"
+      },
+      // psuedo selectors
+      {
+        className: "selector-pseudo",
+        begin: "&?:(" + PSEUDO_CLASSES4.join("|") + ")" + LOOKAHEAD_TAG_END
+      },
+      {
+        className: "selector-pseudo",
+        begin: "&?:(:)?(" + PSEUDO_ELEMENTS4.join("|") + ")" + LOOKAHEAD_TAG_END
+      },
+      modes.ATTRIBUTE_SELECTOR_MODE,
+      {
+        className: "keyword",
+        begin: /@media/,
+        starts: {
+          end: /[{;}]/,
+          keywords: {
+            $pattern: /[a-z-]+/,
+            keyword: AT_MODIFIERS,
+            attribute: MEDIA_FEATURES4.join(" ")
+          },
+          contains: [modes.CSS_NUMBER_MODE]
+        }
+      },
+      // @ keywords
+      {
+        className: "keyword",
+        begin: "@((-(o|moz|ms|webkit)-)?(" + AT_KEYWORDS.join("|") + "))\\b"
+      },
+      // variables
+      VARIABLE2,
+      // dimension
+      modes.CSS_NUMBER_MODE,
+      // functions
+      //  - only from beginning of line + whitespace
+      {
+        className: "function",
+        begin: "^[a-zA-Z][a-zA-Z0-9_-]*\\(.*\\)",
+        illegal: "[\\n]",
+        returnBegin: true,
+        contains: [
+          {
+            className: "title",
+            begin: "\\b[a-zA-Z][a-zA-Z0-9_-]*"
+          },
+          {
+            className: "params",
+            begin: /\(/,
+            end: /\)/,
+            contains: [
+              modes.HEXCOLOR,
+              VARIABLE2,
+              hljs.APOS_STRING_MODE,
+              modes.CSS_NUMBER_MODE,
+              modes.UNICODE_RANGE,
+              hljs.QUOTE_STRING_MODE
+            ]
+          }
+        ]
+      },
+      // css variables
+      modes.CSS_VARIABLE,
+      // attributes
+      //  - only from beginning of line + whitespace
+      //  - must have whitespace after it
+      {
+        className: "attribute",
+        begin: "\\b(" + ATTRIBUTES4.join("|") + ")\\b",
+        starts: {
+          // value container
+          end: /;|$/,
+          contains: [
+            modes.HEXCOLOR,
+            VARIABLE2,
+            hljs.APOS_STRING_MODE,
+            hljs.QUOTE_STRING_MODE,
+            modes.CSS_NUMBER_MODE,
+            hljs.C_BLOCK_COMMENT_MODE,
+            modes.IMPORTANT,
+            modes.FUNCTION_DISPATCH
+          ],
+          illegal: /\./,
+          relevance: 0
+        }
+      },
+      modes.FUNCTION_DISPATCH
+    ]
+  };
+}
+
+// es/languages/swift.js
+function source2(re) {
+  if (!re) return null;
+  if (typeof re === "string") return re;
+  return re.source;
+}
+function lookahead2(re) {
+  return concat2("(?=", re, ")");
+}
+function concat2(...args) {
+  const joined = args.map((x) => source2(x)).join("");
+  return joined;
+}
+function stripOptionsFromArgs2(args) {
+  const opts = args[args.length - 1];
+  if (typeof opts === "object" && opts.constructor === Object) {
+    args.splice(args.length - 1, 1);
+    return opts;
+  } else {
+    return {};
+  }
+}
+function either2(...args) {
+  const opts = stripOptionsFromArgs2(args);
+  const joined = "(" + (opts.capture ? "" : "?:") + args.map((x) => source2(x)).join("|") + ")";
+  return joined;
+}
+new RegExp(either2(
+  /\[(?:[^\\\]]|\\.)*\]/,
+  // a character class, inside which ( and \ lose their meaning
+  /\(\?<(?![=!])[^>]+>/,
+  // a named capture group `(?<name>` (not a lookbehind `(?<=` / `(?<!`)
+  /\(\?'[^']+'/,
+  // a named capture group `(?'name'`
+  /\(\??/,
+  // an opening parenthesis, capturing or non-capturing / lookahead
+  /\\([1-9][0-9]*)/,
+  // a backreference like `\1`
+  /\\./
+  // any other escape sequence
+));
+var keywordWrapper = (keyword) => concat2(
+  /\b/,
+  keyword,
+  /\w$/.test(keyword) ? /\b/ : /\B/
+);
+var dotKeywords = [
+  "Protocol",
+  // contextual
+  "Type"
+  // contextual
+].map(keywordWrapper);
+var optionalDotKeywords = [
+  "init",
+  "self"
+].map(keywordWrapper);
+var keywordTypes = [
+  "Any",
+  "Self"
+];
+var keywords = [
+  // strings below will be fed into the regular `keywords` engine while regex
+  // will result in additional modes being created to scan for those keywords to
+  // avoid conflicts with other rules
+  "actor",
+  "any",
+  // contextual
+  "associatedtype",
+  "async",
+  "await",
+  /as\?/,
+  // operator
+  /as!/,
+  // operator
+  "as",
+  // operator
+  "borrowing",
+  // contextual
+  "break",
+  "case",
+  "catch",
+  "class",
+  "consume",
+  // contextual
+  "consuming",
+  // contextual
+  "continue",
+  "convenience",
+  // contextual
+  "copy",
+  // contextual
+  "default",
+  "defer",
+  "deinit",
+  "didSet",
+  // contextual
+  "distributed",
+  "do",
+  "dynamic",
+  // contextual
+  "each",
+  "else",
+  "enum",
+  "extension",
+  "fallthrough",
+  /fileprivate\(set\)/,
+  "fileprivate",
+  "final",
+  // contextual
+  "for",
+  "func",
+  "get",
+  // contextual
+  "guard",
+  "if",
+  "import",
+  "indirect",
+  // contextual
+  "infix",
+  // contextual
+  /init\?/,
+  /init!/,
+  "inout",
+  /internal\(set\)/,
+  "internal",
+  "in",
+  "is",
+  // operator
+  "isolated",
+  // contextual
+  "nonisolated",
+  // contextual
+  "lazy",
+  // contextual
+  "let",
+  "macro",
+  "mutating",
+  // contextual
+  "nonmutating",
+  // contextual
+  /open\(set\)/,
+  // contextual
+  "open",
+  // contextual
+  "operator",
+  "optional",
+  // contextual
+  "override",
+  // contextual
+  "package",
+  "postfix",
+  // contextual
+  "precedencegroup",
+  "prefix",
+  // contextual
+  /private\(set\)/,
+  "private",
+  "protocol",
+  /public\(set\)/,
+  "public",
+  "repeat",
+  "required",
+  // contextual
+  "rethrows",
+  "return",
+  "set",
+  // contextual
+  "some",
+  // contextual
+  "static",
+  "struct",
+  "subscript",
+  "super",
+  "switch",
+  "throws",
+  "throw",
+  /try\?/,
+  // operator
+  /try!/,
+  // operator
+  "try",
+  // operator
+  "typealias",
+  /unowned\(safe\)/,
+  // contextual
+  /unowned\(unsafe\)/,
+  // contextual
+  "unowned",
+  // contextual
+  "var",
+  "weak",
+  // contextual
+  "where",
+  "while",
+  "willSet"
+  // contextual
+];
+var literals = [
+  "false",
+  "nil",
+  "true"
+];
+var precedencegroupKeywords = [
+  "assignment",
+  "associativity",
+  "higherThan",
+  "left",
+  "lowerThan",
+  "none",
+  "right"
+];
+var numberSignKeywords = [
+  "#colorLiteral",
+  "#column",
+  "#dsohandle",
+  "#else",
+  "#elseif",
+  "#endif",
+  "#error",
+  "#file",
+  "#fileID",
+  "#fileLiteral",
+  "#filePath",
+  "#function",
+  "#if",
+  "#imageLiteral",
+  "#keyPath",
+  "#line",
+  "#selector",
+  "#sourceLocation",
+  "#warning"
+];
+var builtIns = [
+  "abs",
+  "all",
+  "any",
+  "assert",
+  "assertionFailure",
+  "debugPrint",
+  "dump",
+  "fatalError",
+  "getVaList",
+  "isKnownUniquelyReferenced",
+  "max",
+  "min",
+  "numericCast",
+  "pointwiseMax",
+  "pointwiseMin",
+  "precondition",
+  "preconditionFailure",
+  "print",
+  "readLine",
+  "repeatElement",
+  "sequence",
+  "stride",
+  "swap",
+  "swift_unboxFromSwiftValueWithType",
+  "transcode",
+  "type",
+  "unsafeBitCast",
+  "unsafeDowncast",
+  "withExtendedLifetime",
+  "withUnsafeMutablePointer",
+  "withUnsafePointer",
+  "withVaList",
+  "withoutActuallyEscaping",
+  "zip"
+];
+var operatorHead = either2(
+  /[/=\-+!*%<>&|^~?]/,
+  /[\u00A1-\u00A7]/,
+  /[\u00A9\u00AB]/,
+  /[\u00AC\u00AE]/,
+  /[\u00B0\u00B1]/,
+  /[\u00B6\u00BB\u00BF\u00D7\u00F7]/,
+  /[\u2016-\u2017]/,
+  /[\u2020-\u2027]/,
+  /[\u2030-\u203E]/,
+  /[\u2041-\u2053]/,
+  /[\u2055-\u205E]/,
+  /[\u2190-\u23FF]/,
+  /[\u2500-\u2775]/,
+  /[\u2794-\u2BFF]/,
+  /[\u2E00-\u2E7F]/,
+  /[\u3001-\u3003]/,
+  /[\u3008-\u3020]/,
+  /[\u3030]/
+);
+var operatorCharacter = either2(
+  operatorHead,
+  /[\u0300-\u036F]/,
+  /[\u1DC0-\u1DFF]/,
+  /[\u20D0-\u20FF]/,
+  /[\uFE00-\uFE0F]/,
+  /[\uFE20-\uFE2F]/
+  // TODO: The following characters are also allowed, but the regex isn't supported yet.
+  // /[\u{E0100}-\u{E01EF}]/u
+);
+var operator = concat2(operatorHead, operatorCharacter, "*");
+var identifierHead = either2(
+  /[a-zA-Z_]/,
+  /[\u00A8\u00AA\u00AD\u00AF\u00B2-\u00B5\u00B7-\u00BA]/,
+  /[\u00BC-\u00BE\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u00FF]/,
+  /[\u0100-\u02FF\u0370-\u167F\u1681-\u180D\u180F-\u1DBF]/,
+  /[\u1E00-\u1FFF]/,
+  /[\u200B-\u200D\u202A-\u202E\u203F-\u2040\u2054\u2060-\u206F]/,
+  /[\u2070-\u20CF\u2100-\u218F\u2460-\u24FF\u2776-\u2793]/,
+  /[\u2C00-\u2DFF\u2E80-\u2FFF]/,
+  /[\u3004-\u3007\u3021-\u302F\u3031-\u303F\u3040-\uD7FF]/,
+  /[\uF900-\uFD3D\uFD40-\uFDCF\uFDF0-\uFE1F\uFE30-\uFE44]/,
+  /[\uFE47-\uFEFE\uFF00-\uFFFD]/
+  // Should be /[\uFE47-\uFFFD]/, but we have to exclude FEFF.
+  // The following characters are also allowed, but the regexes aren't supported yet.
+  // /[\u{10000}-\u{1FFFD}\u{20000-\u{2FFFD}\u{30000}-\u{3FFFD}\u{40000}-\u{4FFFD}]/u,
+  // /[\u{50000}-\u{5FFFD}\u{60000-\u{6FFFD}\u{70000}-\u{7FFFD}\u{80000}-\u{8FFFD}]/u,
+  // /[\u{90000}-\u{9FFFD}\u{A0000-\u{AFFFD}\u{B0000}-\u{BFFFD}\u{C0000}-\u{CFFFD}]/u,
+  // /[\u{D0000}-\u{DFFFD}\u{E0000-\u{EFFFD}]/u
+);
+var identifierCharacter = either2(
+  identifierHead,
+  /\d/,
+  /[\u0300-\u036F\u1DC0-\u1DFF\u20D0-\u20FF\uFE20-\uFE2F]/
+);
+var identifier = concat2(identifierHead, identifierCharacter, "*");
+var typeIdentifier = concat2(/[A-Z]/, identifierCharacter, "*");
+var keywordAttributes = [
+  "attached",
+  "autoclosure",
+  concat2(/convention\(/, either2("swift", "block", "c"), /\)/),
+  "discardableResult",
+  "dynamicCallable",
+  "dynamicMemberLookup",
+  "escaping",
+  "freestanding",
+  "frozen",
+  "GKInspectable",
+  "IBAction",
+  "IBDesignable",
+  "IBInspectable",
+  "IBOutlet",
+  "IBSegueAction",
+  "inlinable",
+  "main",
+  "nonobjc",
+  "NSApplicationMain",
+  "NSCopying",
+  "NSManaged",
+  concat2(/objc\(/, identifier, /\)/),
+  "objc",
+  "objcMembers",
+  "propertyWrapper",
+  "requires_stored_property_inits",
+  "resultBuilder",
+  "Sendable",
+  "testable",
+  "UIApplicationMain",
+  "unchecked",
+  "unknown",
+  "usableFromInline",
+  "warn_unqualified_access"
+];
+var availabilityKeywords = [
+  "iOS",
+  "iOSApplicationExtension",
+  "macOS",
+  "macOSApplicationExtension",
+  "macCatalyst",
+  "macCatalystApplicationExtension",
+  "watchOS",
+  "watchOSApplicationExtension",
+  "tvOS",
+  "tvOSApplicationExtension",
+  "swift"
+];
+function swift(hljs) {
+  const WHITESPACE = {
+    match: /\s+/,
+    relevance: 0
+  };
+  const BLOCK_COMMENT = hljs.COMMENT(
+    "/\\*",
+    "\\*/",
+    { contains: ["self"] }
+  );
+  const COMMENTS = [
+    hljs.C_LINE_COMMENT_MODE,
+    BLOCK_COMMENT
+  ];
+  const DOT_KEYWORD = {
+    match: [
+      /\./,
+      either2(...dotKeywords, ...optionalDotKeywords)
+    ],
+    className: { 2: "keyword" }
+  };
+  const KEYWORD_GUARD = {
+    // Consume .keyword to prevent highlighting properties and methods as keywords.
+    match: concat2(/\./, either2(...keywords)),
+    relevance: 0
+  };
+  const PLAIN_KEYWORDS = keywords.filter((kw) => typeof kw === "string").concat(["_|0"]);
+  const REGEX_KEYWORDS = keywords.filter((kw) => typeof kw !== "string").concat(keywordTypes).map(keywordWrapper);
+  const KEYWORD = { variants: [
+    {
+      className: "keyword",
+      match: either2(...REGEX_KEYWORDS, ...optionalDotKeywords)
+    }
+  ] };
+  const KEYWORDS5 = {
+    $pattern: either2(
+      /\b\w+/,
+      // regular keywords
+      /#\w+/
+      // number keywords
+    ),
+    keyword: PLAIN_KEYWORDS.concat(numberSignKeywords),
+    literal: literals
+  };
+  const KEYWORD_MODES = [
+    DOT_KEYWORD,
+    KEYWORD_GUARD,
+    KEYWORD
+  ];
+  const BUILT_IN_GUARD = {
+    // Consume .built_in to prevent highlighting properties and methods.
+    match: concat2(/\./, either2(...builtIns)),
+    relevance: 0
+  };
+  const BUILT_IN = {
+    className: "built_in",
+    match: concat2(/\b/, either2(...builtIns), /(?=\()/)
+  };
+  const BUILT_INS5 = [
+    BUILT_IN_GUARD,
+    BUILT_IN
+  ];
+  const OPERATOR_GUARD = {
+    // Prevent -> from being highlighting as an operator.
+    match: /->/,
+    relevance: 0
+  };
+  const OPERATOR = {
+    className: "operator",
+    relevance: 0,
+    variants: [
+      { match: operator },
+      {
+        // dot-operator: only operators that start with a dot are allowed to use dots as
+        // characters (..., ...<, .*, etc). So there rule here is: a dot followed by one or more
+        // characters that may also include dots.
+        match: `\\.(\\.|${operatorCharacter})+`
+      }
+    ]
+  };
+  const OPERATORS = [
+    OPERATOR_GUARD,
+    OPERATOR
+  ];
+  const decimalDigits4 = "([0-9]_*)+";
+  const hexDigits4 = "([0-9a-fA-F]_*)+";
+  const NUMBER = {
+    className: "number",
+    relevance: 0,
+    variants: [
+      // decimal floating-point-literal (subsumes decimal-literal)
+      { match: `\\b(${decimalDigits4})(\\.(${decimalDigits4}))?([eE][+-]?(${decimalDigits4}))?\\b` },
+      // hexadecimal floating-point-literal (subsumes hexadecimal-literal)
+      { match: `\\b0x(${hexDigits4})(\\.(${hexDigits4}))?([pP][+-]?(${decimalDigits4}))?\\b` },
+      // octal-literal
+      { match: /\b0o([0-7]_*)+\b/ },
+      // binary-literal
+      { match: /\b0b([01]_*)+\b/ }
+    ]
+  };
+  const ESCAPED_CHARACTER = (rawDelimiter = "") => ({
+    className: "subst",
+    variants: [
+      { match: concat2(/\\/, rawDelimiter, /[0\\tnr"']/) },
+      { match: concat2(/\\/, rawDelimiter, /u\{[0-9a-fA-F]{1,8}\}/) }
+    ]
+  });
+  const ESCAPED_NEWLINE = (rawDelimiter = "") => ({
+    className: "subst",
+    match: concat2(/\\/, rawDelimiter, /[\t ]*(?:[\r\n]|\r\n)/)
+  });
+  const INTERPOLATION = (rawDelimiter = "") => ({
+    className: "subst",
+    label: "interpol",
+    begin: concat2(/\\/, rawDelimiter, /\(/),
+    end: /\)/
+  });
+  const MULTILINE_STRING = (rawDelimiter = "") => ({
+    begin: concat2(rawDelimiter, /"""/),
+    end: concat2(/"""/, rawDelimiter),
+    contains: [
+      ESCAPED_CHARACTER(rawDelimiter),
+      ESCAPED_NEWLINE(rawDelimiter),
+      INTERPOLATION(rawDelimiter)
+    ]
+  });
+  const SINGLE_LINE_STRING = (rawDelimiter = "") => ({
+    begin: concat2(rawDelimiter, /"/),
+    end: concat2(/"/, rawDelimiter),
+    contains: [
+      ESCAPED_CHARACTER(rawDelimiter),
+      INTERPOLATION(rawDelimiter)
+    ]
+  });
+  const STRING = {
+    className: "string",
+    variants: [
+      MULTILINE_STRING(),
+      MULTILINE_STRING("#"),
+      MULTILINE_STRING("##"),
+      MULTILINE_STRING("###"),
+      SINGLE_LINE_STRING(),
+      SINGLE_LINE_STRING("#"),
+      SINGLE_LINE_STRING("##"),
+      SINGLE_LINE_STRING("###")
+    ]
+  };
+  const REGEXP_CONTENTS = [
+    hljs.BACKSLASH_ESCAPE,
+    {
+      begin: /\[/,
+      end: /\]/,
+      relevance: 0,
+      contains: [hljs.BACKSLASH_ESCAPE]
+    }
+  ];
+  const BARE_REGEXP_LITERAL = {
+    begin: /\/[^\s](?=[^/\n]*\/)/,
+    end: /\//,
+    contains: REGEXP_CONTENTS
+  };
+  const EXTENDED_REGEXP_LITERAL = (rawDelimiter) => {
+    const begin = concat2(rawDelimiter, /\//);
+    const end = concat2(/\//, rawDelimiter);
+    return {
+      begin,
+      end,
+      contains: [
+        ...REGEXP_CONTENTS,
+        {
+          scope: "comment",
+          begin: `#(?!.*${end})`,
+          end: /$/
+        }
+      ]
+    };
+  };
+  const REGEXP = {
+    scope: "regexp",
+    variants: [
+      EXTENDED_REGEXP_LITERAL("###"),
+      EXTENDED_REGEXP_LITERAL("##"),
+      EXTENDED_REGEXP_LITERAL("#"),
+      BARE_REGEXP_LITERAL
+    ]
+  };
+  const QUOTED_IDENTIFIER = { match: concat2(/`/, identifier, /`/) };
+  const IMPLICIT_PARAMETER = {
+    className: "variable",
+    match: /\$\d+/
+  };
+  const PROPERTY_WRAPPER_PROJECTION = {
+    className: "variable",
+    match: `\\$${identifierCharacter}+`
+  };
+  const IDENTIFIERS = [
+    QUOTED_IDENTIFIER,
+    IMPLICIT_PARAMETER,
+    PROPERTY_WRAPPER_PROJECTION
+  ];
+  const AVAILABLE_ATTRIBUTE = {
+    match: /(@|#(un)?)available/,
+    scope: "keyword",
+    starts: { contains: [
+      {
+        begin: /\(/,
+        end: /\)/,
+        keywords: availabilityKeywords,
+        contains: [
+          ...OPERATORS,
+          NUMBER,
+          STRING
+        ]
+      }
+    ] }
+  };
+  const KEYWORD_ATTRIBUTE = {
+    scope: "keyword",
+    match: concat2(/@/, either2(...keywordAttributes), lookahead2(either2(/\(/, /\s+/)))
+  };
+  const USER_DEFINED_ATTRIBUTE = {
+    scope: "meta",
+    match: concat2(/@/, identifier)
+  };
+  const ATTRIBUTES5 = [
+    AVAILABLE_ATTRIBUTE,
+    KEYWORD_ATTRIBUTE,
+    USER_DEFINED_ATTRIBUTE
+  ];
+  const TYPE = {
+    match: lookahead2(/\b[A-Z]/),
+    relevance: 0,
+    contains: [
+      {
+        // Common Apple frameworks, for relevance boost
+        className: "type",
+        match: concat2(/(AV|CA|CF|CG|CI|CL|CM|CN|CT|MK|MP|MTK|MTL|NS|SCN|SK|UI|WK|XC)/, identifierCharacter, "+")
+      },
+      {
+        // Type identifier
+        className: "type",
+        match: typeIdentifier,
+        relevance: 0
+      },
+      {
+        // Optional type
+        match: /[?!]+/,
+        relevance: 0
+      },
+      {
+        // Variadic parameter
+        match: /\.\.\./,
+        relevance: 0
+      },
+      {
+        // Protocol composition
+        match: concat2(/\s+&\s+/, lookahead2(typeIdentifier)),
+        relevance: 0
+      }
+    ]
+  };
+  const GENERIC_ARGUMENTS = {
+    begin: /</,
+    end: />/,
+    keywords: KEYWORDS5,
+    contains: [
+      ...COMMENTS,
+      ...KEYWORD_MODES,
+      ...ATTRIBUTES5,
+      OPERATOR_GUARD,
+      TYPE
+    ]
+  };
+  TYPE.contains.push(GENERIC_ARGUMENTS);
+  const TUPLE_ELEMENT_NAME = {
+    match: concat2(identifier, /\s*:/),
+    keywords: "_|0",
+    relevance: 0
+  };
+  const TUPLE = {
+    begin: /\(/,
+    end: /\)/,
+    relevance: 0,
+    keywords: KEYWORDS5,
+    contains: [
+      "self",
+      TUPLE_ELEMENT_NAME,
+      ...COMMENTS,
+      REGEXP,
+      ...KEYWORD_MODES,
+      ...BUILT_INS5,
+      ...OPERATORS,
+      NUMBER,
+      STRING,
+      ...IDENTIFIERS,
+      ...ATTRIBUTES5,
+      TYPE
+    ]
+  };
+  const GENERIC_PARAMETERS = {
+    begin: /</,
+    end: />/,
+    keywords: "repeat each",
+    contains: [
+      ...COMMENTS,
+      TYPE
+    ]
+  };
+  const FUNCTION_PARAMETER_NAME = {
+    begin: either2(
+      lookahead2(concat2(identifier, /\s*:/)),
+      lookahead2(concat2(identifier, /\s+/, identifier, /\s*:/))
+    ),
+    end: /:/,
+    relevance: 0,
+    contains: [
+      {
+        className: "keyword",
+        match: /\b_\b/
+      },
+      {
+        className: "params",
+        match: identifier
+      }
+    ]
+  };
+  const FUNCTION_PARAMETERS = {
+    begin: /\(/,
+    end: /\)/,
+    keywords: KEYWORDS5,
+    contains: [
+      FUNCTION_PARAMETER_NAME,
+      ...COMMENTS,
+      ...KEYWORD_MODES,
+      ...OPERATORS,
+      NUMBER,
+      STRING,
+      ...ATTRIBUTES5,
+      TYPE,
+      TUPLE
+    ],
+    endsParent: true,
+    illegal: /["']/
+  };
+  const FUNCTION_OR_MACRO = {
+    match: [
+      /(func|macro)/,
+      /\s+/,
+      either2(QUOTED_IDENTIFIER.match, identifier, operator)
+    ],
+    className: {
+      1: "keyword",
+      3: "title.function"
+    },
+    contains: [
+      GENERIC_PARAMETERS,
+      FUNCTION_PARAMETERS,
+      WHITESPACE
+    ],
+    illegal: [
+      /\[/,
+      /%/
+    ]
+  };
+  const INIT_SUBSCRIPT = {
+    match: [
+      /\b(?:subscript|init[?!]?)/,
+      /\s*(?=[<(])/
+    ],
+    className: { 1: "keyword" },
+    contains: [
+      GENERIC_PARAMETERS,
+      FUNCTION_PARAMETERS,
+      WHITESPACE
+    ],
+    illegal: /\[|%/
+  };
+  const OPERATOR_DECLARATION = {
+    match: [
+      /operator/,
+      /\s+/,
+      operator
+    ],
+    className: {
+      1: "keyword",
+      3: "title"
+    }
+  };
+  const PRECEDENCEGROUP = {
+    begin: [
+      /precedencegroup/,
+      /\s+/,
+      typeIdentifier
+    ],
+    className: {
+      1: "keyword",
+      3: "title"
+    },
+    contains: [TYPE],
+    keywords: [
+      ...precedencegroupKeywords,
+      ...literals
+    ],
+    end: /}/
+  };
+  const CLASS_FUNC_DECLARATION = {
+    match: [
+      /class\b/,
+      /\s+/,
+      /func\b/,
+      /\s+/,
+      /\b[A-Za-z_][A-Za-z0-9_]*\b/
+    ],
+    scope: {
+      1: "keyword",
+      3: "keyword",
+      5: "title.function"
+    }
+  };
+  const CLASS_VAR_DECLARATION = {
+    match: [
+      /class\b/,
+      /\s+/,
+      /var\b/
+    ],
+    scope: {
+      1: "keyword",
+      3: "keyword"
+    }
+  };
+  const TYPE_DECLARATION = {
+    begin: [
+      /(struct|protocol|class|extension|enum|actor)/,
+      /\s+/,
+      identifier,
+      /\s*/
+    ],
+    beginScope: {
+      1: "keyword",
+      3: "title.class"
+    },
+    keywords: KEYWORDS5,
+    contains: [
+      GENERIC_PARAMETERS,
+      ...KEYWORD_MODES,
+      {
+        begin: /:/,
+        end: /\{/,
+        keywords: KEYWORDS5,
+        contains: [
+          {
+            scope: "title.class.inherited",
+            match: typeIdentifier
+          },
+          ...KEYWORD_MODES
+        ],
+        relevance: 0
+      }
+    ]
+  };
+  for (const variant of STRING.variants) {
+    const interpolation = variant.contains.find((mode) => mode.label === "interpol");
+    interpolation.keywords = KEYWORDS5;
+    const submodes = [
+      ...KEYWORD_MODES,
+      ...BUILT_INS5,
+      ...OPERATORS,
+      NUMBER,
+      STRING,
+      ...IDENTIFIERS
+    ];
+    interpolation.contains = [
+      ...submodes,
+      {
+        begin: /\(/,
+        end: /\)/,
+        contains: [
+          "self",
+          ...submodes
+        ]
+      }
+    ];
+  }
+  return {
+    name: "Swift",
+    keywords: KEYWORDS5,
+    contains: [
+      ...COMMENTS,
+      FUNCTION_OR_MACRO,
+      INIT_SUBSCRIPT,
+      CLASS_FUNC_DECLARATION,
+      CLASS_VAR_DECLARATION,
+      TYPE_DECLARATION,
+      OPERATOR_DECLARATION,
+      PRECEDENCEGROUP,
+      {
+        beginKeywords: "import",
+        end: /$/,
+        contains: [...COMMENTS],
+        relevance: 0
+      },
+      REGEXP,
+      ...KEYWORD_MODES,
+      ...BUILT_INS5,
+      ...OPERATORS,
+      NUMBER,
+      STRING,
+      ...IDENTIFIERS,
+      ...ATTRIBUTES5,
+      TYPE,
+      TUPLE
+    ]
+  };
+}
+
+// es/languages/tcl.js
+function tcl(hljs) {
+  const regex = hljs.regex;
+  const TCL_IDENT = /[a-zA-Z_][a-zA-Z0-9_]*/;
+  const NUMBER = {
+    className: "number",
+    variants: [
+      hljs.BINARY_NUMBER_MODE,
+      hljs.C_NUMBER_MODE
+    ]
+  };
+  const KEYWORDS5 = [
+    "after",
+    "append",
+    "apply",
+    "array",
+    "auto_execok",
+    "auto_import",
+    "auto_load",
+    "auto_mkindex",
+    "auto_mkindex_old",
+    "auto_qualify",
+    "auto_reset",
+    "bgerror",
+    "binary",
+    "break",
+    "catch",
+    "cd",
+    "chan",
+    "clock",
+    "close",
+    "concat",
+    "continue",
+    "dde",
+    "dict",
+    "encoding",
+    "eof",
+    "error",
+    "eval",
+    "exec",
+    "exit",
+    "expr",
+    "fblocked",
+    "fconfigure",
+    "fcopy",
+    "file",
+    "fileevent",
+    "filename",
+    "flush",
+    "for",
+    "foreach",
+    "format",
+    "gets",
+    "glob",
+    "global",
+    "history",
+    "http",
+    "if",
+    "incr",
+    "info",
+    "interp",
+    "join",
+    "lappend|10",
+    "lassign|10",
+    "lindex|10",
+    "linsert|10",
+    "list",
+    "llength|10",
+    "load",
+    "lrange|10",
+    "lrepeat|10",
+    "lreplace|10",
+    "lreverse|10",
+    "lsearch|10",
+    "lset|10",
+    "lsort|10",
+    "mathfunc",
+    "mathop",
+    "memory",
+    "msgcat",
+    "namespace",
+    "open",
+    "package",
+    "parray",
+    "pid",
+    "pkg::create",
+    "pkg_mkIndex",
+    "platform",
+    "platform::shell",
+    "proc",
+    "puts",
+    "pwd",
+    "read",
+    "refchan",
+    "regexp",
+    "registry",
+    "regsub|10",
+    "rename",
+    "return",
+    "safe",
+    "scan",
+    "seek",
+    "set",
+    "socket",
+    "source",
+    "split",
+    "string",
+    "subst",
+    "switch",
+    "tcl_endOfWord",
+    "tcl_findLibrary",
+    "tcl_startOfNextWord",
+    "tcl_startOfPreviousWord",
+    "tcl_wordBreakAfter",
+    "tcl_wordBreakBefore",
+    "tcltest",
+    "tclvars",
+    "tell",
+    "time",
+    "tm",
+    "trace",
+    "unknown",
+    "unload",
+    "unset",
+    "update",
+    "uplevel",
+    "upvar",
+    "variable",
+    "vwait",
+    "while"
+  ];
+  return {
+    name: "Tcl",
+    aliases: ["tk"],
+    keywords: KEYWORDS5,
+    contains: [
+      hljs.COMMENT(";[ \\t]*#", "$"),
+      hljs.COMMENT("^[ \\t]*#", "$"),
+      {
+        beginKeywords: "proc",
+        end: "[\\{]",
+        excludeEnd: true,
+        contains: [
+          {
+            className: "title",
+            begin: "[ \\t\\n\\r]+(::)?[a-zA-Z_]((::)?[a-zA-Z0-9_])*",
+            end: "[ \\t\\n\\r]",
+            endsWithParent: true,
+            excludeEnd: true
+          }
+        ]
+      },
+      {
+        className: "variable",
+        variants: [
+          { begin: regex.concat(
+            /\$/,
+            regex.optional(/::/),
+            TCL_IDENT,
+            "(::",
+            TCL_IDENT,
+            ")*"
+          ) },
+          {
+            begin: "\\$\\{(::)?[a-zA-Z_]((::)?[a-zA-Z0-9_])*",
+            end: "\\}",
+            contains: [NUMBER]
+          }
+        ]
+      },
+      {
+        className: "string",
+        contains: [hljs.BACKSLASH_ESCAPE],
+        variants: [hljs.inherit(hljs.QUOTE_STRING_MODE, { illegal: null })]
+      },
+      NUMBER
+    ]
+  };
+}
+
+// es/languages/vbscript.js
+function vbscript(hljs) {
+  const regex = hljs.regex;
+  const BUILT_IN_FUNCTIONS = [
+    "lcase",
+    "month",
+    "vartype",
+    "instrrev",
+    "ubound",
+    "setlocale",
+    "getobject",
+    "rgb",
+    "getref",
+    "string",
+    "weekdayname",
+    "rnd",
+    "dateadd",
+    "monthname",
+    "now",
+    "day",
+    "minute",
+    "isarray",
+    "cbool",
+    "round",
+    "formatcurrency",
+    "conversions",
+    "csng",
+    "timevalue",
+    "second",
+    "year",
+    "space",
+    "abs",
+    "clng",
+    "timeserial",
+    "fixs",
+    "len",
+    "asc",
+    "isempty",
+    "maths",
+    "dateserial",
+    "atn",
+    "timer",
+    "isobject",
+    "filter",
+    "weekday",
+    "datevalue",
+    "ccur",
+    "isdate",
+    "instr",
+    "datediff",
+    "formatdatetime",
+    "replace",
+    "isnull",
+    "right",
+    "sgn",
+    "array",
+    "snumeric",
+    "log",
+    "cdbl",
+    "hex",
+    "chr",
+    "lbound",
+    "msgbox",
+    "ucase",
+    "getlocale",
+    "cos",
+    "cdate",
+    "cbyte",
+    "rtrim",
+    "join",
+    "hour",
+    "oct",
+    "typename",
+    "trim",
+    "strcomp",
+    "int",
+    "createobject",
+    "loadpicture",
+    "tan",
+    "formatnumber",
+    "mid",
+    "split",
+    "cint",
+    "sin",
+    "datepart",
+    "ltrim",
+    "sqr",
+    "time",
+    "derived",
+    "eval",
+    "date",
+    "formatpercent",
+    "exp",
+    "inputbox",
+    "left",
+    "ascw",
+    "chrw",
+    "regexp",
+    "cstr",
+    "err"
+  ];
+  const BUILT_IN_OBJECTS = [
+    "server",
+    "response",
+    "request",
+    // take no arguments so can be called without ()
+    "scriptengine",
+    "scriptenginebuildversion",
+    "scriptengineminorversion",
+    "scriptenginemajorversion"
+  ];
+  const BUILT_IN_CALL = {
+    begin: regex.concat(regex.either(...BUILT_IN_FUNCTIONS), "\\s*\\("),
+    // relevance 0 because this is acting as a beginKeywords really
+    relevance: 0,
+    keywords: { built_in: BUILT_IN_FUNCTIONS }
+  };
+  const LITERALS5 = [
+    "true",
+    "false",
+    "null",
+    "nothing",
+    "empty"
+  ];
+  const KEYWORDS5 = [
+    "call",
+    "class",
+    "const",
+    "dim",
+    "do",
+    "loop",
+    "erase",
+    "execute",
+    "executeglobal",
+    "exit",
+    "for",
+    "each",
+    "next",
+    "function",
+    "if",
+    "then",
+    "else",
+    "on",
+    "error",
+    "option",
+    "explicit",
+    "new",
+    "private",
+    "property",
+    "let",
+    "get",
+    "public",
+    "randomize",
+    "redim",
+    "rem",
+    "select",
+    "case",
+    "set",
+    "stop",
+    "sub",
+    "while",
+    "wend",
+    "with",
+    "end",
+    "to",
+    "elseif",
+    "is",
+    "or",
+    "xor",
+    "and",
+    "not",
+    "class_initialize",
+    "class_terminate",
+    "default",
+    "preserve",
+    "in",
+    "me",
+    "byval",
+    "byref",
+    "step",
+    "resume",
+    "goto"
+  ];
+  return {
+    name: "VBScript",
+    aliases: ["vbs"],
+    case_insensitive: true,
+    keywords: {
+      keyword: KEYWORDS5,
+      built_in: BUILT_IN_OBJECTS,
+      literal: LITERALS5
+    },
+    illegal: "//",
+    contains: [
+      BUILT_IN_CALL,
+      hljs.inherit(hljs.QUOTE_STRING_MODE, { contains: [{ begin: '""' }] }),
+      hljs.COMMENT(
+        /'/,
+        /$/,
+        { relevance: 0 }
+      ),
+      hljs.C_NUMBER_MODE
+    ]
+  };
+}
+
+// es/languages/verilog.js
+function verilog(hljs) {
+  const regex = hljs.regex;
+  const KEYWORDS5 = {
+    $pattern: /\$?[\w]+(\$[\w]+)*/,
+    keyword: [
+      "accept_on",
+      "alias",
+      "always",
+      "always_comb",
+      "always_ff",
+      "always_latch",
+      "and",
+      "assert",
+      "assign",
+      "assume",
+      "automatic",
+      "before",
+      "begin",
+      "bind",
+      "bins",
+      "binsof",
+      "bit",
+      "break",
+      "buf|0",
+      "bufif0",
+      "bufif1",
+      "byte",
+      "case",
+      "casex",
+      "casez",
+      "cell",
+      "chandle",
+      "checker",
+      "class",
+      "clocking",
+      "cmos",
+      "config",
+      "const",
+      "constraint",
+      "context",
+      "continue",
+      "cover",
+      "covergroup",
+      "coverpoint",
+      "cross",
+      "deassign",
+      "default",
+      "defparam",
+      "design",
+      "disable",
+      "dist",
+      "do",
+      "edge",
+      "else",
+      "end",
+      "endcase",
+      "endchecker",
+      "endclass",
+      "endclocking",
+      "endconfig",
+      "endfunction",
+      "endgenerate",
+      "endgroup",
+      "endinterface",
+      "endmodule",
+      "endpackage",
+      "endprimitive",
+      "endprogram",
+      "endproperty",
+      "endspecify",
+      "endsequence",
+      "endtable",
+      "endtask",
+      "enum",
+      "event",
+      "eventually",
+      "expect",
+      "export",
+      "extends",
+      "extern",
+      "final",
+      "first_match",
+      "for",
+      "force",
+      "foreach",
+      "forever",
+      "fork",
+      "forkjoin",
+      "function",
+      "generate|5",
+      "genvar",
+      "global",
+      "highz0",
+      "highz1",
+      "if",
+      "iff",
+      "ifnone",
+      "ignore_bins",
+      "illegal_bins",
+      "implements",
+      "implies",
+      "import",
+      "incdir",
+      "include",
+      "initial",
+      "inout",
+      "input",
+      "inside",
+      "instance",
+      "int",
+      "integer",
+      "interconnect",
+      "interface",
+      "intersect",
+      "join",
+      "join_any",
+      "join_none",
+      "large",
+      "let",
+      "liblist",
+      "library",
+      "local",
+      "localparam",
+      "logic",
+      "longint",
+      "macromodule",
+      "matches",
+      "medium",
+      "modport",
+      "module",
+      "nand",
+      "negedge",
+      "nettype",
+      "new",
+      "nexttime",
+      "nmos",
+      "nor",
+      "noshowcancelled",
+      "not",
+      "notif0",
+      "notif1",
+      "or",
+      "output",
+      "package",
+      "packed",
+      "parameter",
+      "pmos",
+      "posedge",
+      "primitive",
+      "priority",
+      "program",
+      "property",
+      "protected",
+      "pull0",
+      "pull1",
+      "pulldown",
+      "pullup",
+      "pulsestyle_ondetect",
+      "pulsestyle_onevent",
+      "pure",
+      "rand",
+      "randc",
+      "randcase",
+      "randsequence",
+      "rcmos",
+      "real",
+      "realtime",
+      "ref",
+      "reg",
+      "reject_on",
+      "release",
+      "repeat",
+      "restrict",
+      "return",
+      "rnmos",
+      "rpmos",
+      "rtran",
+      "rtranif0",
+      "rtranif1",
+      "s_always",
+      "s_eventually",
+      "s_nexttime",
+      "s_until",
+      "s_until_with",
+      "scalared",
+      "sequence",
+      "shortint",
+      "shortreal",
+      "showcancelled",
+      "signed",
+      "small",
+      "soft",
+      "solve",
+      "specify",
+      "specparam",
+      "static",
+      "string",
+      "strong",
+      "strong0",
+      "strong1",
+      "struct",
+      "super",
+      "supply0",
+      "supply1",
+      "sync_accept_on",
+      "sync_reject_on",
+      "table",
+      "tagged",
+      "task",
+      "this",
+      "throughout",
+      "time",
+      "timeprecision",
+      "timeunit",
+      "tran",
+      "tranif0",
+      "tranif1",
+      "tri",
+      "tri0",
+      "tri1",
+      "triand",
+      "trior",
+      "trireg",
+      "type",
+      "typedef",
+      "union",
+      "unique",
+      "unique0",
+      "unsigned",
+      "until",
+      "until_with",
+      "untyped",
+      "use",
+      "uwire",
+      "var",
+      "vectored",
+      "virtual",
+      "void",
+      "wait",
+      "wait_order",
+      "wand",
+      "weak",
+      "weak0",
+      "weak1",
+      "while",
+      "wildcard",
+      "wire",
+      "with",
+      "within",
+      "wor",
+      "xnor",
+      "xor"
+    ],
+    literal: ["null"],
+    built_in: [
+      "$finish",
+      "$stop",
+      "$exit",
+      "$fatal",
+      "$error",
+      "$warning",
+      "$info",
+      "$realtime",
+      "$time",
+      "$printtimescale",
+      "$bitstoreal",
+      "$bitstoshortreal",
+      "$itor",
+      "$signed",
+      "$cast",
+      "$bits",
+      "$stime",
+      "$timeformat",
+      "$realtobits",
+      "$shortrealtobits",
+      "$rtoi",
+      "$unsigned",
+      "$asserton",
+      "$assertkill",
+      "$assertpasson",
+      "$assertfailon",
+      "$assertnonvacuouson",
+      "$assertoff",
+      "$assertcontrol",
+      "$assertpassoff",
+      "$assertfailoff",
+      "$assertvacuousoff",
+      "$isunbounded",
+      "$sampled",
+      "$fell",
+      "$changed",
+      "$past_gclk",
+      "$fell_gclk",
+      "$changed_gclk",
+      "$rising_gclk",
+      "$steady_gclk",
+      "$coverage_control",
+      "$coverage_get",
+      "$coverage_save",
+      "$set_coverage_db_name",
+      "$rose",
+      "$stable",
+      "$past",
+      "$rose_gclk",
+      "$stable_gclk",
+      "$future_gclk",
+      "$falling_gclk",
+      "$changing_gclk",
+      "$display",
+      "$coverage_get_max",
+      "$coverage_merge",
+      "$get_coverage",
+      "$load_coverage_db",
+      "$typename",
+      "$unpacked_dimensions",
+      "$left",
+      "$low",
+      "$increment",
+      "$clog2",
+      "$ln",
+      "$log10",
+      "$exp",
+      "$sqrt",
+      "$pow",
+      "$floor",
+      "$ceil",
+      "$sin",
+      "$cos",
+      "$tan",
+      "$countbits",
+      "$onehot",
+      "$isunknown",
+      "$fatal",
+      "$warning",
+      "$dimensions",
+      "$right",
+      "$high",
+      "$size",
+      "$asin",
+      "$acos",
+      "$atan",
+      "$atan2",
+      "$hypot",
+      "$sinh",
+      "$cosh",
+      "$tanh",
+      "$asinh",
+      "$acosh",
+      "$atanh",
+      "$countones",
+      "$onehot0",
+      "$error",
+      "$info",
+      "$random",
+      "$dist_chi_square",
+      "$dist_erlang",
+      "$dist_exponential",
+      "$dist_normal",
+      "$dist_poisson",
+      "$dist_t",
+      "$dist_uniform",
+      "$q_initialize",
+      "$q_remove",
+      "$q_exam",
+      "$async$and$array",
+      "$async$nand$array",
+      "$async$or$array",
+      "$async$nor$array",
+      "$sync$and$array",
+      "$sync$nand$array",
+      "$sync$or$array",
+      "$sync$nor$array",
+      "$q_add",
+      "$q_full",
+      "$psprintf",
+      "$async$and$plane",
+      "$async$nand$plane",
+      "$async$or$plane",
+      "$async$nor$plane",
+      "$sync$and$plane",
+      "$sync$nand$plane",
+      "$sync$or$plane",
+      "$sync$nor$plane",
+      "$system",
+      "$display",
+      "$displayb",
+      "$displayh",
+      "$displayo",
+      "$strobe",
+      "$strobeb",
+      "$strobeh",
+      "$strobeo",
+      "$write",
+      "$readmemb",
+      "$readmemh",
+      "$writememh",
+      "$value$plusargs",
+      "$dumpvars",
+      "$dumpon",
+      "$dumplimit",
+      "$dumpports",
+      "$dumpportson",
+      "$dumpportslimit",
+      "$writeb",
+      "$writeh",
+      "$writeo",
+      "$monitor",
+      "$monitorb",
+      "$monitorh",
+      "$monitoro",
+      "$writememb",
+      "$dumpfile",
+      "$dumpoff",
+      "$dumpall",
+      "$dumpflush",
+      "$dumpportsoff",
+      "$dumpportsall",
+      "$dumpportsflush",
+      "$fclose",
+      "$fdisplay",
+      "$fdisplayb",
+      "$fdisplayh",
+      "$fdisplayo",
+      "$fstrobe",
+      "$fstrobeb",
+      "$fstrobeh",
+      "$fstrobeo",
+      "$swrite",
+      "$swriteb",
+      "$swriteh",
+      "$swriteo",
+      "$fscanf",
+      "$fread",
+      "$fseek",
+      "$fflush",
+      "$feof",
+      "$fopen",
+      "$fwrite",
+      "$fwriteb",
+      "$fwriteh",
+      "$fwriteo",
+      "$fmonitor",
+      "$fmonitorb",
+      "$fmonitorh",
+      "$fmonitoro",
+      "$sformat",
+      "$sformatf",
+      "$fgetc",
+      "$ungetc",
+      "$fgets",
+      "$sscanf",
+      "$rewind",
+      "$ftell",
+      "$ferror"
+    ]
+  };
+  const BUILT_IN_CONSTANTS = [
+    "__FILE__",
+    "__LINE__"
+  ];
+  const DIRECTIVES = [
+    "begin_keywords",
+    "celldefine",
+    "default_nettype",
+    "default_decay_time",
+    "default_trireg_strength",
+    "define",
+    "delay_mode_distributed",
+    "delay_mode_path",
+    "delay_mode_unit",
+    "delay_mode_zero",
+    "else",
+    "elsif",
+    "end_keywords",
+    "endcelldefine",
+    "endif",
+    "ifdef",
+    "ifndef",
+    "include",
+    "line",
+    "nounconnected_drive",
+    "pragma",
+    "resetall",
+    "timescale",
+    "unconnected_drive",
+    "undef",
+    "undefineall"
+  ];
+  return {
+    name: "Verilog",
+    aliases: [
+      "v",
+      "sv",
+      "svh"
+    ],
+    case_insensitive: false,
+    keywords: KEYWORDS5,
+    contains: [
+      hljs.C_BLOCK_COMMENT_MODE,
+      hljs.C_LINE_COMMENT_MODE,
+      hljs.QUOTE_STRING_MODE,
+      {
+        scope: "number",
+        contains: [hljs.BACKSLASH_ESCAPE],
+        variants: [
+          { begin: /\b((\d+'([bhodBHOD]))[0-9xzXZa-fA-F_]+)/ },
+          { begin: /\B(('([bhodBHOD]))[0-9xzXZa-fA-F_]+)/ },
+          {
+            // decimal
+            begin: /\b[0-9][0-9_]*/,
+            relevance: 0
+          }
+        ]
+      },
+      /* parameters to instances */
+      {
+        scope: "variable",
+        variants: [
+          { begin: "#\\((?!parameter).+\\)" },
+          {
+            begin: "\\.\\w+",
+            relevance: 0
+          }
+        ]
+      },
+      {
+        scope: "variable.constant",
+        match: regex.concat(/`/, regex.either(...BUILT_IN_CONSTANTS))
+      },
+      {
+        scope: "meta",
+        begin: regex.concat(/`/, regex.either(...DIRECTIVES)),
+        end: /$|\/\/|\/\*/,
+        returnEnd: true,
+        keywords: DIRECTIVES
+      }
+    ]
+  };
+}
+
+// es/languages/vhdl.js
+function vhdl(hljs) {
+  const INTEGER_RE = "\\d(_|\\d)*";
+  const EXPONENT_RE = "[eE][-+]?" + INTEGER_RE;
+  const DECIMAL_LITERAL_RE = INTEGER_RE + "(\\." + INTEGER_RE + ")?(" + EXPONENT_RE + ")?";
+  const BASED_INTEGER_RE = "\\w+";
+  const BASED_LITERAL_RE = INTEGER_RE + "#" + BASED_INTEGER_RE + "(\\." + BASED_INTEGER_RE + ")?#(" + EXPONENT_RE + ")?";
+  const NUMBER_RE = "\\b(" + BASED_LITERAL_RE + "|" + DECIMAL_LITERAL_RE + ")";
+  const KEYWORDS5 = [
+    "abs",
+    "access",
+    "after",
+    "alias",
+    "all",
+    "and",
+    "architecture",
+    "array",
+    "assert",
+    "assume",
+    "assume_guarantee",
+    "attribute",
+    "begin",
+    "block",
+    "body",
+    "buffer",
+    "bus",
+    "case",
+    "component",
+    "configuration",
+    "constant",
+    "context",
+    "cover",
+    "disconnect",
+    "downto",
+    "default",
+    "else",
+    "elsif",
+    "end",
+    "entity",
+    "exit",
+    "fairness",
+    "file",
+    "for",
+    "force",
+    "function",
+    "generate",
+    "generic",
+    "group",
+    "guarded",
+    "if",
+    "impure",
+    "in",
+    "inertial",
+    "inout",
+    "is",
+    "label",
+    "library",
+    "linkage",
+    "literal",
+    "loop",
+    "map",
+    "mod",
+    "nand",
+    "new",
+    "next",
+    "nor",
+    "not",
+    "null",
+    "of",
+    "on",
+    "open",
+    "or",
+    "others",
+    "out",
+    "package",
+    "parameter",
+    "port",
+    "postponed",
+    "procedure",
+    "process",
+    "property",
+    "protected",
+    "pure",
+    "range",
+    "record",
+    "register",
+    "reject",
+    "release",
+    "rem",
+    "report",
+    "restrict",
+    "restrict_guarantee",
+    "return",
+    "rol",
+    "ror",
+    "select",
+    "sequence",
+    "severity",
+    "shared",
+    "signal",
+    "sla",
+    "sll",
+    "sra",
+    "srl",
+    "strong",
+    "subtype",
+    "then",
+    "to",
+    "transport",
+    "type",
+    "unaffected",
+    "units",
+    "until",
+    "use",
+    "variable",
+    "view",
+    "vmode",
+    "vprop",
+    "vunit",
+    "wait",
+    "when",
+    "while",
+    "with",
+    "xnor",
+    "xor"
+  ];
+  const BUILT_INS5 = [
+    "boolean",
+    "bit",
+    "character",
+    "integer",
+    "time",
+    "delay_length",
+    "natural",
+    "positive",
+    "string",
+    "bit_vector",
+    "file_open_kind",
+    "file_open_status",
+    "std_logic",
+    "std_logic_vector",
+    "unsigned",
+    "signed",
+    "boolean_vector",
+    "integer_vector",
+    "std_ulogic",
+    "std_ulogic_vector",
+    "unresolved_unsigned",
+    "u_unsigned",
+    "unresolved_signed",
+    "u_signed",
+    "real_vector",
+    "time_vector"
+  ];
+  const LITERALS5 = [
+    // severity_level
+    "false",
+    "true",
+    "note",
+    "warning",
+    "error",
+    "failure",
+    // textio
+    "line",
+    "text",
+    "side",
+    "width"
+  ];
+  return {
+    name: "VHDL",
+    case_insensitive: true,
+    keywords: {
+      keyword: KEYWORDS5,
+      built_in: BUILT_INS5,
+      literal: LITERALS5
+    },
+    illegal: /\{/,
+    contains: [
+      hljs.C_BLOCK_COMMENT_MODE,
+      // VHDL-2008 block commenting.
+      hljs.COMMENT("--", "$"),
+      hljs.QUOTE_STRING_MODE,
+      {
+        className: "number",
+        begin: NUMBER_RE,
+        relevance: 0
+      },
+      {
+        className: "string",
+        begin: "'(U|X|0|1|Z|W|L|H|-)'",
+        contains: [hljs.BACKSLASH_ESCAPE]
+      },
+      {
+        className: "symbol",
+        begin: "'[A-Za-z](_?[A-Za-z0-9])*",
+        contains: [hljs.BACKSLASH_ESCAPE]
+      }
+    ]
+  };
+}
+
+// es/languages/xquery.js
+function xquery(_hljs) {
+  const KEYWORDS5 = [
+    "module",
+    "schema",
+    "namespace",
+    "boundary-space",
+    "preserve",
+    "no-preserve",
+    "strip",
+    "default",
+    "collation",
+    "base-uri",
+    "ordering",
+    "context",
+    "decimal-format",
+    "decimal-separator",
+    "copy-namespaces",
+    "empty-sequence",
+    "except",
+    "exponent-separator",
+    "external",
+    "grouping-separator",
+    "inherit",
+    "no-inherit",
+    "lax",
+    "minus-sign",
+    "per-mille",
+    "percent",
+    "schema-attribute",
+    "schema-element",
+    "strict",
+    "unordered",
+    "zero-digit",
+    "declare",
+    "import",
+    "option",
+    "function",
+    "validate",
+    "variable",
+    "for",
+    "at",
+    "in",
+    "let",
+    "where",
+    "order",
+    "group",
+    "by",
+    "return",
+    "if",
+    "then",
+    "else",
+    "tumbling",
+    "sliding",
+    "window",
+    "start",
+    "when",
+    "only",
+    "end",
+    "previous",
+    "next",
+    "stable",
+    "ascending",
+    "descending",
+    "allowing",
+    "empty",
+    "greatest",
+    "least",
+    "some",
+    "every",
+    "satisfies",
+    "switch",
+    "case",
+    "typeswitch",
+    "try",
+    "catch",
+    "and",
+    "or",
+    "to",
+    "union",
+    "intersect",
+    "instance",
+    "of",
+    "treat",
+    "as",
+    "castable",
+    "cast",
+    "map",
+    "array",
+    "delete",
+    "insert",
+    "into",
+    "replace",
+    "value",
+    "rename",
+    "copy",
+    "modify",
+    "update"
+  ];
+  const TYPES5 = [
+    "item",
+    "document-node",
+    "node",
+    "attribute",
+    "document",
+    "element",
+    "comment",
+    "namespace",
+    "namespace-node",
+    "processing-instruction",
+    "text",
+    "construction",
+    "xs:anyAtomicType",
+    "xs:untypedAtomic",
+    "xs:duration",
+    "xs:time",
+    "xs:decimal",
+    "xs:float",
+    "xs:double",
+    "xs:gYearMonth",
+    "xs:gYear",
+    "xs:gMonthDay",
+    "xs:gMonth",
+    "xs:gDay",
+    "xs:boolean",
+    "xs:base64Binary",
+    "xs:hexBinary",
+    "xs:anyURI",
+    "xs:QName",
+    "xs:NOTATION",
+    "xs:dateTime",
+    "xs:dateTimeStamp",
+    "xs:date",
+    "xs:string",
+    "xs:normalizedString",
+    "xs:token",
+    "xs:language",
+    "xs:NMTOKEN",
+    "xs:Name",
+    "xs:NCName",
+    "xs:ID",
+    "xs:IDREF",
+    "xs:ENTITY",
+    "xs:integer",
+    "xs:nonPositiveInteger",
+    "xs:negativeInteger",
+    "xs:long",
+    "xs:int",
+    "xs:short",
+    "xs:byte",
+    "xs:nonNegativeInteger",
+    "xs:unisignedLong",
+    "xs:unsignedInt",
+    "xs:unsignedShort",
+    "xs:unsignedByte",
+    "xs:positiveInteger",
+    "xs:yearMonthDuration",
+    "xs:dayTimeDuration"
+  ];
+  const LITERALS5 = [
+    "eq",
+    "ne",
+    "lt",
+    "le",
+    "gt",
+    "ge",
+    "is",
+    "self::",
+    "child::",
+    "descendant::",
+    "descendant-or-self::",
+    "attribute::",
+    "following::",
+    "following-sibling::",
+    "parent::",
+    "ancestor::",
+    "ancestor-or-self::",
+    "preceding::",
+    "preceding-sibling::",
+    "NaN"
+  ];
+  const BUILT_IN = {
+    className: "built_in",
+    variants: [
+      {
+        begin: /\barray:/,
+        end: /(?:append|filter|flatten|fold-(?:left|right)|for-each(?:-pair)?|get|head|insert-before|join|put|remove|reverse|size|sort|subarray|tail)\b/
+      },
+      {
+        begin: /\bmap:/,
+        end: /(?:contains|entry|find|for-each|get|keys|merge|put|remove|size)\b/
+      },
+      {
+        begin: /\bmath:/,
+        end: /(?:a(?:cos|sin|tan[2]?)|cos|exp(?:10)?|log(?:10)?|pi|pow|sin|sqrt|tan)\b/
+      },
+      {
+        begin: /\bop:/,
+        end: /\(/,
+        excludeEnd: true
+      },
+      {
+        begin: /\bfn:/,
+        end: /\(/,
+        excludeEnd: true
+      },
+      // do not highlight inbuilt strings as variable or xml element names
+      { begin: /[^</$:'"-]\b(?:abs|accumulator-(?:after|before)|adjust-(?:date(?:Time)?|time)-to-timezone|analyze-string|apply|available-(?:environment-variables|system-properties)|avg|base-uri|boolean|ceiling|codepoints?-(?:equal|to-string)|collation-key|collection|compare|concat|contains(?:-token)?|copy-of|count|current(?:-)?(?:date(?:Time)?|time|group(?:ing-key)?|output-uri|merge-(?:group|key))?data|dateTime|days?-from-(?:date(?:Time)?|duration)|deep-equal|default-(?:collation|language)|distinct-values|document(?:-uri)?|doc(?:-available)?|element-(?:available|with-id)|empty|encode-for-uri|ends-with|environment-variable|error|escape-html-uri|exactly-one|exists|false|filter|floor|fold-(?:left|right)|for-each(?:-pair)?|format-(?:date(?:Time)?|time|integer|number)|function-(?:arity|available|lookup|name)|generate-id|has-children|head|hours-from-(?:dateTime|duration|time)|id(?:ref)?|implicit-timezone|in-scope-prefixes|index-of|innermost|insert-before|iri-to-uri|json-(?:doc|to-xml)|key|lang|last|load-xquery-module|local-name(?:-from-QName)?|(?:lower|upper)-case|matches|max|minutes-from-(?:dateTime|duration|time)|min|months?-from-(?:date(?:Time)?|duration)|name(?:space-uri-?(?:for-prefix|from-QName)?)?|nilled|node-name|normalize-(?:space|unicode)|not|number|one-or-more|outermost|parse-(?:ietf-date|json)|path|position|(?:prefix-from-)?QName|random-number-generator|regex-group|remove|replace|resolve-(?:QName|uri)|reverse|root|round(?:-half-to-even)?|seconds-from-(?:dateTime|duration|time)|snapshot|sort|starts-with|static-base-uri|stream-available|string-?(?:join|length|to-codepoints)?|subsequence|substring-?(?:after|before)?|sum|system-property|tail|timezone-from-(?:date(?:Time)?|time)|tokenize|trace|trans(?:form|late)|true|type-available|unordered|unparsed-(?:entity|text)?-?(?:public-id|uri|available|lines)?|uri-collection|xml-to-json|years?-from-(?:date(?:Time)?|duration)|zero-or-one)\b/ },
+      {
+        begin: /\blocal:/,
+        end: /\(/,
+        excludeEnd: true
+      },
+      {
+        begin: /\bzip:/,
+        end: /(?:zip-file|(?:xml|html|text|binary)-entry| (?:update-)?entries)\b/
+      },
+      {
+        begin: /\b(?:util|db|functx|app|xdmp|xmldb):/,
+        end: /\(/,
+        excludeEnd: true
+      }
+    ]
+  };
+  const TITLE = {
+    className: "title",
+    begin: /\bxquery version "[13]\.[01]"\s?(?:encoding ".+")?/,
+    end: /;/
+  };
+  const VAR = {
+    className: "variable",
+    begin: /[$][\w\-:]+/
+  };
+  const NUMBER = {
+    className: "number",
+    begin: /(\b0[0-7_]+)|(\b0x[0-9a-fA-F_]+)|(\b[1-9][0-9_]*(\.[0-9_]+)?)|[0_]\b/,
+    relevance: 0
+  };
+  const STRING = {
+    className: "string",
+    variants: [
+      {
+        begin: /"/,
+        end: /"/,
+        contains: [
+          {
+            begin: /""/,
+            relevance: 0
+          }
+        ]
+      },
+      {
+        begin: /'/,
+        end: /'/,
+        contains: [
+          {
+            begin: /''/,
+            relevance: 0
+          }
+        ]
+      }
+    ]
+  };
+  const ANNOTATION = {
+    className: "meta",
+    begin: /%[\w\-:]+/
+  };
+  const COMMENT = {
+    className: "comment",
+    begin: /\(:/,
+    end: /:\)/,
+    relevance: 10,
+    contains: [
+      {
+        className: "doctag",
+        begin: /@\w+/
+      }
+    ]
+  };
+  const COMPUTED = {
+    beginKeywords: "element attribute comment document processing-instruction",
+    end: /\{/,
+    excludeEnd: true
+  };
+  const DIRECT = {
+    begin: /<([\w._:-]+)(\s+\S*=('|").*('|"))?>/,
+    end: /(\/[\w._:-]+>)/,
+    subLanguage: "xml",
+    contains: [
+      {
+        begin: /\{/,
+        end: /\}/,
+        subLanguage: "xquery"
+      },
+      "self"
+    ]
+  };
+  const CONTAINS = [
+    VAR,
+    BUILT_IN,
+    STRING,
+    NUMBER,
+    COMMENT,
+    ANNOTATION,
+    TITLE,
+    COMPUTED,
+    DIRECT
+  ];
+  return {
+    name: "XQuery",
+    aliases: [
+      "xpath",
+      "xq",
+      "xqm"
+    ],
+    case_insensitive: false,
+    illegal: /(proc)|(abstract)|(extends)|(until)|(#)/,
+    keywords: {
+      $pattern: /[a-zA-Z$][a-zA-Z0-9_:-]*/,
+      keyword: KEYWORDS5,
+      type: TYPES5,
+      literal: LITERALS5
+    },
+    contains: CONTAINS
+  };
+}
+
 // <stdin>
-common_default.registerLanguage("clojure", clojure);
-common_default.registerLanguage("cmake", cmake);
-common_default.registerLanguage("dart", dart);
-common_default.registerLanguage("dockerfile", dockerfile);
-common_default.registerLanguage("elixir", elixir);
-common_default.registerLanguage("elm", elm);
-common_default.registerLanguage("erlang", erlang);
-common_default.registerLanguage("haskell", haskell);
-common_default.registerLanguage("julia", julia);
-common_default.registerLanguage("latex", latex);
-common_default.registerLanguage("matlab", matlab);
-common_default.registerLanguage("nginx", nginx);
-common_default.registerLanguage("nim", nim);
-common_default.registerLanguage("nix", nix);
-common_default.registerLanguage("ocaml", ocaml);
-common_default.registerLanguage("powershell", powershell);
-common_default.registerLanguage("protobuf", protobuf);
-common_default.registerLanguage("scala", scala);
-common_default.registerLanguage("scheme", scheme);
-common_default.registerLanguage("apache", apache);
-common_default.registerLanguage("vim", vim);
-common_default.registerLanguage("groovy", groovy);
+if (!common_default.listLanguages().includes("clojure")) common_default.registerLanguage("clojure", clojure);
+if (!common_default.listLanguages().includes("cmake")) common_default.registerLanguage("cmake", cmake);
+if (!common_default.listLanguages().includes("dart")) common_default.registerLanguage("dart", dart);
+if (!common_default.listLanguages().includes("dockerfile")) common_default.registerLanguage("dockerfile", dockerfile);
+if (!common_default.listLanguages().includes("elixir")) common_default.registerLanguage("elixir", elixir);
+if (!common_default.listLanguages().includes("elm")) common_default.registerLanguage("elm", elm);
+if (!common_default.listLanguages().includes("erlang")) common_default.registerLanguage("erlang", erlang);
+if (!common_default.listLanguages().includes("haskell")) common_default.registerLanguage("haskell", haskell);
+if (!common_default.listLanguages().includes("julia")) common_default.registerLanguage("julia", julia);
+if (!common_default.listLanguages().includes("latex")) common_default.registerLanguage("latex", latex);
+if (!common_default.listLanguages().includes("matlab")) common_default.registerLanguage("matlab", matlab);
+if (!common_default.listLanguages().includes("nginx")) common_default.registerLanguage("nginx", nginx);
+if (!common_default.listLanguages().includes("nim")) common_default.registerLanguage("nim", nim);
+if (!common_default.listLanguages().includes("nix")) common_default.registerLanguage("nix", nix);
+if (!common_default.listLanguages().includes("ocaml")) common_default.registerLanguage("ocaml", ocaml);
+if (!common_default.listLanguages().includes("powershell")) common_default.registerLanguage("powershell", powershell);
+if (!common_default.listLanguages().includes("protobuf")) common_default.registerLanguage("protobuf", protobuf);
+if (!common_default.listLanguages().includes("scala")) common_default.registerLanguage("scala", scala);
+if (!common_default.listLanguages().includes("scheme")) common_default.registerLanguage("scheme", scheme);
+if (!common_default.listLanguages().includes("apache")) common_default.registerLanguage("apache", apache);
+if (!common_default.listLanguages().includes("vim")) common_default.registerLanguage("vim", vim);
+if (!common_default.listLanguages().includes("groovy")) common_default.registerLanguage("groovy", groovy);
+if (!common_default.listLanguages().includes("c")) common_default.registerLanguage("c", c);
+if (!common_default.listLanguages().includes("cpp")) common_default.registerLanguage("cpp", cpp);
+if (!common_default.listLanguages().includes("css")) common_default.registerLanguage("css", css);
+if (!common_default.listLanguages().includes("go")) common_default.registerLanguage("go", go);
+if (!common_default.listLanguages().includes("xml")) common_default.registerLanguage("xml", xml);
+if (!common_default.listLanguages().includes("java")) common_default.registerLanguage("java", java);
+if (!common_default.listLanguages().includes("javascript")) common_default.registerLanguage("javascript", javascript);
+if (!common_default.listLanguages().includes("django")) common_default.registerLanguage("django", django);
+if (!common_default.listLanguages().includes("json")) common_default.registerLanguage("json", json);
+if (!common_default.listLanguages().includes("less")) common_default.registerLanguage("less", less);
+if (!common_default.listLanguages().includes("markdown")) common_default.registerLanguage("markdown", markdown);
+if (!common_default.listLanguages().includes("php")) common_default.registerLanguage("php", php);
+if (!common_default.listLanguages().includes("pgsql")) common_default.registerLanguage("pgsql", pgsql);
+if (!common_default.listLanguages().includes("python")) common_default.registerLanguage("python", python);
+if (!common_default.listLanguages().includes("rust")) common_default.registerLanguage("rust", rust);
+if (!common_default.listLanguages().includes("scss")) common_default.registerLanguage("scss", scss);
+if (!common_default.listLanguages().includes("sql")) common_default.registerLanguage("sql", sql);
+if (!common_default.listLanguages().includes("typescript")) common_default.registerLanguage("typescript", typescript);
+if (!common_default.listLanguages().includes("yaml")) common_default.registerLanguage("yaml", yaml);
+if (!common_default.listLanguages().includes("brainfuck")) common_default.registerLanguage("brainfuck", brainfuck);
+if (!common_default.listLanguages().includes("csharp")) common_default.registerLanguage("csharp", csharp);
+if (!common_default.listLanguages().includes("coffeescript")) common_default.registerLanguage("coffeescript", coffeescript);
+if (!common_default.listLanguages().includes("lisp")) common_default.registerLanguage("lisp", lisp);
+if (!common_default.listLanguages().includes("crystal")) common_default.registerLanguage("crystal", crystal);
+if (!common_default.listLanguages().includes("d")) common_default.registerLanguage("d", d);
+if (!common_default.listLanguages().includes("diff")) common_default.registerLanguage("diff", diff);
+if (!common_default.listLanguages().includes("ebnf")) common_default.registerLanguage("ebnf", ebnf);
+if (!common_default.listLanguages().includes("fortran")) common_default.registerLanguage("fortran", fortran);
+if (!common_default.listLanguages().includes("fsharp")) common_default.registerLanguage("fsharp", fsharp);
+if (!common_default.listLanguages().includes("gherkin")) common_default.registerLanguage("gherkin", gherkin);
+if (!common_default.listLanguages().includes("haxe")) common_default.registerLanguage("haxe", haxe);
+if (!common_default.listLanguages().includes("http")) common_default.registerLanguage("http", http);
+if (!common_default.listLanguages().includes("kotlin")) common_default.registerLanguage("kotlin", kotlin);
+if (!common_default.listLanguages().includes("livescript")) common_default.registerLanguage("livescript", livescript);
+if (!common_default.listLanguages().includes("lua")) common_default.registerLanguage("lua", lua);
+if (!common_default.listLanguages().includes("mathematica")) common_default.registerLanguage("mathematica", mathematica);
+if (!common_default.listLanguages().includes("nsis")) common_default.registerLanguage("nsis", nsis);
+if (!common_default.listLanguages().includes("objectivec")) common_default.registerLanguage("objectivec", objectivec);
+if (!common_default.listLanguages().includes("delphi")) common_default.registerLanguage("delphi", delphi);
+if (!common_default.listLanguages().includes("perl")) common_default.registerLanguage("perl", perl);
+if (!common_default.listLanguages().includes("ini")) common_default.registerLanguage("ini", ini);
+if (!common_default.listLanguages().includes("properties")) common_default.registerLanguage("properties", properties);
+if (!common_default.listLanguages().includes("puppet")) common_default.registerLanguage("puppet", puppet);
+if (!common_default.listLanguages().includes("q")) common_default.registerLanguage("q", q);
+if (!common_default.listLanguages().includes("r")) common_default.registerLanguage("r", r);
+if (!common_default.listLanguages().includes("ruby")) common_default.registerLanguage("ruby", ruby);
+if (!common_default.listLanguages().includes("sas")) common_default.registerLanguage("sas", sas);
+if (!common_default.listLanguages().includes("shell")) common_default.registerLanguage("shell", shell);
+if (!common_default.listLanguages().includes("bash")) common_default.registerLanguage("bash", bash);
+if (!common_default.listLanguages().includes("smalltalk")) common_default.registerLanguage("smalltalk", smalltalk);
+if (!common_default.listLanguages().includes("sml")) common_default.registerLanguage("sml", sml);
+if (!common_default.listLanguages().includes("excel")) common_default.registerLanguage("excel", excel);
+if (!common_default.listLanguages().includes("stylus")) common_default.registerLanguage("stylus", stylus);
+if (!common_default.listLanguages().includes("swift")) common_default.registerLanguage("swift", swift);
+if (!common_default.listLanguages().includes("tcl")) common_default.registerLanguage("tcl", tcl);
+if (!common_default.listLanguages().includes("vbscript")) common_default.registerLanguage("vbscript", vbscript);
+if (!common_default.listLanguages().includes("verilog")) common_default.registerLanguage("verilog", verilog);
+if (!common_default.listLanguages().includes("vhdl")) common_default.registerLanguage("vhdl", vhdl);
+if (!common_default.listLanguages().includes("xquery")) common_default.registerLanguage("xquery", xquery);
+for (const [alias, languageName] of Object.entries({ "ecmascript": "javascript", "node": "javascript", "wsdl": "xml", "coffee-script": "coffeescript", "objective-c": "objectivec", "objc++": "objectivec", "rscript": "r", "jruby": "ruby", "macruby": "ruby", "rake": "ruby", "rbx": "ruby", "spreadsheet": "excel", "formula": "excel" })) common_default.registerAliases(alias, { languageName });
 var stdin_default = common_default;
 export {
   stdin_default as default
