@@ -56,6 +56,33 @@ app.whenReady().then(async () => {
       ordinal += count
     }
     assert.equal(ordinal, 162)
+    // A border shorthand used as SVG paint silently computes to "none".
+    // Exercise the final paginated SVG, including its inherited theme and dark-sheet tokens.
+    const nodeColors = new Set()
+    const diagram = ['```mermaid', 'flowchart LR', 'A[Source] --> B{Ready?}', '```'].join('\n')
+    for (const theme of ['editorial', 'voltage', 'graphite', 'contrast', 'slate', 'nocturne', 'scientific']) {
+      const markdown = ['---', 'layout: simple', 'theme: ' + theme, '---', '# ' + theme, '', diagram,
+        '', '<!-- dark-page -->', '', diagram, '', '<!-- /dark-page -->'].join('\n')
+      await page.locator('.cm-content').evaluate((el, source) => {
+        const editor = el.cmTile.view
+        editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: source } })
+      }, markdown)
+      await page.waitForFunction(theme => document.querySelector('.pagination-output h1')?.textContent === theme, theme)
+      const paints = await page.locator('.pagination-output .folio-diagram-node rect').evaluateAll(nodes =>
+        nodes.map(node => ({
+          fill: getComputedStyle(node).fill,
+          stroke: getComputedStyle(node).stroke,
+          dark: !!node.closest('.folio-dark-sheet'),
+        })))
+      assert.deepEqual(paints.map(paint => paint.dark), [false, true], theme)
+      for (const paint of paints) {
+        assert.ok(paint.stroke !== 'none' && paint.stroke !== paint.fill, theme + ' has no visible node outline')
+        assert.notEqual(paint.fill, 'none', theme)
+      }
+      assert.notEqual(paints[0].fill, paints[1].fill, theme + ' lost its dark node treatment')
+      nodeColors.add(paints[0].fill)
+    }
+    assert.equal(nodeColors.size, 7, 'Each light theme supplies its own diagram node fill')
     console.log('Native pagination passed for wrapped code, diagram rendering, table headers, and ordered-list continuations.')
   } catch (error) { console.error(error); process.exitCode = 1 }
   finally { win.destroy(); rmSync(profile, { recursive: true, force: true }); app.exit(process.exitCode || 0) }

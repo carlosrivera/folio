@@ -24,24 +24,28 @@ export function gantt(lines: string[]): string | null {
   const first = Math.min(...tasks.map(t => t.start)), last = Math.max(...tasks.map(t => t.end))
   const left = Math.max(170, ...tasks.map(t => Math.max(t.label.length, t.section.length)*8+24))
   const x = (time: number) => left + (time-first)/(last-first)*490
-  let y = 68, previous: string | undefined
-  let marks = `<text x="12" y="26" font-size="20" font-weight="600">${escapeSvg(title)}</text>`
+  let y = 58, previous: string | undefined
+  let bands = '', marks = '', grid = ''
   const sections = [...new Set(tasks.map(task => task.section))]
+  const right = left + 490
   for (const task of tasks) {
     if (task.section && task.section !== previous) {
-      marks += `<text x="12" y="${y}" font-weight="bold">${escapeSvg(task.section)}</text>`
-      y += 23
+      bands += `<rect x="6" y="${y-16}" width="${right+10}" height="24" class="diagram-band"/>`
+      marks += `<text x="16" y="${y+1}" class="diagram-heading">${escapeSvg(task.section)}</text>`
+      y += 31
     }
     previous = task.section
-    const color = chartColor(sections.indexOf(task.section))
-    marks += `<text x="12" y="${y}">${escapeSvg(task.label)}</text><rect x="${x(task.start)}" y="${y-12}" width="${x(task.end)-x(task.start)}" height="16" rx="2" fill="${color}" opacity="${task.status === 'done' ? .65 : 1}"><title>${escapeSvg(task.status || 'Scheduled')}</title></rect>`
-    y += 28
+    const startX = x(task.start), barWidth = x(task.end)-startX
+    marks += `<text x="16" y="${y}">${escapeSvg(task.label)}</text><rect x="${startX}" y="${y-14}" width="${barWidth}" height="19" rx="3" style="--task-accent:${chartColor(sections.indexOf(task.section))}" class="diagram-task diagram-task-${task.status || 'scheduled'}"><title>${escapeSvg(task.status || 'Scheduled')}</title></rect>`
+    y += 29
   }
-  const step = Math.max(1, Math.ceil((last-first)/day/5))*day
+  const days = (last-first) / day
+  const step = Math.max(1, Math.ceil(days / (format === '%b %d' ? 8 : 5))) * day
   for (let t = first; t <= last; t += step) {
     const d = new Date(t)
     const label = format === '%b %d' ? d.toLocaleDateString('en-US',{month:'short',day:'2-digit',timeZone:'UTC'}) : d.toISOString().slice(0,10)
-    marks += `<text x="${x(t)}" y="${y+5}" text-anchor="middle" font-size="12">${label}</text>`
+    grid += `<path d="M ${x(t)} 40 V ${y-9}" class="diagram-grid"/><text x="${x(t)}" y="${y+9}" text-anchor="middle" font-size="12">${label}</text>`
   }
-  return diagramSvg(left+540, y+19, title, marks)
+  const heading = `<text x="${(right+42)/2}" y="25" text-anchor="middle" font-size="19" class="diagram-heading">${escapeSvg(title)}</text>`
+  return diagramSvg(right+46, y+22, title, heading + bands + grid + marks)
 }

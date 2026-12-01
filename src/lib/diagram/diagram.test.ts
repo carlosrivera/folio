@@ -42,7 +42,9 @@ describe('Folio diagrams', () => {
 
   it('links dashed sequence messages to the declared participants', () => {
     const svg = renderDiagram('sequenceDiagram\nparticipant A as Archive\nparticipant B as Relay\nB->>A: Store\nA-->>B: Stored')!
-    expect(svg.match(/<rect /g)).toHaveLength(2)
+    expect(svg.match(/>Archive<\/text>/g)).toHaveLength(2)
+    expect(svg.match(/>Relay<\/text>/g)).toHaveLength(2)
+    expect(svg.match(/class="diagram-lifeline"/g)).toHaveLength(2)
     expect(svg).toContain('stroke-dasharray="6 4"')
   })
 

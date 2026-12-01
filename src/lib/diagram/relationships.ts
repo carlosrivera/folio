@@ -1,12 +1,46 @@
-import { chartColor, diagramSvg, escapeSvg } from './svg'
+import { diagramSvg, escapeSvg } from './svg'
 
-interface Card { name: string; fields: string[]; terminal?: boolean }
+interface Card { name: string; fields: [string, string, string][]; terminal?: boolean }
 interface Relationship { from: string; to: string; label: string; dashed?: boolean; ends?: [string, string] }
 
 const cardinality: Record<string, string> = { '||': '1', '|o': '0..1', 'o|': '0..1',
   '}o': '0..*', 'o{': '0..*', '}|': '1..*', '|{': '1..*' }
 
-/** Route return edges in their own lanes so cyclic relationships stay visible. */
+interface Box { x: number; y: number; width: number; height: number; row: number }
+
+// ER cardinalities are read moving away from the entity: the outer glyph
+// denotes the maximum and the inner glyph denotes the minimum.
+function cardinalityMark(end: string, x: number, y: number, down: boolean) {
+  const many = end.endsWith('*')
+  const optional = end.startsWith('0')
+  const maximum = many ? 'M -6 1 L 0 11 L 6 1' : 'M -6 6 H 6'
+  const minimum = optional ? '<circle cy="16" r="4" class="diagram-paper"/>' : '<path d="M -6 12 H 6"/>'
+  return `<g transform="translate(${x} ${y}) scale(1 ${down ? 1 : -1})" class="diagram-rule"><title>${end}</title><path d="${maximum}"/>${minimum}</g>`
+}
+
+function cardLayers(cards: Map<string, Card>, edges: Relationship[]) {
+  const incoming = new Set(edges.map(edge => edge.to))
+  const next = new Map<string, string[]>()
+  for (const { from, to } of edges) {
+    if (!next.has(from)) next.set(from, [])
+    next.get(from)!.push(to)
+  }
+  const rows: string[][] = []
+  const seen = new Set<string>()
+  function visit(roots: string[]) {
+    let frontier = roots
+    while (frontier.length) {
+      const row = [...new Set(frontier)].filter(id => !seen.has(id))
+      if (!row.length) break
+      rows.push(row)
+      row.forEach(id => seen.add(id))
+      frontier = row.flatMap(id => next.get(id) ?? [])
+    }
+  }
+  visit([...cards.keys()].filter(id => !incoming.has(id)))
+  for (const id of cards.keys()) if (!seen.has(id)) visit([id])
+  return rows
+}
 export function relationships(kind: string, lines: string[]): string | null {
   const state = kind === 'stateDiagram-v2' || kind === 'stateDiagram'
   if (!state && kind !== 'erDiagram') return null
@@ -21,7 +55,8 @@ export function relationships(kind: string, lines: string[]): string | null {
     if (fields) {
       if (line === '}') { fields = undefined; continue }
       if (!/^[\w[\]()-]+\s+[\w-]+(?:\s+(?:PK|FK|UK)(?:,\s*(?:PK|FK|UK))*)?$/.test(line)) return null
-      fields.fields.push(line)
+      const [type, name, ...keys] = line.split(/\s+/)
+      fields.fields.push([type, name, keys.join(' ')])
       continue
     }
     if (state) {
@@ -45,48 +80,92 @@ export function relationships(kind: string, lines: string[]): string | null {
     }
   }
   if (fields || !cards.size || !edges.length) return null
-  const width = Math.max(130, ...[...cards.values()].flatMap(c => [c.name, ...c.fields].map(v => v.length * 8 + 32)))
-  const center = new Map<string, number>()
-  let y = 16, boxes = ''
-  for (const [id, c] of cards) {
-    const h = c.terminal ? 22 : 38 + c.fields.length * 22
-    center.set(id, y + h / 2)
-    if (c.terminal) {
-      boxes += `<circle cx="${width+14}" cy="${y+h/2}" r="7" fill="currentColor"/>`
-      if (id === '[end]') boxes += `<circle cx="${width+14}" cy="${y+h/2}" r="10" fill="none" stroke="currentColor"/>`
+  const rows = cardLayers(cards, edges)
+  const columns = [54, 74, 38]
+  for (const c of cards.values()) for (const field of c.fields) {
+    field.forEach((value, i) => { columns[i] = Math.max(columns[i], value.length * 8 + 18) })
+  }
+  const widestName = Math.max(...[...cards.values()].map(c => c.name.length * 9 + 26))
+  const width = Math.max(state ? 126 : columns.reduce((a, b) => a + b), widestName)
+  const gap = 64
+  const graphWidth = Math.max(...rows.map(row => row.length)) * (width + gap) - gap + 44
+  const boxes = new Map<string, Box>()
+  let y = 16, nodes = ''
+  rows.forEach((row, rank) => {
+    let rowHeight = 0
+    row.forEach((id, index) => {
+      const c = cards.get(id)!
+      const x = graphWidth / 2 + (index - (row.length - 1) / 2) * (width + gap)
+      const height = c.terminal ? 20 : 36 + c.fields.length * 26
+      const left = x - width / 2
+      boxes.set(id, { x, y, width: c.terminal ? 20 : width, height, row: rank })
+      rowHeight = Math.max(rowHeight, height)
+      if (c.terminal) {
+        if (id === '[end]') nodes += `<circle cx="${x}" cy="${y+10}" r="9" class="diagram-node-face"/>`
+        nodes += `<circle cx="${x}" cy="${y+10}" r="6" class="diagram-terminal"/>`
+        return
+      }
+      nodes += `<rect x="${left}" y="${y}" width="${width}" height="${height}" rx="${state ? 5 : 0}" class="diagram-node-face"/>`
+      nodes += `<text x="${x}" y="${y+23}" text-anchor="middle" class="diagram-heading">${escapeSvg(c.name)}</text>`
+      c.fields.forEach((field, i) => {
+        const top = y + 36 + i * 26
+        nodes += `<rect x="${left+1}" y="${top}" width="${width-2}" height="25" class="${i % 2 ? 'diagram-band' : 'diagram-paper'}"/><path d="M ${left} ${top} h ${width}" class="diagram-rule"/>`
+        let col = left
+        for (const [j, value] of field.entries()) {
+          if (j) nodes += `<path d="M ${col} ${top} v 26" class="diagram-rule"/>`
+          nodes += `<text x="${col+8}" y="${top+18}">${escapeSvg(value)}</text>`
+          col += columns[j]
+        }
+      })
+    })
+    y += rowHeight + gap
+  })
+  let links = '', labels = '', minX = 0, maxX = graphWidth
+  let leftLane = 0, rightLane = graphWidth
+  function lanePosition(edge: Relationship, from: boolean) {
+    const source = boxes.get(edge.from)!, target = boxes.get(edge.to)!
+    if (target.row === source.row + 1) return from ? target.x : source.x
+    return source.x < graphWidth / 2 ? -1 : graphWidth + 1
+  }
+  function port(box: Box, edge: Relationship, from: boolean) {
+    const id = from ? edge.from : edge.to
+    if (cards.get(id)!.terminal) return box.x
+    const siblings = edges.filter(e => (from ? e.from : e.to) === id)
+    siblings.sort((a, b) => lanePosition(a, from) - lanePosition(b, from))
+    return box.x + (siblings.indexOf(edge) - (siblings.length - 1)/2) * box.width / (siblings.length + 1)
+  }
+  for (const e of edges) {
+    const a = boxes.get(e.from)!, b = boxes.get(e.to)!
+    const x1 = port(a, e, true), x2 = port(b, e, false)
+    const y1 = a.y + (cards.get(e.from)!.terminal ? 16 : a.height)
+    const y2 = b.y + (cards.get(e.to)!.terminal ? 1 : 0)
+    let d: string, lx: number, ly: number
+    if (b.row === a.row + 1) {
+      const mid = (y1 + y2) / 2
+      d = `M ${x1} ${y1} V ${y1+16} C ${x1} ${mid+5}, ${x2} ${mid-5}, ${x2} ${y2-16} V ${y2}`
+      lx = (x1+x2)/2
+      ly = mid
     } else {
-      boxes += `<rect x="14" y="${y}" width="${width}" height="${h}" rx="4" fill="none" stroke="${chartColor(0)}"/><text x="26" y="${y+24}" font-weight="600">${escapeSvg(c.name)}</text>`
-      if (c.fields.length) boxes += `<path d="M 14 ${y+34} h ${width}" stroke="currentColor" opacity=".3"/>`
-      c.fields.forEach((f,i) => { boxes += `<text x="26" y="${y+52+i*22}">${escapeSvg(f)}</text>` })
+      const onLeft = a.x < graphWidth / 2
+      const lane = onLeft ? leftLane : rightLane
+      if (onLeft) leftLane -= 24
+      else rightLane += 24
+      d = `M ${x1} ${y1} V ${y1+22} H ${lane} V ${y2-22} H ${x2} V ${y2}`
+      lx = lane
+      ly = (y1+y2)/2
+      minX = Math.min(minX, lane - 12)
+      maxX = Math.max(maxX, lane + 12)
     }
-    y += h + 28
+    links += `<path d="${d}" class="folio-diagram-edge" ${e.dashed ? 'stroke-dasharray="5 4"' : ''}/>`
+    if (e.ends) links += cardinalityMark(e.ends[0], x1, y1, true) + cardinalityMark(e.ends[1], x2, y2, false)
+    else links += `<path d="M ${x2} ${y2} l -4 -7 h 8 Z" class="folio-diagram-arrow"/>`
+    if (e.label) {
+      const labelWidth = e.label.length * 7.8 + 12
+      minX = Math.min(minX, lx - labelWidth / 2 - 8)
+      maxX = Math.max(maxX, lx + labelWidth / 2 + 8)
+      labels += `<text x="${lx}" y="${ly+4}" class="folio-diagram-edge-label">${escapeSvg(e.label)}</text>`
+    }
   }
-  // Spread incoming and outgoing ports along each card's right edge.
-  const ports = new Map<string, number[]>()
-  for (const [id, c] of cards) {
-    const count = edges.reduce((n,e) => n + Number(e.from === id) + Number(e.to === id), 0)
-    const span = c.terminal ? 0 : Math.min(24, (count-1)*9)
-    ports.set(id, Array.from({length:count}, (_,i) => center.get(id)! - span/2 + i*span/Math.max(1,count-1)))
-  }
-  const labelX = width + 68 + edges.length * 18
-  const annotations: { y: number; lane: number; text: string; color: string }[] = []
-  let routes = '', maxX = width
-  for (const [i,e] of edges.entries()) {
-    const top = ports.get(e.from)!.shift()!, bottom = ports.get(e.to)!.shift()!
-    const x = width + 14, lane = x + 40 + i*18
-    const a = x + (cards.get(e.from)!.terminal ? 8 : 0), b = x + (cards.get(e.to)!.terminal ? 10 : 0)
-    const label = e.ends ? e.label + ' (' + e.ends.join(' → ') + ')' : e.label
-    const mid = (top + bottom)/2
-    routes += `<path d="M ${a} ${top} H ${lane} V ${bottom} H ${b}" fill="none" stroke="${chartColor(i)}" ${e.dashed ? 'stroke-dasharray="4 3"' : ''}/>`
-    if (state) routes += `<path d="M ${b} ${bottom} l 7 -4 v 8 Z" fill="${chartColor(i)}"/>`
-    if (label) annotations.push({ y: mid, lane, text: label, color: chartColor(i) })
-    maxX = Math.max(maxX, label ? labelX + label.length * 8 + 14 : lane + 14)
-  }
-  let lastLabel = 0
-  for (const item of annotations.sort((a,b) => a.y-b.y)) {
-    const baseline = Math.max(item.y, lastLabel + 20)
-    routes += `<path d="M ${item.lane} ${item.y} L ${labelX-8} ${baseline}" fill="none" stroke="${item.color}" stroke-dasharray="2 3"/><text x="${labelX}" y="${baseline+4}" font-size="13">${escapeSvg(item.text)}</text>`
-    lastLabel = baseline
-  }
-  return diagramSvg(maxX, Math.max(y, lastLabel + 18), state ? 'State diagram' : 'Entity relationships', routes + boxes)
+  const drawing = `<g transform="translate(${-minX} 0)">${links}${nodes}${labels}</g>`
+  return diagramSvg(maxX - minX, y-gap+22, state ? 'State diagram' : 'Entity relationships', drawing)
 }

@@ -330,6 +330,7 @@ async function renderMermaidDiagrams(container: HTMLElement, run: number, theme:
     const compatibility = jobs.some(job => job.svg === null)
       ? (await import('../lib/diagram/compatibility/index.js')).default
       : null
+    const colors = getMermaidThemeVariables(theme)
     compatibility?.initialize({
       startOnLoad: false,
       securityLevel: 'loose',
@@ -344,7 +345,7 @@ async function renderMermaidDiagrams(container: HTMLElement, run: number, theme:
           : theme === 'editorial'
             ? '-apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif'
             : 'Inter, -apple-system, sans-serif',
-      themeVariables: getMermaidThemeVariables(theme),
+      themeVariables: colors,
       flowchart: { 
         curve: 'basis', 
         htmlLabels: true,
@@ -368,6 +369,14 @@ async function renderMermaidDiagrams(container: HTMLElement, run: number, theme:
         
         const svgEl = diagram.querySelector('svg')
         if (svgEl) {
+          if (svgEl.classList.contains('folio-diagram')) {
+            diagram.style.setProperty('--diagram-node-fill', colors.primaryColor)
+            diagram.style.setProperty('--diagram-node-border', colors.primaryBorderColor)
+            diagram.style.setProperty('--diagram-ink', colors.primaryTextColor)
+            diagram.style.setProperty('--diagram-line', colors.lineColor)
+            diagram.style.setProperty('--diagram-surface', colors.edgeLabelBackground)
+            diagram.style.setProperty('--diagram-band', colors.clusterBkg)
+          }
           sizeDiagramToPage(svgEl, diagram.closest<HTMLElement>('.mermaid-figure'))
           svgEl.setAttribute('preserveAspectRatio', 'xMidYMid meet')
         }

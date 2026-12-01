@@ -3351,13 +3351,41 @@ dialog.folio-new-dialog::backdrop { background: rgba(12, 14, 14, .62); }
 
 .folio-diagram { font: 14px var(--font-body), sans-serif; }
 .folio-diagram text { fill: currentColor; }
-.folio-diagram-node { text-anchor: middle; }
-.folio-diagram-node rect, .folio-diagram-node ellipse, .folio-diagram-node polygon {
-  fill: var(--figure-bg); stroke: var(--figure-border); stroke-width: 1.5;
+.mermaid-diagram .folio-diagram { color: var(--diagram-ink); }
+.theme-voltage .mermaid-diagram .folio-diagram { font-family: var(--font-mono); }
+.folio-dark-sheet .mermaid-diagram .folio-diagram {
+  --diagram-ink: #f3f5f5;
+  --diagram-surface: #202630;
+  --diagram-node-fill: color-mix(in srgb, var(--folio-chart-1) 16%, var(--diagram-surface));
+  --diagram-node-border: var(--folio-chart-1);
+  --diagram-line: #b8c3cc;
+  --diagram-band: color-mix(in srgb, var(--folio-chart-1) 7%, var(--diagram-surface));
 }
-.folio-diagram-edge { stroke: currentColor; fill: none; stroke-width: 1.25; }
-.folio-diagram-arrow { fill: currentColor; }
-.folio-diagram-edge-label { font-size: 12px; text-anchor: middle; }
+.folio-diagram-node { text-anchor: middle; }
+.folio-diagram-node :is(rect,ellipse,polygon), .diagram-node-face {
+  fill: var(--diagram-node-fill); stroke: var(--diagram-node-border); stroke-width: 1.5;
+}
+.folio-diagram-edge { stroke: var(--diagram-line); fill: none; stroke-width: 1.5; }
+.folio-diagram-arrow { fill: var(--diagram-line); }
+.folio-diagram-edge-label {
+  font-size: 13px; text-anchor: middle; paint-order: stroke;
+  stroke: var(--diagram-surface); stroke-width: 4px; stroke-linejoin: round;
+}
+.diagram-heading { font-weight: 600; }
+.diagram-band { fill: var(--diagram-band); }
+.diagram-paper { fill: var(--diagram-surface); }
+.diagram-rule { fill: none; stroke: var(--diagram-node-border); stroke-width: 1; }
+.diagram-grid { fill: none; stroke: var(--diagram-line); stroke-opacity: .4; }
+.diagram-lifeline { stroke: var(--diagram-node-border); }
+.diagram-group-frame { fill: none; stroke: var(--diagram-node-border); stroke-dasharray: 3 2; }
+.diagram-terminal { fill: var(--diagram-line); }
+.diagram-task {
+  fill: color-mix(in srgb, var(--task-accent) 28%, var(--diagram-surface));
+  stroke: var(--task-accent);
+}
+.diagram-task-done { fill: var(--diagram-band); stroke: var(--diagram-line); }
+.diagram-task-active { fill: color-mix(in srgb, var(--task-accent) 42%, var(--diagram-surface)); stroke: var(--task-accent); stroke-width: 2.5; }
+.diagram-task-crit { fill: var(--diagram-surface); stroke: var(--folio-chart-2); stroke-width: 2.5; stroke-dasharray: 5 2; }
 
 .document-body .folio-container { margin: 4mm 0; }
 .document-body :is(.folio-container-note,.folio-container-tip,.folio-container-important,.folio-container-warning,.folio-container-caution) {
