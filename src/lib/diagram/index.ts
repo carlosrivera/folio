@@ -1,3 +1,6 @@
+import { relationships } from './relationships'
+import { sequence } from './sequence'
+import { gantt } from './gantt'
 import { chartColor, diagramSvg, escapeSvg } from './svg'
 
 interface Node {
@@ -167,5 +170,15 @@ function pie(source: string): string | null {
 
 export function renderDiagram(source: string): string | null {
   const text = source.trim()
+  if (/^\s*%%\s*\{/m.test(text)) return null
+  const [kind, ...lines] = text.split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith('%%'))
+  if (lines.every(line => !/[<>`]/.test(line.replace(/--?>>/g, '')))) {
+    if (kind === 'sequenceDiagram') return sequence(lines)
+    if (kind === 'gantt') return gantt(lines)
+  }
+  if (!/[<`]/.test(text)) {
+    const relation = relationships(kind, lines)
+    if (relation) return relation
+  }
   return flowchart(text) ?? pie(text)
 }

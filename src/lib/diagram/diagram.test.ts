@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { renderDiagram } from './index'
 
@@ -18,8 +19,32 @@ describe('Folio diagrams', () => {
     expect(svg).not.toContain('NaN')
   })
 
+  it('renders every diagram in the rendering lab with the native engine', () => {
+    const markdown = readFileSync(new URL('../../../samples/folio-rendering-lab.md', import.meta.url), 'utf8')
+    const diagrams = [...markdown.matchAll(/^```mermaid[^\n]*\n([\s\S]*?)^```/gm)]
+    expect(diagrams).toHaveLength(6)
+    for (const [, source] of diagrams) {
+      const svg = renderDiagram(source)
+      expect(svg, source.split('\n')[0]).toContain('role="img"')
+      expect(svg).not.toMatch(/NaN|Infinity/)
+    }
+  })
+
+  it('links dashed sequence messages to the declared participants', () => {
+    const svg = renderDiagram('sequenceDiagram\nparticipant A as Archive\nparticipant B as Relay\nB->>A: Store\nA-->>B: Stored')!
+    expect(svg.match(/<rect /g)).toHaveLength(2)
+    expect(svg).toContain('stroke-dasharray="6 4"')
+  })
+
+  it('routes diagrams with Mermaid directives and unsupported semantics to compatibility', () => {
+    expect(renderDiagram('sequenceDiagram\n%%{init: {}}%%\nA->>B: Hi')).toBeNull()
+    expect(renderDiagram('stateDiagram-v2\nstate Running {\n[*] --> Idle\n}')).toBeNull()
+    expect(renderDiagram('gantt\nexcludes weekends\nTask :task, 2026-01-02, 4d')).toBeNull()
+  })
+
   it('retains compatibility for features outside the native renderer', () => {
     expect(renderDiagram('flowchart LR\n  A[Start] --> B\n  B --> A')).toBeNull()
-    expect(renderDiagram('sequenceDiagram\n A->>B: hello')).toBeNull()
+    expect(renderDiagram('sequenceDiagram\n A->>B: hello')).toContain('>hello</text>')
+    expect(renderDiagram('sequenceDiagram\n actor A\n A->>B: hello')).toBeNull()
   })
 })
