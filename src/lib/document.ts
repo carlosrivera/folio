@@ -1,5 +1,6 @@
 import { MarkdownIt, footnotes, tex } from './markdown/grammar.js'
 import { folioMarkdown } from './markdown/extensions'
+import { ChartDataError, isChartFence, renderChart } from './charts'
 import { highlightCode, renderCodeFence } from './code'
 import { renderMath } from './math'
 import { readFrontmatter } from './yaml/frontmatter'
@@ -271,6 +272,16 @@ export function parseFenceOptions(info: string): { width: DiagramWidth; scale: n
 markdown.renderer.rules.fence = (tokens, index, options, environment, renderer) => {
   const info = tokens[index].info
   const language = info.trim().split(/\s+/)[0]?.toLowerCase()
+  if (isChartFence(info)) {
+    try {
+      const { width, scale } = parseFenceOptions(info)
+      const svg = renderChart(tokens[index].content, info, environment?.chartDefaults)
+      return `<figure class="mermaid-figure folio-chart" data-diagram-width="${width}" data-diagram-scale="${scale}">${svg}</figure>\n`
+    } catch (error) {
+      if (!(error instanceof ChartDataError)) throw error
+      return `<div class="mermaid-error" role="note">CSV chart line ${error.line}. ${markdown.utils.escapeHtml(error.message)}</div>\n`
+    }
+  }
   if (language === 'mermaid') {
     const rawSource = tokens[index].content.trim()
     const encodedSource = safeBase64Encode(rawSource)
@@ -785,7 +796,9 @@ export function parseDocument(source: string, sourcePositions = false): ParsedDo
     const offset = lineStarts[line] ?? processedBody.length
     return source.length - body.length + (mapped?.offsets[offset] ?? offset)
   }
-  const environment = sourcePositions ? { sourcePosition } : {}
+  const chartDefaults = raw.charts && typeof raw.charts === 'object' && !Array.isArray(raw.charts)
+    ? raw.charts as Record<string, unknown> : undefined
+  const environment = { chartDefaults, ...(sourcePositions ? { sourcePosition } : {}) }
   const tokens = markdown.parse(processedBody, environment)
   const headings = anchorsFromTokens(tokens)
   const toc = headings.filter(item => item.level === 2 || item.level === 3)

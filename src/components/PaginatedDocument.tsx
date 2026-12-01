@@ -310,6 +310,10 @@ function cacheDiagram(key: string, svg: string) {
 }
 
 async function renderMermaidDiagrams(container: HTMLElement, run: number, theme: DocumentTheme) {
+  for (const chart of container.querySelectorAll<HTMLElement>('.folio-chart')) {
+    const drawing = chart.querySelector('svg')
+    if (drawing) sizeDiagramToPage(drawing, chart)
+  }
   const diagrams = Array.from(container.querySelectorAll<HTMLElement>('[data-mermaid-source]'))
   if (diagrams.length === 0) return
 

@@ -3372,3 +3372,9 @@ dialog.folio-new-dialog::backdrop { background: rgba(12, 14, 14, .62); }
 .document-body .folio-inline-toc a::after { content: target-counter(attr(href), page); float: right; }
 .document-body dt { font-weight: bold; }
 .document-body dd { margin: 0 0 2mm 5mm; }
+
+.folio-chart { --folio-chart-1: var(--link); }
+.theme-voltage .folio-chart { --folio-chart-2: #668518; --folio-chart-3: #a15391; }
+.theme-nocturne .folio-chart { --folio-chart-2: #a44f87; --folio-chart-3: #6663af; }
+.folio-dark-sheet .folio-chart { --folio-chart-1: #9cd5df; --folio-chart-2: #efaf85; --folio-chart-3: #b8afec; }
+.scientific-document .folio-chart svg { max-width: 100%; height: auto !important; }

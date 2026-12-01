@@ -2,6 +2,7 @@ import { syntaxTree } from '@codemirror/language'
 import type { Range } from '@codemirror/state'
 import { Decoration, EditorView, ViewPlugin, type DecorationSet, type ViewUpdate } from '@codemirror/view'
 import { highlightCode } from '../code'
+import { isChartFence } from '../charts'
 
 type Segment = { from: number; to: number }
 
@@ -60,8 +61,19 @@ function decorate(view: EditorView): DecorationSet {
     enter(node) {
       if (node.name !== 'FencedCode') return
       const info = node.node.getChild('CodeInfo')
-      const language = info ? state.sliceDoc(info.from, info.to).trim().split(/[\s{]/)[0].replace(/^diff-/, '') : ''
-      paintCode(view, ranges, language, node.node.getChildren('CodeText'))
+      const infoText = info ? state.sliceDoc(info.from, info.to).trim() : ''
+      const segments = node.node.getChildren('CodeText')
+      if (isChartFence(infoText)) {
+        for (const segment of segments) {
+          const line = state.sliceDoc(segment.from, segment.to)
+          for (const match of line.matchAll(/"[^"]*"|(?<=[,;\t|])-?\d+(?:[.,]\d+)?%?/g)) {
+            const className = match[0].startsWith('"') ? 'hljs-string' : 'hljs-number'
+            ranges.push(Decoration.mark({ class: className }).range(segment.from + match.index, segment.from + match.index + match[0].length))
+          }
+        }
+      } else {
+        paintCode(view, ranges, infoText.split(/[\s{]/)[0].replace(/^diff-/, ''), segments)
+      }
       return false
     },
   })

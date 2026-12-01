@@ -1,4 +1,4 @@
-export type FormatAction = 'paragraph' | 'heading' | 'heading-1' | 'heading-2' | 'heading-3' | 'heading-4' | 'heading-5' | 'heading-6' | 'bold' | 'italic' | 'link' | 'code' | 'code-block' | 'bullet-list' | 'numbered-list' | 'task-list' | 'quote' | 'table' | 'math-inline' | 'math-block' | 'page-break' | 'footnote' | 'toggle-task'
+export type FormatAction = 'paragraph' | 'heading' | 'heading-1' | 'heading-2' | 'heading-3' | 'heading-4' | 'heading-5' | 'heading-6' | 'bold' | 'italic' | 'link' | 'code' | 'code-block' | 'bullet-list' | 'numbered-list' | 'task-list' | 'quote' | 'table' | 'chart' | 'math-inline' | 'math-block' | 'page-break' | 'footnote' | 'toggle-task'
 
 export type FormatResult = { text: string; from: number; to: number }
 
@@ -28,6 +28,10 @@ export function formatMarkdown(text: string, from: number, to: number, action: F
   if (action === 'bold') return wrap('**', '**', 'bold text')
   if (action === 'italic') return wrap('*', '*', 'italic text')
   if (action === 'code') return wrap('`', '`', 'code')
+  if (action === 'chart') {
+    const inserted = '\n\n```chart bar title="Sales"\nQuarter,North,South\nQ1,120,80\nQ2,150,95\n```\n'
+    return replace(text, from, to, inserted, inserted.length, inserted.length)
+  }
   if (action === 'math-inline') return wrap('$', '$', 'x')
   if (action === 'page-break') {
     const inserted = '\n\n<!-- pagebreak -->\n\n'

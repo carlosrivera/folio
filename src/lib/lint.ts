@@ -1,5 +1,6 @@
+import { ChartDataError, isChartFence, renderChart } from './charts'
 import { parseDocument as parseYamlDocument } from './yaml/grammar.js'
-import { headingAnchors, slugify, type ParsedDocument } from './document'
+import { headingAnchors, slugify, tokenizeMarkdown, type ParsedDocument } from './document'
 
 export type LintSeverity = 'error' | 'warning' | 'info'
 
@@ -13,6 +14,7 @@ export type LintFinding = {
 }
 
 const KNOWN_FRONTMATTER_KEYS = new Set([
+  'charts',
   'authors', 'affiliations', 'abstract', 'keywords', 'journal', 'doi',
   'orientation',
   'font-scale',
@@ -218,6 +220,17 @@ export function lintDocument(source: string, parsed: ParsedDocument, now = new D
   const lines = source.split(/\r?\n/)
   const fenced = fencedLines(lines)
   const add = (finding: LintFinding) => findings.push(finding)
+
+  if (/^[ \t]*(?:`{3,}|~{3,})(?:chart|csv)\b/im.test(source)) {
+    for (const fence of tokenizeMarkdown(source)) {
+      if (fence.type !== 'fence' || !isChartFence(fence.info)) continue
+      try { renderChart(fence.content, fence.info) }
+      catch (error) {
+        if (!(error instanceof ChartDataError)) throw error
+        add({ rule: 'chart-data', severity: 'error', message: error.message, line: (fence.map?.[0] ?? 0) + error.line })
+      }
+    }
+  }
 
   // --- Frontmatter ---------------------------------------------------------
   const frontmatter = frontmatterBlock(source)
