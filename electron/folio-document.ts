@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto'
 import { mkdir, readFile, rename, writeFile, rm } from 'node:fs/promises'
 import path from 'node:path'
 import { MarkdownIt } from '../src/lib/markdown/grammar.js'
-import { unzipSync, zip, strToU8, strFromU8 } from 'fflate/node'
+import { unzipFiles, zipFiles, strToU8, strFromU8 } from './zip'
 import { packageDocument } from './document-package'
 import { parseDocument as parseYaml } from '../src/lib/yaml/grammar.js'
 import { sanitizeThemeOverrides } from '../src/lib/theme-tokens'
@@ -17,7 +17,12 @@ function decode(bytes: Uint8Array): Bundle {
   if (bytes.byteLength > 100 * 1024 * 1024) throw new Error('Folio documents must be smaller than 100 MB.')
   // Check sizes before inflating to bound memory use, including malformed ZIPs.
   let total = 0
-  const files = unzipSync(bytes, { filter: entry => {
+  const damagedImages = new Set<string>()
+  const files = unzipFiles(bytes, { ignoreDamaged: name => {
+    if (!/^assets\/.*\.(?:avif|bmp|gif|ico|jpe?g|png|svg|webp)$/i.test(name)) return false
+    damagedImages.add(name)
+    return true
+  }, filter: entry => {
     total += entry.originalSize
     if (total > 250 * 1024 * 1024 || entry.originalSize > 100 * 1024 * 1024) throw new Error('Folio document is too large to open.')
     if (!/^(manifest\.json|document\.md|styles\.json|assets\/[a-zA-Z0-9._-]+|history\/[a-zA-Z0-9-]+\/(document\.md|styles\.json))$/.test(entry.name)) throw new Error('Invalid file in Folio document.')
@@ -37,7 +42,7 @@ function decode(bytes: Uint8Array): Bundle {
         const source = child.attrGet(child.type === 'image' ? 'src' : child.type === 'link_open' ? 'href' : '')
         if (!source || source.startsWith('#') || source.startsWith('//') || (/^[a-z][a-z\d+.-]*:/i.test(source) && !/^(file:|data:|folio-draft:)/i.test(source))) continue
         const local = decodeURIComponent(source.split(/[?#]/)[0])
-        if (!/^assets\/[a-zA-Z0-9._-]+$/.test(local) || !files[local]) throw new Error('Missing or invalid bundled attachment.')
+        if (!/^assets\/[a-zA-Z0-9._-]+$/.test(local) || (!files[local] && !(child.type === 'image' && damagedImages.has(local)))) throw new Error('Missing or invalid bundled attachment.')
       }
     }
     return { files, manifest, content: strFromU8(files['document.md']), styles: validateFolioStyles(JSON.parse(strFromU8(files['styles.json']))) }
@@ -46,7 +51,7 @@ function decode(bytes: Uint8Array): Bundle {
 
 async function load(file: string) { return decode(await readFile(file)) }
 async function encode(files: Record<string, Uint8Array>) {
-  return new Promise<Uint8Array>((resolve, reject) => zip(files, { level: 6 }, (error, bytes) => error ? reject(error) : resolve(bytes)))
+  return zipFiles(files)
 }
 async function atomicWrite(file: string, bytes: Uint8Array) {
   const temporary = `${file}.${randomUUID()}.tmp`
@@ -109,7 +114,7 @@ export async function saveFolio(file: string, content: string, styles: FolioStyl
     const current = await readFolioText(file)
     if (current !== expectedContent || expectedStyles && JSON.stringify((await load(file)).styles) !== JSON.stringify(expectedStyles)) return { saved: false as const, conflict: { path: file, content: current } }
   }
-  const files: Record<string, Uint8Array> = unzipSync(await packageDocument(content, sourcePath, draftDirectory, 'document.md', { stableAssets: true }))
+  const files: Record<string, Uint8Array> = unzipFiles(await packageDocument(content, sourcePath, draftDirectory, 'document.md', { stableAssets: true }))
   const bundledContent = strFromU8(files['document.md'])
   const validatedStyles = validateFolioStyles(styles)
   const manifest: Manifest = previous ? { ...previous.manifest, id: previousFile === file ? previous.manifest.id : randomUUID(), history: includeHistory ? [...previous.manifest.history] : [] } : { format: 'folio', version: 1, id: randomUUID(), createdAt: new Date().toISOString(), history: [] }
@@ -140,7 +145,7 @@ export async function saveFolio(file: string, content: string, styles: FolioStyl
 
 export async function exportFolioMarkdown(content: string, sourcePath: string, destination: string, draftDirectory: string, styles?: FolioStyles) {
   const directory = `.assets/${path.basename(destination, path.extname(destination))}`
-  const files = unzipSync(await packageDocument(content, sourcePath, draftDirectory, 'document.md', { stableAssets: true, assetDirectory: directory }))
+  const files = unzipFiles(await packageDocument(content, sourcePath, draftDirectory, 'document.md', { stableAssets: true, assetDirectory: directory }))
   let markdown = strFromU8(files['document.md'])
   for (const [name, bytes] of Object.entries(files)) if (name.startsWith(directory + '/')) {
     const target = path.join(path.dirname(destination), name)

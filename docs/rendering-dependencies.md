@@ -16,3 +16,7 @@ The application has 40 direct dependencies and development dependencies after th
 React, CodeMirror's editing core, Lucide, Electron, the updater, Zod, and the MCP SDK support the editor and desktop shell. The build bundles the MCP SDK and Zod into the desktop main-process output. Packaging them as runtime dependencies duplicates those packages. The editor does not import `react-error-boundary`.
 
 The landing page has its own Astro and KaTeX dependencies. Its documentation stylesheet currently loads KaTeX separately from the math used on the landing page. The desktop MCP CLI also points at a hashed build file, so it needs a stable build entry. The Electron output directory needs to be emptied during builds to keep old chunks out of packages.
+
+## Replacing CodeMirror
+
+Folio can own Markdown parsing, fenced-code highlighting, and the narrow React integration while keeping CodeMirror's editing core. Replacing the core would require a separate editor project. Its central risks are preserving selection and undo behavior, input method composition, spellcheck, dictation, accessibility, right-to-left text, and virtual rendering of large files across operating systems. Terminal tests can cover transactions and formatting, while IME and assistive-technology parity would require testing on real systems. The editor core is outside the PDF rendering path.

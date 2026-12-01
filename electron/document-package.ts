@@ -3,7 +3,7 @@ import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { MarkdownIt } from '../src/lib/markdown/grammar.js'
-import { zip, strToU8 } from 'fflate/node'
+import { zipFiles, strToU8 } from './zip'
 
 const markdown = new MarkdownIt()
 
@@ -102,5 +102,5 @@ export async function packageDocument(content: string, documentPath: string | nu
   }
   const basename = path.basename(name, path.extname(name)).replace(/[\\/:]/g, '-') || 'document'
   files[`${basename}.md`] = strToU8(bundledContent)
-  return await new Promise<Uint8Array>((resolve, reject) => zip(files, { level: 6 }, (error, bytes) => error ? reject(error) : resolve(bytes)))
+  return zipFiles(files)
 }
